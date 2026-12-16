@@ -31,6 +31,7 @@ export default function AppNav({ actions }) {
               </span>
               <span className="plan-pill" data-plan={user.plan}>
                 {user.plan === 'pro' ? 'Pro' : 'Free'}
+                {user.role === 'teacher' ? ' · Teacher' : ''}
               </span>
               <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
                 Sign out

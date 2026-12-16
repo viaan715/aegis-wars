@@ -9,7 +9,7 @@ export async function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    const user = await queryOne('SELECT id, email, name, plan, credits FROM users WHERE id = $1', [payload.userId]);
+    const user = await queryOne('SELECT id, email, name, plan, credits, role FROM users WHERE id = $1', [payload.userId]);
     if (!user) return res.status(401).json({ error: 'Not authenticated' });
     req.user = user;
     next();

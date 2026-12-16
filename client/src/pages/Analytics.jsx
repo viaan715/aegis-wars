@@ -147,6 +147,7 @@ export default function Analytics() {
                 <thead>
                   <tr>
                     <th>Submitted</th>
+                    {form.form.isTest && <th>Score</th>}
                     {responses.questions.map((q) => (
                       <th key={q.id}>{q.label}</th>
                     ))}
@@ -158,6 +159,7 @@ export default function Analytics() {
                     return (
                       <tr key={r.id} className="responses-table-row" onClick={() => setSelectedResponse(r)}>
                         <td className="tag-mono">{new Date(r.submittedAt).toLocaleString()}</td>
+                        {form.form.isTest && <td>{r.score} / {r.maxScore}</td>}
                         {responses.questions.map((q) => (
                           <td key={q.id}>{formatAnswer(byQuestion[q.id])}</td>
                         ))}

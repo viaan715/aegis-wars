@@ -152,6 +152,7 @@ export default function FillFormView({ form, questions, mode = 'live', onSubmit,
   const [index, setIndex] = useState(0);
   const [touched, setTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState(null);
   const rootRef = useRandomTextColors(LIGHT_BG_PALETTE);
 
   const accent = form.themeColor || '#c99a46';
@@ -199,7 +200,7 @@ export default function FillFormView({ form, questions, mode = 'live', onSubmit,
     const missing = questions.find((q) => q.required && !isAnswered(answers[q.id]));
     if (missing) return;
     try {
-      await onSubmit(answers);
+      setResult(await onSubmit(answers));
       setSubmitted(true);
     } catch {
       // onSubmit already recorded the error for display via submitError
@@ -214,6 +215,11 @@ export default function FillFormView({ form, questions, mode = 'live', onSubmit,
     content = (
       <div className="fill-thanks">
         <h1 className="fill-thanks-title">{thankYouTitle}</h1>
+        {result?.maxScore !== undefined && (
+          <p className="fill-thanks-sub">
+            Your score: {result.score} / {result.maxScore}
+          </p>
+        )}
         {thankYouMessage && <p className="fill-thanks-sub">{thankYouMessage}</p>}
         {mode === 'preview' && <p className="fill-thanks-sub fill-thanks-preview-note">This is what respondents see after submitting.</p>}
       </div>

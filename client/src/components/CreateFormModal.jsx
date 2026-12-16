@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FORM_TEMPLATES } from '../lib/formTemplates.js';
 import './CreateFormModal.css';
 
-export default function CreateFormModal({ onClose, onPick, onGenerateAi, creating, aiCreditCost, createCreditCost }) {
+export default function CreateFormModal({ onClose, onPick, onGenerateAi, creating, canCreateTest, onCreateTest, aiCreditCost, createCreditCost }) {
   const [prompt, setPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState('');
@@ -54,6 +54,12 @@ export default function CreateFormModal({ onClose, onPick, onGenerateAi, creatin
             <span className="template-card-name">Start from scratch</span>
             <span className="muted template-card-blurb">A blank form with no questions yet.</span>
           </button>
+          {canCreateTest && (
+            <button type="button" className="template-card" onClick={onCreateTest} disabled={creating}>
+              <span className="template-card-name">New test</span>
+              <span className="muted template-card-blurb">Set correct answers and points. Graded automatically.</span>
+            </button>
+          )}
           {FORM_TEMPLATES.map((t) => (
             <button type="button" key={t.id} className="template-card" onClick={() => onPick(t)} disabled={creating}>
               <span className="template-card-name">{t.name}</span>

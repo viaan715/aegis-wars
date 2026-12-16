@@ -2,7 +2,12 @@ import { queryOne, queryAll } from './db.js';
 
 export async function questionsForForm(formId) {
   const rows = await queryAll('SELECT * FROM questions WHERE form_id = $1 ORDER BY order_index ASC', [formId]);
-  return rows.map((q) => ({ ...q, options: JSON.parse(q.options || '[]'), required: !!q.required }));
+  return rows.map(({ answer_key: key, ...q }) => ({
+    ...q,
+    options: JSON.parse(q.options || '[]'),
+    required: !!q.required,
+    answerKey: key ? JSON.parse(key) : '',
+  }));
 }
 
 export async function serializeForm(form) {
@@ -13,6 +18,7 @@ export async function serializeForm(form) {
     title: form.title,
     description: form.description,
     slug: form.slug,
+    isTest: !!form.is_test,
     layout: form.layout,
     themeColor: form.theme_color,
     status: form.status,

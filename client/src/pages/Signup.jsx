@@ -11,6 +11,7 @@ export default function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState('standard');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const rootRef = useRandomTextColors();
@@ -20,7 +21,7 @@ export default function Signup() {
     setError('');
     setSubmitting(true);
     try {
-      await register(email, password, name);
+      await register(email, password, name, role);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -38,6 +39,13 @@ export default function Signup() {
         <h1>Create your account</h1>
         <p className="muted">Start building forms that feel intentional.</p>
 
+        <div className="field">
+          <label htmlFor="role">Account type</label>
+          <select id="role" className="input" value={role} onChange={(e) => setRole(e.target.value)}>
+            <option value="standard">Standard (forms and surveys)</option>
+            <option value="teacher">Teacher (forms, surveys and tests)</option>
+          </select>
+        </div>
         <div className="field">
           <label htmlFor="name">Name</label>
           <input id="name" className="input" required value={name} onChange={(e) => setName(e.target.value)} />

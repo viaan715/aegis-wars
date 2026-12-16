@@ -14,7 +14,7 @@ const authLimiter = rateLimit({ windowMs: 60_000, max: 20 });
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function publicUser(user) {
-  return { id: user.id, email: user.email, name: user.name, plan: user.plan, credits: user.credits };
+  return { id: user.id, email: user.email, name: user.name, plan: user.plan, credits: user.credits, role: user.role };
 }
 
 function issueToken(userId) {
@@ -25,7 +25,7 @@ router.post(
   '/register',
   authLimiter,
   asyncHandler(async (req, res) => {
-    const { email, password, name } = req.body || {};
+    const { email, password, name, role } = req.body || {};
     if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
       return res.status(400).json({ error: 'Enter a valid email address' });
     }
@@ -42,8 +42,8 @@ router.post(
 
     const passwordHash = bcrypt.hashSync(password, 10);
     const user = await queryOne(
-      'INSERT INTO users (email, password_hash, name, plan, credits) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, name, plan, credits',
-      [normalizedEmail, passwordHash, name.trim(), 'free', STARTER_CREDITS]
+      'INSERT INTO users (email, password_hash, name, plan, credits, role) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, email, name, plan, credits, role',
+      [normalizedEmail, passwordHash, name.trim(), 'free', STARTER_CREDITS, role === 'teacher' ? 'teacher' : 'standard']
     );
 
     const token = issueToken(user.id);

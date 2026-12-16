@@ -93,6 +93,14 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_answers_response ON answers(response_id);
   `);
 
+  // Teacher accounts and auto-graded tests (added after the tables first shipped).
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'standard'");
+  await pool.query('ALTER TABLE forms ADD COLUMN IF NOT EXISTS is_test BOOLEAN NOT NULL DEFAULT FALSE');
+  await pool.query("ALTER TABLE questions ADD COLUMN IF NOT EXISTS answer_key TEXT NOT NULL DEFAULT ''");
+  await pool.query('ALTER TABLE questions ADD COLUMN IF NOT EXISTS points INTEGER NOT NULL DEFAULT 1');
+  await pool.query('ALTER TABLE responses ADD COLUMN IF NOT EXISTS score INTEGER');
+  await pool.query('ALTER TABLE responses ADD COLUMN IF NOT EXISTS max_score INTEGER');
+
   // One-time top-up: the starter balance was raised from 20 to 100 credits
   // after this column first shipped — bump any free-plan account still
   // sitting at the old default so existing accounts aren't stuck below what

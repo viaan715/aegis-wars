@@ -20,6 +20,8 @@ async function loadResponses(formId) {
       return {
         id: r.id,
         submittedAt: r.submitted_at.toISOString(),
+        score: r.score,
+        maxScore: r.max_score,
         answers: answers.map((a) => ({
           questionId: a.question_id,
           value: JSON.parse(a.value),
@@ -112,10 +114,10 @@ router.get(
       return v;
     };
 
-    const header = ['Response ID', 'Submitted At', ...questions.map((q) => q.label)];
+    const header = ['Response ID', 'Submitted At', ...(form.is_test ? ['Score', 'Out Of'] : []), ...questions.map((q) => q.label)];
     const rows = responses.map((r) => {
       const byQuestion = Object.fromEntries(r.answers.map((a) => [a.questionId, a.value]));
-      return [r.id, r.submittedAt, ...questions.map((q) => formatValue(byQuestion[q.id]))];
+      return [r.id, r.submittedAt, ...(form.is_test ? [r.score, r.maxScore] : []), ...questions.map((q) => formatValue(byQuestion[q.id]))];
     });
 
     const csv = [header, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\n');

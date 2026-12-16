@@ -63,6 +63,24 @@ export default function Dashboard() {
     }
   }
 
+  async function handleCreateTest() {
+    setCreating(true);
+    setError('');
+    try {
+      const { form } = await api.createForm(token, { title: 'Untitled test', isTest: true });
+      await api.updateForm(token, form.id, {
+        questions: [{ type: 'short_text', label: 'Your name', description: '', options: [], required: true }],
+      });
+      await refreshUser();
+      navigate(`/forms/${form.id}/edit`);
+    } catch (err) {
+      setError(err.message);
+      setShowCreateModal(false);
+    } finally {
+      setCreating(false);
+    }
+  }
+
   async function handleGenerateWithAi(prompt) {
     setError('');
     const { form } = await api.generateFormWithAi(token, prompt);
@@ -94,7 +112,11 @@ export default function Dashboard() {
     if (form.status === 'published') {
       await api.unpublishForm(token, form.id);
     } else {
-      await api.publishForm(token, form.id);
+      try {
+        await api.publishForm(token, form.id);
+      } catch (err) {
+        setError(err.message);
+      }
     }
     load();
   }
@@ -159,7 +181,8 @@ export default function Dashboard() {
               <div key={form.id} className="card form-card scroll-fade-in">
                 <div className="row form-card-status">
                   <span className="heat-dot" data-state={heatState(form)} />
-                  <span className="tag-mono">{heatLabel(form).toUpperCase()}</span>
+                  <span className="tag-mono">{form.isTest ? 'TEST · ' : ''}
+                    {heatLabel(form).toUpperCase()}</span>
                 </div>
                 <h2 className="form-card-title">{form.title}</h2>
                 <p className="muted form-card-desc">{form.description || 'No description yet.'}</p>
@@ -209,6 +232,8 @@ export default function Dashboard() {
           creating={creating}
           onClose={() => setShowCreateModal(false)}
           onPick={handleCreateFromTemplate}
+          canCreateTest={user?.role === 'teacher'}
+          onCreateTest={handleCreateTest}
           onGenerateAi={handleGenerateWithAi}
           aiCreditCost={CREDIT_COSTS.generateForm}
           createCreditCost={CREDIT_COSTS.createForm}

@@ -241,6 +241,7 @@ export default function Builder() {
               >
                 <QuestionEditorCard
                   question={q}
+                  isTest={meta.isTest}
                   index={index}
                   total={questions.length}
                   onChange={(updated) => updateQuestion(index, updated)}

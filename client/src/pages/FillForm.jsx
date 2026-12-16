@@ -46,7 +46,7 @@ export default function FillForm() {
         }
       }
       formData.append('answers', JSON.stringify(plain));
-      await api.submitResponse(slug, formData);
+      return await api.submitResponse(slug, formData);
     } catch (err) {
       setSubmitError(err instanceof ApiError ? err.message : 'Could not submit your response. Try again.');
       throw err;

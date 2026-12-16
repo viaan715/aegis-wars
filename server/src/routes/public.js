@@ -8,6 +8,7 @@ import { questionsForForm } from '../formHelpers.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { asyncHandler } from '../asyncHandler.js';
 import { s3Client, uploadFile } from '../storage.js';
+import { gradeSubmission } from '../grading.js';
 
 const router = Router();
 const submitLimiter = rateLimit({ windowMs: 60_000, max: 30 });
@@ -34,6 +35,7 @@ router.get(
         thankYouTitle: form.thank_you_title,
         thankYouMessage: form.thank_you_message,
         slug: form.slug,
+        isTest: !!form.is_test,
       },
       questions: questions.map((q) => ({
         id: q.id,
@@ -131,8 +133,13 @@ router.post(
       return res.status(403).json({ error: 'This survey is not currently accepting responses' });
     }
 
+    const result = form.is_test ? gradeSubmission(questions, answersInput) : null;
+
     await withTransaction(async (client) => {
-      const { rows } = await client.query('INSERT INTO responses (form_id) VALUES ($1) RETURNING id', [form.id]);
+      const { rows } = await client.query(
+        'INSERT INTO responses (form_id, score, max_score) VALUES ($1, $2, $3) RETURNING id',
+        [form.id, result?.score ?? null, result?.maxScore ?? null]
+      );
       const responseId = rows[0].id;
       for (const a of answersToInsert) {
         await client.query('INSERT INTO answers (response_id, question_id, value) VALUES ($1, $2, $3)', [
@@ -143,7 +150,7 @@ router.post(
       }
     });
 
-    res.status(201).json({ ok: true });
+    res.status(201).json({ ok: true, ...result });
   })
 );
 

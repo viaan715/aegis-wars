@@ -6,6 +6,7 @@ import { asyncHandler } from '../asyncHandler.js';
 import { chargeCredits, insufficientCreditsResponse } from '../credits.js';
 import { questionsForForm, serializeForm } from '../formHelpers.js';
 import { QUESTION_TYPES } from '../questionTypes.js';
+import { hasKey } from '../grading.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -20,6 +21,9 @@ function validateQuestions(questions) {
     if (!QUESTION_TYPES.includes(q.type)) return `Unknown question type: ${q.type}`;
     if (typeof q.label !== 'string' || q.label.trim().length === 0) return 'Every question needs a label';
     if (q.options !== undefined && typeof q.options !== 'object') return 'Question options must be an object or array';
+    if (q.points !== undefined && !(Number.isInteger(q.points) && q.points >= 1 && q.points <= 100)) {
+      return 'Points must be a whole number from 1 to 100';
+    }
   }
   return null;
 }
@@ -36,6 +40,11 @@ router.get(
 router.post(
   '/',
   asyncHandler(async (req, res) => {
+    const isTest = req.body?.isTest === true;
+    if (isTest && req.user.role !== 'teacher') {
+      return res.status(403).json({ error: 'Only teacher accounts can create tests' });
+    }
+
     const charge = await chargeCredits(req.user, 'createForm');
     if (!charge.ok) return insufficientCreditsResponse(res, charge.cost);
 
@@ -43,8 +52,8 @@ router.post(
     const description = typeof req.body?.description === 'string' ? req.body.description : '';
     const slug = nanoid(10);
     const form = await queryOne(
-      'INSERT INTO forms (user_id, title, description, slug) VALUES ($1, $2, $3, $4) RETURNING *',
-      [req.user.id, title, description, slug]
+      'INSERT INTO forms (user_id, title, description, slug, is_test) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [req.user.id, title, description, slug, isTest]
     );
     res.status(201).json({ form: await serializeForm(form), questions: [] });
   })
@@ -64,8 +73,8 @@ router.post(
     const newFormId = await withTransaction(async (client) => {
       const slug = nanoid(10);
       const { rows } = await client.query(
-        `INSERT INTO forms (user_id, title, description, slug, layout, theme_color, thank_you_title, thank_you_message)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        `INSERT INTO forms (user_id, title, description, slug, layout, theme_color, thank_you_title, thank_you_message, is_test)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
         [
           req.user.id,
           `${source.title} (copy)`,
@@ -75,13 +84,14 @@ router.post(
           source.theme_color,
           source.thank_you_title,
           source.thank_you_message,
+          source.is_test,
         ]
       );
       const formId = rows[0].id;
       for (const q of sourceQuestions) {
         await client.query(
-          'INSERT INTO questions (form_id, type, label, description, options, required, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-          [formId, q.type, q.label, q.description, JSON.stringify(q.options), q.required, q.order_index]
+          'INSERT INTO questions (form_id, type, label, description, options, required, order_index, answer_key, points) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+          [formId, q.type, q.label, q.description, JSON.stringify(q.options), q.required, q.order_index, JSON.stringify(q.answerKey), q.points]
         );
       }
       return formId;
@@ -140,8 +150,8 @@ router.put(
         await client.query('DELETE FROM questions WHERE form_id = $1', [form.id]);
         for (const [index, q] of questions.entries()) {
           await client.query(
-            'INSERT INTO questions (form_id, type, label, description, options, required, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-            [form.id, q.type, q.label.trim(), typeof q.description === 'string' ? q.description : '', JSON.stringify(q.options ?? []), !!q.required, index]
+            'INSERT INTO questions (form_id, type, label, description, options, required, order_index, answer_key, points) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+            [form.id, q.type, q.label.trim(), typeof q.description === 'string' ? q.description : '', JSON.stringify(q.options ?? []), !!q.required, index, JSON.stringify(q.answerKey ?? ''), q.points ?? 1]
           );
         }
       }
@@ -170,6 +180,9 @@ router.post(
     const { n: questionCount } = await queryOne('SELECT COUNT(*) AS n FROM questions WHERE form_id = $1', [form.id]);
     if (Number(questionCount) === 0) {
       return res.status(400).json({ error: 'Add at least one question before publishing' });
+    }
+    if (form.is_test && !(await questionsForForm(form.id)).some(hasKey)) {
+      return res.status(400).json({ error: 'Set a correct answer on at least one question before publishing this test' });
     }
     await pool.query("UPDATE forms SET status = 'published', updated_at = NOW() WHERE id = $1", [form.id]);
     const updated = await queryOne('SELECT * FROM forms WHERE id = $1', [form.id]);
