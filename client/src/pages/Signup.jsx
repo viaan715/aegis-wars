@@ -37,7 +37,7 @@ export default function Signup() {
       </Link>
       <form className="card auth-card scroll-fade-in" onSubmit={handleSubmit}>
         <h1>Create your account</h1>
-        <p className="muted">Start building forms that feel intentional.</p>
+        <p className="muted">Start building forms, surveys, and tests that feel intentional.</p>
 
         <div className="field">
           <label htmlFor="role">Account type</label>
