@@ -21,6 +21,27 @@ function test(id, name, blurb, questions) {
   return { ...template('Tests', id, name, blurb, [studentName, ...questions]), isTest: true };
 }
 
+const blank = (type, label, count) => Array.from({ length: count }, (_, i) => q(type, `${label} ${i + 1}`));
+const trueFalse = (count) =>
+  Array.from({ length: count }, (_, i) => q('multiple_choice', `True or false statement ${i + 1}`, { options: ['True', 'False'] }));
+const choices = (count) =>
+  Array.from({ length: count }, (_, i) =>
+    q('multiple_choice', `Multiple choice question ${i + 1}`, { options: ['Choice A', 'Choice B', 'Choice C', 'Choice D'] })
+  );
+const fullLayout = () => [
+  ...choices(5),
+  ...trueFalse(3),
+  ...blank('short_text', 'Vocabulary word', 3),
+  ...blank('long_text', 'Short answer question', 2),
+  ...blank('long_text', 'Critical thinking question', 1),
+  template('Blank sections', 'blank-short', 'Short answer', 'Three blank written questions.', blank('long_text', 'Short answer question', 3)),
+  template('Blank sections', 'blank-critical', 'Critical thinking', 'One blank deeper question.', blank('long_text', 'Critical thinking question', 1)),
+  template('Blank sections', 'blank-vocab', 'Vocabulary', 'Five blank words to define.', blank('short_text', 'Vocabulary word', 5)),
+  template('Blank sections', 'blank-tf', 'True or false', 'Three blank statements.', trueFalse(3)),
+  template('Blank sections', 'blank-full', 'Full worksheet', 'All five parts: 14 blank questions.', fullLayout()),
+  test('full-test', 'Full test layout', '14 blank questions in five parts.', fullLayout()),
+];
+
 export const FORM_TEMPLATES = [
   {
     id: 'customer-feedback',
@@ -137,4 +158,4 @@ export const FORM_TEMPLATES = [
   ]),
 ];
 
-export const TEMPLATE_CATEGORIES = ['Multiple choice', 'Surveys', 'Forms', 'Tests'];
+export const TEMPLATE_CATEGORIES = ['Blank sections', 'Multiple choice', 'Surveys', 'Forms', 'Tests'];
