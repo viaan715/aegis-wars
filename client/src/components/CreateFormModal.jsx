@@ -25,7 +25,7 @@ export default function CreateFormModal({ onClose, onPick, onGenerateAi, creatin
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="spread modal-header">
-          <h2 className="modal-title">Start a new form</h2>
+          <h2 className="modal-title">Start a new form, survey, or test</h2>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
             ✕
           </button>

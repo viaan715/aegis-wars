@@ -140,11 +140,11 @@ export default function Dashboard() {
       <main className="container dashboard">
         <div className="spread dashboard-header">
           <div>
-            <h1 className="display-heading">Your forms</h1>
+            <h1 className="display-heading">Your forms, surveys, and tests</h1>
             <p className="muted">Every piece on the bench, in one place.</p>
           </div>
           <button type="button" className="btn btn-primary" onClick={() => setShowCreateModal(true)} disabled={creating}>
-            {creating ? 'Creating…' : 'Create form'}
+            {creating ? 'Creating…' : 'Create new'}
           </button>
         </div>
 
@@ -169,10 +169,10 @@ export default function Dashboard() {
           <p className="muted">Loading…</p>
         ) : forms.length === 0 ? (
           <div className="card empty-state">
-            <h2>No forms yet.</h2>
+            <h2>No forms, surveys, or tests yet.</h2>
             <p className="muted">Build your first one — it takes about two minutes.</p>
             <button type="button" className="btn btn-primary" onClick={() => setShowCreateModal(true)} disabled={creating}>
-              Create your first form
+              Create your first one
             </button>
           </div>
         ) : (
