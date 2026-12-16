@@ -1,0 +1,58 @@
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-sheet) {
+    background: #fff !important;
+  }
+
+  body:has(> .print-sheet) > #root {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    padding: 0 8px;
+    font-size: 12pt;
+  }
+
+  .print-sheet * {
+    color: #000 !important;
+  }
+
+  .print-question {
+    break-inside: avoid;
+    margin-bottom: 18px;
+  }
+
+  .print-label {
+    font-weight: 600;
+  }
+
+  .print-options {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .print-options li {
+    margin-bottom: 6px;
+  }
+
+  .print-box {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 1px solid #000;
+  }
+
+  .print-circle {
+    border-radius: 50%;
+  }
+
+  .print-line {
+    height: 28px;
+    border-bottom: 1px solid #000;
+  }
+}

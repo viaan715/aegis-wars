@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -6,6 +7,7 @@ import { blankQuestion } from '../lib/questionTypes.js';
 import AppNav from '../components/AppNav.jsx';
 import QuestionEditorCard from '../components/QuestionEditorCard.jsx';
 import QuestionTypePicker from '../components/QuestionTypePicker.jsx';
+import PrintSheet from '../components/PrintSheet.jsx';
 import FillFormView from '../components/FillFormView.jsx';
 import { useRandomTextColors } from '../lib/randomTextColors.js';
 import './Builder.css';
@@ -31,6 +33,7 @@ export default function Builder() {
   const [publishError, setPublishError] = useState('');
   const [showPreview, setShowPreview] = useState(false);
   const [dragIndex, setDragIndex] = useState(null);
+  const [showKey, setShowKey] = useState(false);
 
   const saveTimer = useRef(null);
   const savingRef = useRef(false);
@@ -158,6 +161,11 @@ export default function Builder() {
     }
   }
 
+  function handlePrint(withKey) {
+    flushSync(() => setShowKey(withKey));
+    window.print();
+  }
+
   if (loadError) {
     return (
       <div className="app-shell" ref={rootRef}>
@@ -185,6 +193,14 @@ export default function Builder() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowPreview(true)}>
               Preview
             </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => handlePrint(false)}>
+              Print
+            </button>
+            {meta.isTest && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => handlePrint(true)}>
+                Print answer key
+              </button>
+            )}
             <Link to={`/forms/${id}/responses`} className="btn btn-ghost btn-sm">
               Results
             </Link>
@@ -322,6 +338,8 @@ export default function Builder() {
           </aside>
         </div>
       </main>
+
+      <PrintSheet form={meta} questions={questions} showKey={showKey} />
 
       {showPreview && (
         <div className="preview-overlay">
