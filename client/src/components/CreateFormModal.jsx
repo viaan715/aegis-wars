@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FORM_TEMPLATES } from '../lib/formTemplates.js';
+import { FORM_TEMPLATES, TEMPLATE_CATEGORIES } from '../lib/formTemplates.js';
 import './CreateFormModal.css';
 
 export default function CreateFormModal({ onClose, onPick, onGenerateAi, creating, canCreateTest, onCreateTest, aiCreditCost, createCreditCost }) {
@@ -49,24 +49,35 @@ export default function CreateFormModal({ onClose, onPick, onGenerateAi, creatin
           <span>or pick a starting point{createCreditCost ? ` — ${createCreditCost} credit${createCreditCost === 1 ? '' : 's'} each` : ''}</span>
         </div>
 
-        <div className="template-grid">
-          <button type="button" className="template-card" onClick={() => onPick(null)} disabled={creating}>
-            <span className="template-card-name">Start from scratch</span>
-            <span className="muted template-card-blurb">A blank form with no questions yet.</span>
-          </button>
-          {canCreateTest && (
-            <button type="button" className="template-card" onClick={onCreateTest} disabled={creating}>
-              <span className="template-card-name">New test</span>
-              <span className="muted template-card-blurb">Set correct answers and points. Graded automatically.</span>
-            </button>
-          )}
-          {FORM_TEMPLATES.map((t) => (
-            <button type="button" key={t.id} className="template-card" onClick={() => onPick(t)} disabled={creating}>
-              <span className="template-card-name">{t.name}</span>
-              <span className="muted template-card-blurb">{t.blurb}</span>
-            </button>
-          ))}
-        </div>
+        {TEMPLATE_CATEGORIES.map((category) => (
+          <section key={category} className="template-section">
+            <h3 className="modal-title">{category}</h3>
+            {category === 'Tests' && !canCreateTest ? (
+              <p className="muted template-card-blurb">Sign up with a Teacher account to create tests.</p>
+            ) : (
+              <div className="template-grid">
+                {category === 'Forms' && (
+                  <button type="button" className="template-card" onClick={() => onPick(null)} disabled={creating}>
+                    <span className="template-card-name">Start from scratch</span>
+                    <span className="muted template-card-blurb">A blank form with no questions yet.</span>
+                  </button>
+                )}
+                {category === 'Tests' && (
+                  <button type="button" className="template-card" onClick={onCreateTest} disabled={creating}>
+                    <span className="template-card-name">Blank test</span>
+                    <span className="muted template-card-blurb">Set correct answers and points. Graded automatically.</span>
+                  </button>
+                )}
+                {FORM_TEMPLATES.filter((t) => t.category === category).map((t) => (
+                  <button type="button" key={t.id} className="template-card" onClick={() => onPick(t)} disabled={creating}>
+                    <span className="template-card-name">{t.name}</span>
+                    <span className="muted template-card-blurb">{t.blurb}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
       </div>
     </div>
   );

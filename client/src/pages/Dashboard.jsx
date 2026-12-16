@@ -49,6 +49,7 @@ export default function Dashboard() {
       const { form } = await api.createForm(token, {
         title: template?.title ?? 'Untitled form',
         description: template?.description ?? '',
+        isTest: template?.isTest === true,
       });
       if (template?.questions?.length) {
         await api.updateForm(token, form.id, { questions: template.questions });

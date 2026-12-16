@@ -16,6 +16,8 @@
   width: 100%;
   max-width: 560px;
   padding: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
   animation: fadeUp var(--duration-med) var(--ease-forge) both;
 }
 
@@ -62,6 +64,14 @@
   flex: 1;
   height: 1px;
   background: var(--steel-line);
+}
+
+.template-section {
+  margin-bottom: 18px;
+}
+
+.template-section .modal-title {
+  margin: 0 0 8px;
 }
 
 .template-grid {
