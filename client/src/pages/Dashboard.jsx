@@ -123,7 +123,12 @@ export default function Dashboard() {
   }
 
   async function handleUpgrade() {
-    await api.upgrade(token);
+    try {
+      await api.upgrade(token);
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
     await refreshUser();
     load();
   }

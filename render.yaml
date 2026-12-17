@@ -7,6 +7,8 @@ services:
     startCommand: npm run start
     healthCheckPath: /api/health
     envVars:
+      - key: TRUST_PROXY
+        value: "1"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
