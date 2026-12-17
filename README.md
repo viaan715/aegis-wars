@@ -73,7 +73,19 @@ npm run build                # builds client/dist
 npm start                    # serves the API and client/dist from one Express process
 ```
 
-`render.yaml` is a Render Blueprint. Set `DATABASE_URL` and `JWT_SECRET` there, plus the optional AI and storage variables.
+### Deploying to Render
+
+`render.yaml` is a Render Blueprint that creates the web service and a Postgres database together.
+
+1. Push this repository to GitHub.
+2. In the Render dashboard choose **New**, then **Blueprint**, and pick this repository and branch.
+3. Approve the plan. Render builds the app, creates the database, and fills in `DATABASE_URL` and a random `JWT_SECRET` for you.
+4. When the deploy is live, open the service URL and create an account.
+5. Optional: in the web service's **Environment** tab, add `ANTHROPIC_API_KEY` for the AI buttons, and the `S3_*` variables for file uploads. Render redeploys when you save.
+
+Free-tier limits change, so check Render's pricing page. At the time of writing, a free web service goes to sleep when idle and the first request after that is slow, and a free Postgres database expires after a set period. Use a paid database before real people depend on the data.
+
+Do not set `ALLOW_DEMO_UPGRADE` on a deployment.
 
 ## Project layout
 
