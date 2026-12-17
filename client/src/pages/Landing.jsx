@@ -34,7 +34,7 @@ export default function Landing() {
     <div className="landing" ref={rootRef}>
       <header className="landing-nav">
         <div className="container landing-nav-inner">
-          <span className="landing-brand">FormForge</span>
+          <span className="landing-brand">AskForge</span>
           <nav className="landing-nav-links">
             {token ? (
               <Link to="/dashboard" className="btn btn-primary btn-sm">
@@ -62,7 +62,7 @@ export default function Landing() {
           forged into forms.
         </h1>
         <p className="hero-sub">
-          FormForge turns a rough list of questions into a structured survey your audience actually finishes —
+          AskForge turns a rough list of questions into a structured survey your audience actually finishes —
           then shows you what they said.
         </p>
         <div className="hero-actions">
@@ -101,7 +101,7 @@ export default function Landing() {
       </section>
 
       <footer className="landing-footer container">
-        <span className="muted tag-mono">FORMFORGE</span>
+        <span className="muted tag-mono">ASKFORGE</span>
         <span className="muted">Built for teams who ask questions for a living.</span>
       </footer>
     </div>

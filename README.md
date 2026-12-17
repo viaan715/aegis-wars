@@ -1,4 +1,4 @@
-# FormForge
+# AskForge
 
 A custom form and survey builder. Build forms with short text, choice, rating/scale, date, and file-upload questions, publish them to a shareable link, and read back the results as charts, a raw response table, or a CSV export.
 

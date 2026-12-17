@@ -5,7 +5,7 @@ import { app } from './app.js';
 initDb()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`FormForge API listening on http://localhost:${PORT}`);
+      console.log(`AskForge API listening on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
