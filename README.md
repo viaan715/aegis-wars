@@ -4,7 +4,7 @@ A form, survey and test builder. Build a form, publish it to a shareable link, a
 
 ## Features
 
-- **Question types:** short and long text, number, email, multiple choice, checkboxes, dropdown, rating, scale, number, date and file upload.
+- **Question types:** short and long text, number, email, multiple choice, checkboxes, dropdown, rating, scale, date and file upload.
 - **Templates:** ready-made forms, surveys, tests and blank worksheets.
 - **Fill experience:** one question at a time or all on one page, with a custom accent color and thank-you screen.
 - **Results:** per-question charts, a full response table, response detail and CSV export.
