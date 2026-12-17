@@ -13,4 +13,5 @@ function createClient() {
 }
 
 export const anthropic = createClient();
-export const AI_MODEL = 'claude-opus-4-8';
+// Override with ANTHROPIC_MODEL to switch models (e.g. a cheaper one) without a code change.
+export const AI_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';

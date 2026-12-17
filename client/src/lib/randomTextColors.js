@@ -1,7 +1,6 @@
 import { useCallback, useRef } from 'react';
 
-// Flip to true to bring back the playful per-element random text colors.
-// On by default; set to false for a single consistent palette.
+// Set to false to turn off the playful per-element random text colors.
 export const RANDOM_TEXT_COLORS_ENABLED = true;
 
 export const DARK_BG_PALETTE = [

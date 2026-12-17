@@ -47,6 +47,7 @@ All settings live in `server/.env` (see `server/.env.example`). Only `DATABASE_U
 | `DATABASE_URL` | PostgreSQL connection string. **Required.** |
 | `JWT_SECRET` | Signs login tokens. Set this in production, otherwise one is generated into `server/data/` and is lost when the disk is reset. |
 | `ANTHROPIC_API_KEY` | Turns on the AI buttons. Without it they show a "not configured" message. |
+| `ANTHROPIC_MODEL` | Optional. Model used for AI features. Defaults to `claude-opus-5-5`. |
 | `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL_BASE`, `S3_ENDPOINT`, `S3_REGION` | Turns on file-upload questions. Works with any S3-compatible storage, such as Cloudflare R2 or AWS S3. |
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy such as Render, so rate limits see real visitor IPs. |
 | `ALLOW_DEMO_UPGRADE` | Set to `true` to let any user flip themselves to Pro. For local demos only. |
