@@ -147,12 +147,41 @@ router.put(
       );
 
       if (Array.isArray(questions)) {
-        await client.query('DELETE FROM questions WHERE form_id = $1', [form.id]);
+        // Update existing questions in place (matched by id) instead of
+        // delete-and-reinsert: answers cascade-delete with their question, so
+        // replacing rows would wipe every collected response on each save.
+        const { rows: existingRows } = await client.query('SELECT id FROM questions WHERE form_id = $1', [form.id]);
+        const existingIds = new Set(existingRows.map((r) => r.id));
+        const keptIds = new Set();
+
         for (const [index, q] of questions.entries()) {
-          await client.query(
-            'INSERT INTO questions (form_id, type, label, description, options, required, order_index, answer_key, points) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-            [form.id, q.type, q.label.trim(), typeof q.description === 'string' ? q.description : '', JSON.stringify(q.options ?? []), !!q.required, index, JSON.stringify(q.answerKey ?? ''), q.points ?? 1]
-          );
+          const values = [
+            q.type,
+            q.label.trim(),
+            typeof q.description === 'string' ? q.description : '',
+            JSON.stringify(q.options ?? []),
+            !!q.required,
+            index,
+            JSON.stringify(q.answerKey ?? ''),
+            q.points ?? 1,
+          ];
+          const existingId = Number.isInteger(q.id) && existingIds.has(q.id) && !keptIds.has(q.id) ? q.id : null;
+          if (existingId !== null) {
+            keptIds.add(existingId);
+            await client.query(
+              'UPDATE questions SET type = $1, label = $2, description = $3, options = $4, required = $5, order_index = $6, answer_key = $7, points = $8 WHERE id = $9 AND form_id = $10',
+              [...values, existingId, form.id]
+            );
+          } else {
+            await client.query(
+              'INSERT INTO questions (form_id, type, label, description, options, required, order_index, answer_key, points) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+              [form.id, ...values]
+            );
+          }
+        }
+
+        for (const existingId of existingIds) {
+          if (!keptIds.has(existingId)) await client.query('DELETE FROM questions WHERE id = $1', [existingId]);
         }
       }
     });

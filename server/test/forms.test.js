@@ -89,6 +89,45 @@ describe('forms', () => {
     expect(update.body.questions[0].required).toBe(true);
   });
 
+  it('keeps collected responses when a form with responses is saved again', async () => {
+    const { token } = await registerUser();
+    const created = await request(app).post('/api/forms').set(auth(token)).send({ title: 'Form' });
+    const formId = created.body.form.id;
+    const first = await request(app)
+      .put(`/api/forms/${formId}`)
+      .set(auth(token))
+      .send({
+        questions: [
+          { type: 'short_text', label: 'Name', description: '', options: [], required: false },
+          { type: 'short_text', label: 'Dropped later', description: '', options: [], required: false },
+        ],
+      });
+    const [name, dropped] = first.body.questions;
+    const published = await request(app).post(`/api/forms/${formId}/publish`).set(auth(token));
+    await request(app)
+      .post(`/api/public/forms/${published.body.form.slug}/responses`)
+      .field('answers', JSON.stringify({ [name.id]: 'Ada', [dropped.id]: 'x' }));
+
+    // Save again the way the builder does: existing ids kept, new question added, one removed.
+    const second = await request(app)
+      .put(`/api/forms/${formId}`)
+      .set(auth(token))
+      .send({
+        questions: [
+          { ...name, label: 'Full name' },
+          { id: 'new-abc', type: 'short_text', label: 'Email', description: '', options: [], required: false },
+        ],
+      });
+
+    expect(second.status).toBe(200);
+    expect(second.body.questions.map((q) => q.label)).toEqual(['Full name', 'Email']);
+    expect(second.body.questions[0].id).toBe(name.id);
+
+    const responses = await request(app).get(`/api/forms/${formId}/responses`).set(auth(token));
+    expect(responses.body.responses).toHaveLength(1);
+    expect(responses.body.responses[0].answers).toEqual([{ questionId: name.id, value: 'Ada' }]);
+  });
+
   it('rejects an unknown question type', async () => {
     const { token } = await registerUser();
     const created = await request(app).post('/api/forms').set(auth(token)).send({ title: 'Form' });
