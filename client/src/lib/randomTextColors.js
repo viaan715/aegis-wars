@@ -1,5 +1,9 @@
 import { useCallback, useRef } from 'react';
 
+// Flip to true to bring back the playful per-element random text colors.
+// Off by default: a consistent palette reads as a finished product.
+export const RANDOM_TEXT_COLORS_ENABLED = false;
+
 export const DARK_BG_PALETTE = [
   '#e0b866',
   '#8fb4d1',
@@ -71,7 +75,7 @@ export function useRandomTextColors(palette = DARK_BG_PALETTE) {
         observerRef.current.disconnect();
         observerRef.current = null;
       }
-      if (!node) return;
+      if (!node || !RANDOM_TEXT_COLORS_ENABLED) return;
 
       colorTextNodesRandomly(node, palette);
 

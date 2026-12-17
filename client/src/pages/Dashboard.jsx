@@ -146,8 +146,8 @@ export default function Dashboard() {
       <main className="container dashboard">
         <div className="spread dashboard-header">
           <div>
-            <h1 className="display-heading">Your forms, surveys, and tests</h1>
-            <p className="muted">Every piece on the bench, in one place.</p>
+            <h1 className="display-heading">Your forms, surveys and tests</h1>
+            <p className="muted">Create, share and review results in one place.</p>
           </div>
           <button type="button" className="btn btn-primary" onClick={() => setShowCreateModal(true)} disabled={creating}>
             {creating ? 'Creating…' : 'Create new'}
@@ -158,9 +158,9 @@ export default function Dashboard() {
           <div className="card usage-banner">
             <div>
               <p className="usage-banner-title">{user.credits} credits remaining</p>
-              <p className="muted">
-                Creating a form, duplicating one, collecting a response, and using AI all draw from this balance.
-                Upgrade to Pro for unlimited credits.
+              <p className="muted usage-banner-body">
+                Creating or duplicating a form, collecting a response and using AI all use credits.
+                Pro has unlimited credits.
               </p>
             </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleUpgrade}>
@@ -184,7 +184,7 @@ export default function Dashboard() {
         ) : (
           <div className="form-grid">
             {forms.map((form) => (
-              <div key={form.id} className="card form-card scroll-fade-in">
+              <div key={form.id} className="card card-interactive form-card scroll-fade-in">
                 <div className="row form-card-status">
                   <span className="heat-dot" data-state={heatState(form)} />
                   <span className="tag-mono">{form.isTest ? 'TEST · ' : ''}
@@ -202,12 +202,14 @@ export default function Dashboard() {
                   <Link to={`/forms/${form.id}/responses`} className="btn btn-secondary btn-sm">
                     Results
                   </Link>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleTogglePublish(form)}>
+                  <button type="button" className={`btn btn-sm form-card-publish ${form.status === 'published' ? 'btn-secondary' : 'btn-primary'}`} onClick={() => handleTogglePublish(form)}>
                     {form.status === 'published' ? 'Unpublish' : 'Publish'}
                   </button>
+                </div>
+                <div className="form-card-more">
                   {form.status === 'published' && (
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleCopyLink(form.slug, form.id)}>
-                      {copiedId === form.id ? 'Copied!' : 'Copy link'}
+                      {copiedId === form.id ? 'Link copied' : 'Copy link'}
                     </button>
                   )}
                   <button

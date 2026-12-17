@@ -19,7 +19,12 @@
 .landing-brand {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 22px;
+  font-size: 24px;
+  color: var(--chalk);
+}
+
+.landing-brand-sm {
+  font-size: 18px;
 }
 
 .landing-nav-links {
@@ -28,11 +33,17 @@
 }
 
 .hero {
-  padding: 96px 24px 64px;
+  padding: 88px 24px 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 760px;
 }
 
 .eyebrow {
@@ -42,27 +53,32 @@
 }
 
 .hero-title {
-  font-size: clamp(40px, 7vw, 68px);
-  margin-bottom: 20px;
+  font-size: clamp(44px, 6.4vw, 76px);
+  margin-bottom: 24px;
 }
 
 .hero-sub {
   font-size: 18px;
   color: var(--chalk-dim);
   max-width: 520px;
-  margin-bottom: 32px;
+  margin-bottom: 36px;
+  line-height: 1.6;
 }
 
 .hero-actions {
   display: flex;
   gap: 12px;
-  margin-bottom: 56px;
+  margin-bottom: 16px;
+}
+
+.hero-note {
+  font-size: 12px;
 }
 
 .hero-demo {
   width: 100%;
-  max-width: 480px;
-  padding: 24px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -99,18 +115,28 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  padding-bottom: 96px;
+  padding-bottom: 104px;
 }
 
 .feature-card {
-  padding: 24px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.feature-label {
+  color: var(--temper-gold-bright);
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
 .feature-card h2 {
-  font-size: 17px;
+  font-size: 18px;
+}
+
+.feature-card p {
+  line-height: 1.6;
 }
 
 .landing-footer {
@@ -121,13 +147,26 @@
   font-size: 13px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 56px;
+  }
+
+  .features {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
   .features {
     grid-template-columns: 1fr;
   }
 
-  .hero {
-    padding-top: 64px;
+  .hero-actions {
+    flex-direction: column;
+    align-self: stretch;
   }
 
   .landing-footer {

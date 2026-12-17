@@ -321,3 +321,10 @@
     font-size: 22px;
   }
 }
+
+/* Headings default to the dark app's light text color; the fill view is a light surface. */
+.fill-view h1,
+.fill-view h2,
+.fill-view h3 {
+  color: var(--fv-ink);
+}
