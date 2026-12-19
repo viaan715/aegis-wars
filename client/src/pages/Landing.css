@@ -1,12 +1,18 @@
 .landing {
   min-height: 100%;
   background:
-    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(201, 154, 70, 0.14), transparent 60%),
+    radial-gradient(ellipse 1000px 560px at 85% -5%, rgba(201, 154, 70, 0.2), transparent 60%),
+    radial-gradient(ellipse 700px 400px at 0% 40%, rgba(74, 108, 140, 0.16), transparent 60%),
     var(--forge-charcoal);
 }
 
 .landing-nav {
   border-bottom: 1px solid var(--steel-line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(27, 30, 36, 0.8);
+  backdrop-filter: blur(10px);
 }
 
 .landing-nav-inner {
@@ -19,7 +25,9 @@
 .landing-brand {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 22px;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .landing-nav-links {
@@ -28,26 +36,42 @@
 }
 
 .hero {
-  padding: 96px 24px 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 760px;
+  padding: 96px 24px 80px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  max-width: 1080px;
+}
+
+.hero > * {
+  grid-column: 1;
+}
+
+.hero-demo {
+  grid-column: 2;
+  grid-row: 1 / span 4;
 }
 
 .eyebrow {
   color: var(--temper-gold-bright);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   margin-bottom: 18px;
 }
 
 .hero-title {
-  font-size: clamp(40px, 7vw, 68px);
-  margin-bottom: 20px;
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 0.98;
+  margin-bottom: 24px;
+  background: linear-gradient(180deg, var(--chalk) 40%, var(--temper-0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero-sub {
-  font-size: 18px;
+  font-size: 19px;
+  line-height: 1.55;
   color: var(--chalk-dim);
   max-width: 520px;
   margin-bottom: 32px;
@@ -55,17 +79,21 @@
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 56px;
 }
 
 .hero-demo {
   width: 100%;
-  max-width: 480px;
-  padding: 24px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  transform: rotate(1.5deg);
+  box-shadow:
+    0 0 0 1px var(--steel-line),
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 80px -20px rgba(201, 154, 70, 0.35);
 }
 
 .hero-demo-header {
@@ -73,18 +101,19 @@
 }
 
 .hero-demo-question {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .hero-demo-scale {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 4px;
 }
 
 .hero-demo-scale-item {
-  width: 26px;
-  height: 26px;
+  aspect-ratio: 1;
   border: 1px solid var(--steel-line);
   border-radius: var(--radius-sm);
   display: flex;
@@ -93,6 +122,12 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--chalk-dim);
+  transition: border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.hero-demo-scale-item:hover {
+  border-color: var(--temper-gold);
+  color: var(--temper-gold-bright);
 }
 
 .features {
@@ -100,6 +135,8 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   padding-bottom: 96px;
+  max-width: 1080px;
+  counter-reset: feat;
 }
 
 .feature-card {
@@ -109,8 +146,28 @@
   gap: 10px;
 }
 
+.feature-card::after {
+  counter-increment: feat;
+  content: '0' counter(feat);
+  order: -1;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--temper-gold);
+}
+
+.feature-card {
+  transition: transform var(--duration-med) var(--ease-forge), border-color var(--duration-med);
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--temper-gold);
+}
+
 .feature-card h2 {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .landing-footer {
@@ -119,6 +176,19 @@
   display: flex;
   justify-content: space-between;
   font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-demo {
+    grid-column: 1;
+    grid-row: auto;
+    transform: none;
+    margin-top: 32px;
+  }
 }
 
 @media (max-width: 760px) {
