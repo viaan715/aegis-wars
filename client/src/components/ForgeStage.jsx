@@ -52,7 +52,7 @@ export default function ForgeStage({ token }) {
     const pin = q('pin');
     const pinTop = parseFloat(getComputedStyle(pin).top) || 0;
     const el = Object.fromEntries(
-      ['hero', 'caption', 'hammer', 'headHeat', 'glow', 'flash', 'sparks', 'card', 'sketch', 'frame', 'ghost', 'partA', 'partB', 'partC', 'bar', 'pct', 'anvilEdge', 'stepN', 'stepTitle', 'stepBody'].map((n) => [n, q(n)]),
+      ['hero', 'caption', 'hammer', 'headHeat', 'glow', 'flash', 'sparks', 'card', 'sketch', 'frame', 'ghost', 'partA', 'partB', 'partC', 'bar', 'pct', 'anvilEdge', 'stepN', 'stepTitle', 'stepBody', 'rail'].map((n) => [n, q(n)]),
     );
     const sparkLines = [...stage.querySelectorAll('[data-f="spark"]')];
 
@@ -124,6 +124,8 @@ export default function ForgeStage({ token }) {
       el.bar.setAttribute('width', String(336 * fill));
       setText(el.pct, `${Math.round(fill * 100)}% TEMPERED`);
 
+      el.rail.style.transform = `scaleX(${p})`;
+
       // Copy: hero hands over to the step captions.
       const heroOpacity = 1 - range(p, 0.08, 0.16);
       el.hero.style.opacity = String(heroOpacity);
@@ -161,11 +163,11 @@ export default function ForgeStage({ token }) {
         <div className="forge-copy">
           <div className="forge-hero" data-f="hero">
             <p className="eyebrow tag-mono">FORM &amp; SURVEY BUILDER</p>
-            <h1 className="display-heading hero-title">
+            <h2 className="display-heading hero-title">
               Raw questions,
               <br />
               forged into forms.
-            </h1>
+            </h2>
             <p className="hero-sub">
               AskForge turns a rough list of questions into a structured survey your audience actually finishes —
               then shows you what they said.
@@ -192,6 +194,10 @@ export default function ForgeStage({ token }) {
               {STEPS[0].body}
             </p>
           </div>
+        </div>
+
+        <div className="forge-rail" aria-hidden="true">
+          <span data-f="rail" />
         </div>
 
         <div className="forge-scene">
@@ -241,7 +247,6 @@ export default function ForgeStage({ token }) {
                 <rect data-f="frame" x="200" y="216" width="400" height="340" rx="22" fill="#262a32" stroke="#c99a46" strokeWidth="2" opacity="0" />
 
                 <g data-f="ghost" fill="none" stroke="#cfc9bc" strokeWidth="2" strokeDasharray="4 8" strokeLinecap="round">
-                  <path d="M232 262 H360" />
                   <path d="M232 312 H560" />
                   <path d="M232 346 H500" />
                   <path d="M232 400 H568" />
@@ -301,7 +306,7 @@ export default function ForgeStage({ token }) {
                 </g>
               </g>
 
-              <circle data-f="flash" cx={CONTACT.x} cy={CONTACT.y} r="14" fill="#e0b866" opacity="0" />
+              <circle data-f="flash" cx={CONTACT.x} cy={CONTACT.y} r="14" fill="url(#fg-glow)" opacity="0" />
 
               <g data-f="hammer" transform={`translate(${PIVOT.x} ${PIVOT.y}) rotate(${RAISED})`}>
                 <rect x="-200" y="-9" width="270" height="18" rx="9" fill="#2f333c" stroke="#3a3f4a" strokeWidth="2" />

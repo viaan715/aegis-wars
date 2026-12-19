@@ -1,8 +1,32 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
-import ForgeStage from '../components/ForgeStage.jsx';
 import { useRandomTextColors } from '../lib/randomTextColors.js';
+import FilmStage from '../components/FilmStage.jsx';
+import { FORM_TEMPLATES } from '../lib/formTemplates.js';
 import './Landing.css';
+
+// ── FILM CONFIG ───────────────────────────────────────────────────────────────
+// The page is one scroll-driven film: scrolling plays frames forward and back.
+// To use your own footage: cut it into frames (see below), put them in client/public/landing/frames/,
+// then set `frames` to the number of files. Until then `frames: 0` shows the poster only and
+// requests nothing.
+//
+//   mkdir -p client/public/landing/frames
+//   ffmpeg -i film.mp4 -vf "fps=24,scale=1600:-2" -c:v libwebp -quality 72 -compression_level 6 \
+//     client/public/landing/frames/f%04d.webp          # -> f0001.webp, f0002.webp, ...
+//   ls client/public/landing/frames | wc -l            # that number is `frames`
+//
+// Use one continuous shot, 12-20 s at 24 fps (about 290-480 frames), 15-40 KB a frame.
+// Phones (<= 860px) and prefers-reduced-motion never load frames: they show the poster only.
+const FILM = {
+  video: '/landing/film.mp4', // your source video. Not loaded by the page; it is what you cut frames from.
+  frames: 0, // number of frames you cut. 0 = no footage yet (poster only).
+  dir: '/landing/frames/', // frames are f0001.webp ... f{frames}.webp in this folder
+  poster: '/landing/poster-film.svg', // placeholder: replace with the first frame of your film
+};
+// ──────────────────────────────────────────────────────────────────────────────
+
+const TEMPLATE_PICKS = FORM_TEMPLATES.filter((t) => t.category === 'Surveys' || t.category === 'Forms').slice(0, 4);
 
 const FEATURES = [
   {
@@ -47,25 +71,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <ForgeStage token={token} />
-
-      <section className="container features">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="feature-card card">
-            <h2>{f.title}</h2>
-            <p className="muted">{f.body}</p>
-          </div>
-        ))}
-      </section>
-
-      <div className="landing-cta">
-        <Link to={token ? '/dashboard' : '/signup'} className="btn btn-primary">
-          {token ? 'Go to dashboard' : 'Build your first form — free'}
-        </Link>
-        <Link to="/login" className="btn btn-secondary">
-          Sign in
-        </Link>
-      </div>
+      <FilmStage film={FILM} token={token} features={FEATURES} templates={TEMPLATE_PICKS} />
 
       <footer className="landing-footer container">
         <span className="muted tag-mono">ASKFORGE</span>
