@@ -28,6 +28,11 @@
   font-size: 24px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.landing-brand-sm {
+  font-size: 18px;
 }
 
 .landing-nav-links {
@@ -775,4 +780,35 @@
 
 .film.is-static .film-poster {
   object-position: 72% 50%;
+}
+
+/* Copy merged from the remote: feature labels, credits note, six-card layout. */
+.feature-label {
+  color: var(--temper-gold-bright);
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
+.hero-note {
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--chalk);
+}
+
+.film-features .film-cards {
+  gap: 16px;
+}
+
+.film-features .feature-card {
+  padding: 18px 22px;
+  gap: 6px;
+}
+
+.film-features .feature-card::after {
+  font-size: 28px;
+}
+
+.film-features .feature-card p {
+  font-size: 14px;
+  line-height: 1.5;
 }

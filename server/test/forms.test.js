@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app.js';
 import { registerUser } from './helpers.js';
+import { pool } from '../src/db.js';
 
 function auth(token) {
   return { Authorization: `Bearer ${token}` };
@@ -41,8 +42,8 @@ describe('forms', () => {
   });
 
   it('pro plan bypasses credit charges entirely', async () => {
-    const { token } = await registerUser();
-    await request(app).post('/api/billing/upgrade').set(auth(token));
+    const { token, user } = await registerUser();
+    await pool.query("UPDATE users SET plan = 'pro' WHERE id = $1", [user.id]);
     // Drain to 0 credits isn't possible via API once pro, so just confirm creation succeeds
     // regardless — pro accounts never get charged.
     const before = await request(app).get('/api/auth/me').set(auth(token));

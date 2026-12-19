@@ -176,24 +176,27 @@ export default function FilmStage({ film, token, features, templates }) {
         )}
 
         <div className="film-layer film-hero" data-k="hero">
-          <p className="eyebrow tag-mono">FORM &amp; SURVEY BUILDER</p>
+          <p className="eyebrow tag-mono">FORMS, SURVEYS AND TESTS</p>
           <h1 className="display-heading hero-title">
             Raw questions,
             <br />
             forged into forms.
           </h1>
           <p className="hero-sub">
-            AskForge turns a rough list of questions into a structured survey your audience actually finishes — then
+            AskForge turns a rough list of questions into a survey or graded test your audience actually finishes, then
             shows you what they said.
           </p>
           <div className="hero-actions">
-            <Link to={signup} className="btn btn-primary">
-              {token ? 'Go to dashboard' : 'Build your first form — free'}
+            <Link to={signup} className="btn btn-primary btn-lg">
+              {token ? 'Go to dashboard' : 'Start free'}
             </Link>
-            <Link to="/login" className="btn btn-secondary">
-              Sign in
-            </Link>
+            {!token && (
+              <Link to="/login" className="btn btn-secondary btn-lg">
+                Sign in
+              </Link>
+            )}
           </div>
+          {!token && <p className="hero-note tag-mono">100 free credits. No card required.</p>}
           <p className="forge-hint tag-mono" aria-hidden="true">SCROLL TO STRIKE ↓</p>
         </div>
 
@@ -201,6 +204,7 @@ export default function FilmStage({ film, token, features, templates }) {
           <div className="film-cards">
             {features.map((f) => (
               <div key={f.title} className="feature-card card">
+                <span className="feature-label tag-mono">{f.label.toUpperCase()}</span>
                 <h2>{f.title}</h2>
                 <p className="muted">{f.body}</p>
               </div>
@@ -235,12 +239,14 @@ export default function FilmStage({ film, token, features, templates }) {
 
         <div className="film-layer film-cta" data-k="cta">
           <div className="landing-cta">
-            <Link to={signup} className="btn btn-primary">
-              {token ? 'Go to dashboard' : 'Build your first form — free'}
+            <Link to={signup} className="btn btn-primary btn-lg">
+              {token ? 'Go to dashboard' : 'Start free'}
             </Link>
-            <Link to="/login" className="btn btn-secondary">
-              Sign in
-            </Link>
+            {!token && (
+              <Link to="/login" className="btn btn-secondary btn-lg">
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
 

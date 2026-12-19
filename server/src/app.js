@@ -12,6 +12,11 @@ import aiRoutes from './routes/ai.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const app = express();
+// Behind a host's reverse proxy (Render, etc.) req.ip would otherwise be the
+// proxy's address for every visitor, collapsing all rate limits into one bucket.
+// Opt in with TRUST_PROXY (number of proxy hops, usually 1) so a direct-exposed
+// server can't have its IP spoofed through X-Forwarded-For.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 app.use(cors());
 app.use(express.json());
 
