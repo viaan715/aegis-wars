@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
-import TemperProgress from '../components/TemperProgress.jsx';
+import ForgeStage from '../components/ForgeStage.jsx';
 import { useRandomTextColors } from '../lib/randomTextColors.js';
 import './Landing.css';
 
@@ -22,13 +21,7 @@ const FEATURES = [
 
 export default function Landing() {
   const { token } = useAuth();
-  const [heat, setHeat] = useState(0);
   const rootRef = useRandomTextColors();
-
-  useEffect(() => {
-    const id = setInterval(() => setHeat((h) => (h >= 100 ? 0 : h + 2)), 60);
-    return () => clearInterval(id);
-  }, []);
 
   return (
     <div className="landing" ref={rootRef}>
@@ -54,42 +47,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="hero container">
-        <p className="eyebrow tag-mono">FORM &amp; SURVEY BUILDER</p>
-        <h1 className="display-heading hero-title">
-          Raw questions,
-          <br />
-          forged into forms.
-        </h1>
-        <p className="hero-sub">
-          AskForge turns a rough list of questions into a structured survey your audience actually finishes —
-          then shows you what they said.
-        </p>
-        <div className="hero-actions">
-          <Link to={token ? '/dashboard' : '/signup'} className="btn btn-primary">
-            {token ? 'Go to dashboard' : 'Build your first form — free'}
-          </Link>
-          <Link to="/login" className="btn btn-secondary">
-            Sign in
-          </Link>
-        </div>
-
-        <div className="hero-demo card">
-          <div className="spread hero-demo-header">
-            <span className="tag-mono">QUESTION 3 OF 6</span>
-            <span className="tag-mono">{heat}% TEMPERED</span>
-          </div>
-          <TemperProgress percent={heat} />
-          <p className="hero-demo-question">How likely are you to recommend us to a colleague?</p>
-          <div className="hero-demo-scale">
-            {Array.from({ length: 11 }, (_, i) => (
-              <span key={i} className="hero-demo-scale-item">
-                {i}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ForgeStage token={token} />
 
       <section className="container features">
         {FEATURES.map((f) => (
@@ -99,6 +57,15 @@ export default function Landing() {
           </div>
         ))}
       </section>
+
+      <div className="landing-cta">
+        <Link to={token ? '/dashboard' : '/signup'} className="btn btn-primary">
+          {token ? 'Go to dashboard' : 'Build your first form — free'}
+        </Link>
+        <Link to="/login" className="btn btn-secondary">
+          Sign in
+        </Link>
+      </div>
 
       <footer className="landing-footer container">
         <span className="muted tag-mono">ASKFORGE</span>
