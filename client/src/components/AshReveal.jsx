@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 // Opening scroll moment: the page starts dark under a sheet of ash. Scrolling blows the ash
-// outward from the forge mouth and the furnace and the AskForge title come up through it.
+// outward from the forge mouth and the furnace and the Promptly title come up through it.
 // One rAF loop turns stage progress (0-1) into style writes; nothing goes through React state.
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -92,13 +92,13 @@ export default function AshReveal() {
   }, []);
 
   return (
-    <section className="ash-stage" ref={stageRef} aria-label="AskForge">
+    <section className="ash-stage" ref={stageRef} aria-label="Promptly">
       <div className="ash-pin" data-a="pin">
         <div className="ash-glow" data-a="glow" />
 
         <div className="ash-copy">
           <p className="eyebrow tag-mono" data-a="eyebrow">FORM &amp; SURVEY BUILDER</p>
-          <h1 className="ash-title display-heading" data-a="title">AskForge</h1>
+          <h1 className="ash-title display-heading" data-a="title">Promptly</h1>
         </div>
 
         <svg className="ash-forge" viewBox="0 0 800 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true">

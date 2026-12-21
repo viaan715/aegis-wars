@@ -158,7 +158,7 @@ export default function ForgeStage({ token }) {
   }, []);
 
   return (
-    <section className="forge-stage" ref={stageRef} aria-label="How AskForge works">
+    <section className="forge-stage" ref={stageRef} aria-label="How Promptly works">
       <div className="forge-pin container" data-f="pin">
         <div className="forge-copy">
           <div className="forge-hero" data-f="hero">
@@ -169,7 +169,7 @@ export default function ForgeStage({ token }) {
               forged into forms.
             </h2>
             <p className="hero-sub">
-              AskForge turns a rough list of questions into a structured survey your audience actually finishes —
+              Promptly turns a rough list of questions into a structured survey your audience actually finishes —
               then shows you what they said.
             </p>
             <div className="hero-actions">
@@ -262,7 +262,7 @@ export default function ForgeStage({ token }) {
                     QUESTION 3 OF 6
                   </text>
                   <text x="568" y="262" textAnchor="end" className="f-mono f-dim" fontSize="17">
-                    ASKFORGE
+                    PROMPTLY
                   </text>
                 </g>
 

@@ -33,7 +33,7 @@ export default function Signup() {
   return (
     <div className="auth-page" ref={rootRef}>
       <Link to="/" className="auth-brand">
-        AskForge
+        Promptly
       </Link>
       <form className="card auth-card scroll-fade-in" onSubmit={handleSubmit}>
         <h1>Create your account</h1>

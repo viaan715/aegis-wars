@@ -69,7 +69,7 @@ export default function Landing() {
     <div className="landing" ref={rootRef}>
       <header className="landing-nav">
         <div className="container landing-nav-inner">
-          <span className="landing-brand">AskForge</span>
+          <span className="landing-brand">Promptly</span>
           <nav className="landing-nav-links">
             {token ? (
               <Link to="/dashboard" className="btn btn-primary btn-sm">
@@ -92,7 +92,7 @@ export default function Landing() {
       <FilmStage film={FILM} token={token} features={FEATURES} templates={TEMPLATE_PICKS} />
 
       <footer className="landing-footer container">
-        <span className="landing-brand landing-brand-sm">AskForge</span>
+        <span className="landing-brand landing-brand-sm">Promptly</span>
         <span className="muted">Forms, surveys and tests for teams and classrooms.</span>
       </footer>
     </div>

@@ -156,7 +156,7 @@ export default function FilmStage({ film, token, features, templates }) {
   }, [isStatic, film.dir, film.frames]);
 
   return (
-    <section ref={stageRef} className={`film${isStatic ? ' is-static' : ''}`} aria-label="AskForge" {...{ [COLOR_SCOPE_ATTR]: '' }}>
+    <section ref={stageRef} className={`film${isStatic ? ' is-static' : ''}`} aria-label="Promptly" {...{ [COLOR_SCOPE_ATTR]: '' }}>
       <div className="film-pin" data-k="pin">
         <img className="film-poster" src={film.poster} alt="" fetchPriority="high" />
         {!isStatic && <canvas className="film-canvas" data-k="canvas" aria-hidden="true" />}
@@ -183,7 +183,7 @@ export default function FilmStage({ film, token, features, templates }) {
             forged into forms.
           </h1>
           <p className="hero-sub">
-            AskForge turns a rough list of questions into a survey or graded test your audience actually finishes, then
+            Promptly turns a rough list of questions into a survey or graded test your audience actually finishes, then
             shows you what they said.
           </p>
           <div className="hero-actions">

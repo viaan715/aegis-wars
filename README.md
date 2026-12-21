@@ -1,4 +1,4 @@
-# AskForge
+# Promptly
 
 A form, survey and test builder. Build a form, publish it to a shareable link, and read the results as charts, a response table or a CSV export. Teacher accounts can also build auto-graded tests and print worksheets with answer keys.
 

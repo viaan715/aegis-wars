@@ -13,7 +13,7 @@ export default function NotFound() {
         </h1>
         <p className="muted">This page doesn't exist. It may have been unpublished or the link is wrong.</p>
         <Link to="/" className="btn btn-primary">
-          Back to AskForge
+          Back to Promptly
         </Link>
       </div>
     </div>

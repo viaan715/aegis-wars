@@ -20,7 +20,7 @@ export default function AppNav({ actions }) {
               </linearGradient>
             </defs>
           </svg>
-          <span>AskForge</span>
+          <span>Promptly</span>
         </Link>
         <div className="app-nav-actions">
           {actions}
