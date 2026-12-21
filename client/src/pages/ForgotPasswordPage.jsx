@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import AuthLayout from '../components/AuthLayout.jsx';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -21,36 +22,33 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="card-pop mx-auto max-w-sm">
-      <div className="rainbow-strip h-1.5 w-full" />
-      <div className="p-8">
-        <p className="eyebrow mb-1 text-center">Account recovery</p>
-        <h1 className="mb-6 text-center font-display text-2xl font-semibold text-ink">Reset your password</h1>
+    <AuthLayout title="Reset your password">
         {status ? (
-          <p className="text-center text-sm text-ink/60">{status}</p>
+          <p className="text-sm ">{status}</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium">Email</label>
+              <label htmlFor="auth-email" className="label">Email</label>
               <input
+            id="auth-email"
+            autoComplete="email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border-2 border-ink/15 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                className="field mt-1 w-full"
               />
             </div>
             <button type="submit" disabled={submitting} className="btn-primary w-full">
-              {submitting ? 'Sending...' : 'Send reset link'}
+              {submitting ? 'Sending…' : 'Send reset link'}
             </button>
           </form>
         )}
-        <p className="mt-6 text-center text-sm text-ink/60">
-          <Link to="/login" className="font-medium text-brand-700 underline">
+        <p className="mt-6">
+          <Link to="/login" className="link">
             Back to log in
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

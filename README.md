@@ -15,8 +15,15 @@ for delivery.
 - **Swap meals** — regenerate a single meal slot without redoing the whole week.
 - **Favorites** — star recipes so they're prioritized in future plans.
 - **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals.
-- **Pantry tracking** — mark what you already have on hand; it's subtracted from
-  the generated grocery list.
+- **Fridge, freezer and pantry** — track what's at home and where it's kept. Matching
+  amounts come off the grocery list; anything in a different unit is shown as a note.
+  "Used up" puts an item on the next shopping list.
+- **Receipts** — photograph a receipt (or upload a photo) and check what was read. It
+  records the store, date and prices, and puts the items in your fridge or pantry. The
+  text is read in the browser with [Tesseract.js](https://tesseract.projectnaptha.com),
+  which downloads from a CDN on first use; photos aren't uploaded or stored.
+- **Next shopping trip** — pick a date and get the list by email at 8 AM that day
+  (needs email set up, see below).
 - **Grocery list** — ingredients aggregated across the week, grouped by aisle
   category, with a checklist for shopping.
 - **Shopping mode** — a full-screen, large-text, thumb-friendly version of the
@@ -100,13 +107,15 @@ to enable "Sign in with Google". Email/password auth works without any setup.
 ## Email verification & password reset
 
 Set `RESEND_API_KEY` in `server/.env` (get one free at [resend.com](https://resend.com))
-to send real verification and password-reset emails. `RESEND_FROM_EMAIL` defaults to
-Resend's shared `onboarding@resend.dev` address, which works without verifying your
-own domain but is best replaced with a verified sender before showing this to real
-users. Without a key configured, signup and login still work fully — email
-verification is a soft, non-blocking nudge (a dismissible banner), never a login
-gate — and "forgot password" responds successfully without actually sending
-anything, so it can't be used to enumerate registered emails either way.
+to send verification, password-reset and shopping-list emails. `RESEND_FROM_EMAIL` defaults to
+Resend's shared `onboarding@resend.dev` address, which
+[only delivers to your own Resend account's email](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+To email anyone else, verify a domain with Resend and set `RESEND_FROM_EMAIL` to an
+address on it. Without a key, signup and login still work; "forgot password" and the
+shopping email say that emails aren't set up.
+
+Shopping emails are sent by a once-a-minute check inside the server. A server that
+sleeps when idle (Render's free plan) sends them late, when it next wakes up.
 
 ## Running tests
 
@@ -119,7 +128,8 @@ Covers the meal-plan generator (diet-restriction filtering, household-size
 scaling, unfulfillable-slot handling, ratings/template weighting, custom-recipe
 inclusion), the grocery-list/nutrition math (ingredient aggregation, pantry
 deduction, per-person nutrition — including that nutrition must *not* scale
-with household size the way grocery quantities do), and the cost estimator.
+with household size the way grocery quantities do), the cost estimator, receipt
+parsing, and the shopping list and its emails.
 
 ## Deploying to Render
 

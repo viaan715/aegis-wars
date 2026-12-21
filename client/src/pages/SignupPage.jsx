@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 
 export default function SignupPage() {
   const { signup, loginWithGoogle } = useAuth();
@@ -37,48 +38,49 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="card-pop mx-auto max-w-sm">
-      <div className="rainbow-strip h-1.5 w-full" />
-      <div className="p-8">
-      <p className="mb-1 text-center text-3xl">🥗</p>
-      <p className="eyebrow mb-1 text-center">Get started</p>
-      <h1 className="mb-6 text-center font-display text-2xl font-semibold text-ink">Create your account</h1>
+    <AuthLayout title="Create your account">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium">Name</label>
+          <label htmlFor="auth-name" className="label">Name</label>
           <input
+            id="auth-name"
+            autoComplete="name"
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-lg border-2 border-ink/15 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Email</label>
+          <label htmlFor="auth-email" className="label">Email</label>
           <input
+            id="auth-email"
+            autoComplete="email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border-2 border-ink/15 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Password</label>
+          <label htmlFor="auth-password" className="label">Password</label>
           <input
+            id="auth-password"
+            autoComplete="new-password"
             type="password"
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border-2 border-ink/15 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
-          <p className="mt-1 text-xs text-ink/50">At least 8 characters.</p>
+          <p className="mt-1 text-sm text-muted">At least 8 characters.</p>
         </div>
-        {error && <p className="text-sm font-medium text-flame">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" disabled={submitting} className="btn-primary w-full">
-          {submitting ? 'Creating account...' : 'Sign up'}
+          {submitting ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 
@@ -86,13 +88,12 @@ export default function SignupPage() {
         <GoogleSignInButton onCredential={handleGoogle} />
       </div>
 
-      <p className="mt-6 text-center text-sm text-ink/60">
+      <p className="mt-6">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-brand-700 underline">
+        <Link to="/login" className="link">
           Log in
         </Link>
       </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

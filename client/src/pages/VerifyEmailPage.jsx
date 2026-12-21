@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const { user, refreshUser } = useAuth();
-  const [status, setStatus] = useState('Verifying...');
+  const [status, setStatus] = useState('Checking your link…');
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function VerifyEmailPage() {
       .verifyEmail(token)
       .then(() => {
         setOk(true);
-        setStatus('Your email is verified!');
+        setStatus('Your email is confirmed.');
         if (user) refreshUser();
       })
       .catch((err) => setStatus(err.message));
@@ -27,11 +28,13 @@ export default function VerifyEmailPage() {
   }, [searchParams]);
 
   return (
-    <div className="mx-auto max-w-sm rounded-lg bg-white p-8 text-center shadow">
-      <p className={ok ? 'text-brand-700' : 'text-gray-600'}>{status}</p>
-      <Link to={user ? '/plan' : '/login'} className="mt-4 inline-block text-brand-700 underline">
-        {user ? 'Back to your meal plan' : 'Log in'}
+    <AuthLayout title="Confirm your email">
+      <p role="status" className={ok ? 'font-semibold text-brand-800' : ''}>
+        {status}
+      </p>
+      <Link to={user ? '/plan' : '/login'} className="btn-primary mt-6">
+        {user ? 'Go to your meal plan' : 'Log in'}
       </Link>
-    </div>
+    </AuthLayout>
   );
 }

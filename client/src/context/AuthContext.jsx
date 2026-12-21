@@ -19,7 +19,9 @@ export function AuthProvider({ children }) {
     api
       .getMe()
       .then((data) => setUser(data.user))
-      .catch(() => {
+      .catch((err) => {
+        // Only a rejected token should sign someone out, not a sleeping server.
+        if (err.status !== 401) return;
         localStorage.removeItem(STORAGE_KEY);
         setAuthToken(null);
       })

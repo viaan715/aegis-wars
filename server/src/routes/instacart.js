@@ -1,38 +1,32 @@
 import express from 'express';
-import db from '../db/index.js';
 import { requireAuth } from '../middleware/auth.js';
-import { buildGroceryList } from '../services/groceryListBuilder.js';
+import { getShoppingList } from '../services/shoppingList.js';
 import { getCurrentPlan } from '../services/planAccess.js';
 import { createInstacartShoppingListLink } from '../services/instacartService.js';
-import { getCustomRecipesForUser } from '../services/customRecipes.js';
 
 const router = express.Router();
 
 router.post('/send', requireAuth, async (req, res) => {
   const current = getCurrentPlan(req.user.id);
-  if (!current) return res.status(404).json({ error: 'No meal plan yet — generate one first' });
-
-  const items = db.prepare('SELECT * FROM meal_plan_items WHERE meal_plan_id = ?').all(current.plan.id);
-  const pantry = db.prepare('SELECT * FROM pantry_items WHERE user_id = ?').all(req.user.id);
-  const groceryList = buildGroceryList(
-    items.map((i) => ({ recipeId: i.recipe_id, servingsMultiplier: i.servings_multiplier })),
-    pantry,
-    getCustomRecipesForUser(req.user.id)
-  );
+  const { items, extras } = getShoppingList(req.user.id);
+  const groceryList = [...items, ...extras.map((e) => ({ name: e.name, quantity: 1, unit: 'each' }))];
 
   if (groceryList.length === 0) {
-    return res.status(400).json({ error: 'Grocery list is empty — nothing to send to Instacart' });
+    return res.status(400).json({ error: 'Your grocery list is empty.' });
   }
 
   try {
     const url = await createInstacartShoppingListLink({
-      title: `Weekly grocery list — week of ${current.plan.week_start_date}`,
+      title: current ? `Groceries for the week of ${current.plan.week_start_date}` : 'Groceries',
       lineItems: groceryList,
     });
     res.json({ url });
   } catch (err) {
-    const status = err.code === 'NOT_CONFIGURED' ? 503 : 502;
-    res.status(status).json({ error: err.message });
+    if (err.code === 'NOT_CONFIGURED') {
+      return res.status(503).json({ error: "Instacart isn't connected to this site yet. Copy your list instead." });
+    }
+    console.error(err);
+    res.status(502).json({ error: "Instacart didn't accept the list. Try again in a few minutes." });
   }
 });
 

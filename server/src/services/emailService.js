@@ -1,8 +1,7 @@
 // Sends transactional email via the Resend API (https://resend.com/docs/api-reference/emails/send-email).
 // Requires RESEND_API_KEY. RESEND_FROM_EMAIL defaults to Resend's shared
-// onboarding@resend.dev sender, which works without verifying a custom
-// domain — fine for getting started, but emails from it can look less
-// trustworthy to recipients, so set your own verified domain in production.
+// onboarding@resend.dev sender, which only delivers to the Resend account's own
+// address; emailing anyone else needs a verified domain.
 const RESEND_API_URL = 'https://api.resend.com/emails';
 
 export function isEmailConfigured() {

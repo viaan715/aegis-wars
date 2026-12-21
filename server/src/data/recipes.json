@@ -211,7 +211,9 @@
     "diets": ["vegetarian", "gluten-free"],
     "baseServings": 2,
     "nutrition": { "calories": 310, "protein": 13, "carbs": 34, "fat": 14 },
-    "instructions": ["Blend all ingredients until smooth."],
+    "instructions": [
+      "Blend all ingredients until smooth."
+    ],
     "ingredients": [
       { "name": "banana", "quantity": 2, "unit": "each", "category": "produce" },
       { "name": "peanut butter", "quantity": 2, "unit": "tbsp", "category": "pantry" },
@@ -490,7 +492,7 @@
     "id": "d03",
     "name": "Grilled Steak with Garlic Ghee & Roasted Broccoli",
     "mealType": "dinner",
-    "diets": ["gluten-free", "dairy-free", "paleo", "low-carb", "keto", "nut-free"],
+    "diets": ["gluten-free", "paleo", "low-carb", "keto", "nut-free"],
     "baseServings": 4,
     "nutrition": { "calories": 460, "protein": 38, "carbs": 8, "fat": 30 },
     "instructions": [
@@ -551,14 +553,14 @@
     "nutrition": { "calories": 320, "protein": 29, "carbs": 16, "fat": 15 },
     "instructions": [
       "Stir-fry shrimp until pink, remove from pan.",
-      "Stir-fry broccoli, snap peas, and carrot, combine with shrimp and tamari."
+      "Stir-fry broccoli, snap peas, and carrot, combine with shrimp and coconut aminos."
     ],
     "ingredients": [
       { "name": "shrimp", "quantity": 1.5, "unit": "lb", "category": "seafood" },
       { "name": "broccoli", "quantity": 2, "unit": "cup", "category": "produce" },
       { "name": "snap peas", "quantity": 1, "unit": "cup", "category": "produce" },
       { "name": "carrot", "quantity": 2, "unit": "each", "category": "produce" },
-      { "name": "tamari", "quantity": 3, "unit": "tbsp", "category": "pantry" }
+      { "name": "coconut aminos", "quantity": 3, "unit": "tbsp", "category": "pantry" }
     ]
   },
   {
@@ -680,7 +682,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 180, "protein": 6, "carbs": 20, "fat": 9 },
-    "instructions": ["Slice carrot and cucumber into sticks, serve with hummus."],
+    "instructions": [
+      "Slice carrot and cucumber into sticks, serve with hummus."
+    ],
     "ingredients": [
       { "name": "hummus", "quantity": 0.5, "unit": "cup", "category": "pantry" },
       { "name": "carrot", "quantity": 2, "unit": "each", "category": "produce" },
@@ -694,7 +698,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free"],
     "baseServings": 2,
     "nutrition": { "calories": 220, "protein": 6, "carbs": 24, "fat": 12 },
-    "instructions": ["Combine all ingredients in a bowl or bag."],
+    "instructions": [
+      "Combine all ingredients in a bowl or bag."
+    ],
     "ingredients": [
       { "name": "pumpkin seeds", "quantity": 0.25, "unit": "cup", "category": "pantry" },
       { "name": "sunflower seeds", "quantity": 0.25, "unit": "cup", "category": "pantry" },
@@ -709,7 +715,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo"],
     "baseServings": 2,
     "nutrition": { "calories": 210, "protein": 5, "carbs": 26, "fat": 11 },
-    "instructions": ["Slice apples and serve with almond butter for dipping."],
+    "instructions": [
+      "Slice apples and serve with almond butter for dipping."
+    ],
     "ingredients": [
       { "name": "apple", "quantity": 2, "unit": "each", "category": "produce" },
       { "name": "almond butter", "quantity": 3, "unit": "tbsp", "category": "pantry" }
@@ -722,7 +730,9 @@
     "diets": ["vegetarian", "gluten-free"],
     "baseServings": 2,
     "nutrition": { "calories": 230, "protein": 14, "carbs": 20, "fat": 11 },
-    "instructions": ["Top greek yogurt with honey and chopped walnuts."],
+    "instructions": [
+      "Top greek yogurt with honey and chopped walnuts."
+    ],
     "ingredients": [
       { "name": "greek yogurt", "quantity": 1.5, "unit": "cup", "category": "dairy" },
       { "name": "honey", "quantity": 2, "unit": "tbsp", "category": "pantry" },
@@ -736,7 +746,9 @@
     "diets": ["vegetarian", "gluten-free", "dairy-free", "paleo", "low-carb", "keto", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 140, "protein": 12, "carbs": 1, "fat": 10 },
-    "instructions": ["Peel hard-boiled eggs and sprinkle with everything bagel seasoning."],
+    "instructions": [
+      "Peel hard-boiled eggs and sprinkle with everything bagel seasoning."
+    ],
     "ingredients": [
       { "name": "eggs", "quantity": 4, "unit": "each", "category": "dairy" },
       { "name": "everything bagel seasoning", "quantity": 1, "unit": "tbsp", "category": "spices" }
@@ -749,7 +761,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 190, "protein": 4, "carbs": 22, "fat": 10 },
-    "instructions": ["Mash avocado onto rice cakes and sprinkle with seasoning."],
+    "instructions": [
+      "Mash avocado onto rice cakes and sprinkle with seasoning."
+    ],
     "ingredients": [
       { "name": "rice cakes", "quantity": 4, "unit": "each", "category": "pantry" },
       { "name": "avocado", "quantity": 1, "unit": "each", "category": "produce" },
@@ -763,7 +777,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free", "low-carb", "keto"],
     "baseServings": 2,
     "nutrition": { "calories": 160, "protein": 6, "carbs": 9, "fat": 12 },
-    "instructions": ["Fill celery sticks with sunflower seed butter."],
+    "instructions": [
+      "Fill celery sticks with sunflower seed butter."
+    ],
     "ingredients": [
       { "name": "celery", "quantity": 4, "unit": "stalks", "category": "produce" },
       { "name": "sunflower seed butter", "quantity": 3, "unit": "tbsp", "category": "pantry" }
@@ -776,7 +792,9 @@
     "diets": ["vegetarian", "gluten-free", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 170, "protein": 15, "carbs": 16, "fat": 4 },
-    "instructions": ["Top cottage cheese with fresh pineapple chunks."],
+    "instructions": [
+      "Top cottage cheese with fresh pineapple chunks."
+    ],
     "ingredients": [
       { "name": "cottage cheese", "quantity": 1.5, "unit": "cup", "category": "dairy" },
       { "name": "pineapple chunks", "quantity": 1, "unit": "cup", "category": "produce" }
@@ -789,7 +807,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 200, "protein": 8, "carbs": 26, "fat": 7 },
-    "instructions": ["Toss chickpeas with olive oil and spices, roast at 400F for 25 minutes until crisp."],
+    "instructions": [
+      "Toss chickpeas with olive oil and spices, roast at 400F for 25 minutes until crisp."
+    ],
     "ingredients": [
       { "name": "chickpeas", "quantity": 1.5, "unit": "cup", "category": "pantry" },
       { "name": "olive oil", "quantity": 1, "unit": "tbsp", "category": "pantry" },
@@ -804,7 +824,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "low-carb"],
     "baseServings": 2,
     "nutrition": { "calories": 210, "protein": 5, "carbs": 15, "fat": 16 },
-    "instructions": ["Portion dark chocolate squares and almonds into small bowls."],
+    "instructions": [
+      "Portion dark chocolate squares and almonds into small bowls."
+    ],
     "ingredients": [
       { "name": "dark chocolate", "quantity": 2, "unit": "oz", "category": "pantry" },
       { "name": "almonds", "quantity": 0.33, "unit": "cup", "category": "pantry" }
@@ -817,7 +839,9 @@
     "diets": ["gluten-free", "low-carb", "keto", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 220, "protein": 20, "carbs": 2, "fat": 14 },
-    "instructions": ["Layer turkey slices with cheese, roll up, and slice into pinwheels."],
+    "instructions": [
+      "Layer turkey slices with cheese, roll up, and slice into pinwheels."
+    ],
     "ingredients": [
       { "name": "sliced turkey breast", "quantity": 6, "unit": "oz", "category": "meat" },
       { "name": "sliced cheddar", "quantity": 4, "unit": "slices", "category": "dairy" }
@@ -830,7 +854,9 @@
     "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "nut-free"],
     "baseServings": 2,
     "nutrition": { "calories": 240, "protein": 15, "carbs": 32, "fat": 6 },
-    "instructions": ["Blend spinach, banana, plant-based protein powder, and oat milk until smooth."],
+    "instructions": [
+      "Blend spinach, banana, plant-based protein powder, and oat milk until smooth."
+    ],
     "ingredients": [
       { "name": "baby spinach", "quantity": 1, "unit": "cup", "category": "produce" },
       { "name": "banana", "quantity": 1, "unit": "each", "category": "produce" },
@@ -1061,6 +1087,181 @@
       { "name": "coconut oil", "quantity": 0.5, "unit": "cup", "category": "pantry" },
       { "name": "unsweetened cocoa powder", "quantity": 2, "unit": "tbsp", "category": "pantry" },
       { "name": "monk fruit sweetener", "quantity": 2, "unit": "tbsp", "category": "pantry" },
+      { "name": "unsweetened shredded coconut", "quantity": 0.25, "unit": "cup", "category": "pantry" }
+    ]
+  },
+  {
+    "id": "l17",
+    "name": "Roasted Carrot & Coconut Soup",
+    "mealType": "lunch",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 2,
+    "nutrition": { "calories": 290, "protein": 4, "carbs": 27, "fat": 20 },
+    "instructions": [
+      "Roast sliced carrots and onion with olive oil at 425F for 25 minutes.",
+      "Simmer with coconut milk, vegetable broth and curry powder for 10 minutes.",
+      "Blend until smooth and season with salt and lime juice."
+    ],
+    "ingredients": [
+      { "name": "carrot", "quantity": 6, "unit": "each", "category": "produce" },
+      { "name": "yellow onion", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "olive oil", "quantity": 1, "unit": "tbsp", "category": "pantry" },
+      { "name": "coconut milk", "quantity": 0.75, "unit": "cup", "category": "pantry" },
+      { "name": "vegetable broth", "quantity": 2, "unit": "cup", "category": "pantry" },
+      { "name": "curry powder", "quantity": 1, "unit": "tbsp", "category": "spices" },
+      { "name": "lime", "quantity": 1, "unit": "each", "category": "produce" }
+    ]
+  },
+  {
+    "id": "l18",
+    "name": "Stuffed Avocados with Tomato & Cucumber",
+    "mealType": "lunch",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free", "low-carb"],
+    "baseServings": 2,
+    "nutrition": { "calories": 310, "protein": 5, "carbs": 19, "fat": 27 },
+    "instructions": [
+      "Dice cherry tomatoes, cucumber and red onion.",
+      "Toss with lemon juice, olive oil and basil.",
+      "Spoon into halved avocados and top with sunflower seeds."
+    ],
+    "ingredients": [
+      { "name": "avocado", "quantity": 2, "unit": "each", "category": "produce" },
+      { "name": "cherry tomatoes", "quantity": 1, "unit": "cup", "category": "produce" },
+      { "name": "cucumber", "quantity": 0.5, "unit": "each", "category": "produce" },
+      { "name": "red onion", "quantity": 0.25, "unit": "each", "category": "produce" },
+      { "name": "lemon", "quantity": 0.5, "unit": "each", "category": "produce" },
+      { "name": "olive oil", "quantity": 1, "unit": "tbsp", "category": "pantry" },
+      { "name": "fresh basil", "quantity": 0.25, "unit": "cup", "category": "produce" },
+      { "name": "sunflower seeds", "quantity": 2, "unit": "tbsp", "category": "pantry" }
+    ]
+  },
+  {
+    "id": "l19",
+    "name": "Warm Sweet Potato & Spinach Salad",
+    "mealType": "lunch",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 2,
+    "nutrition": { "calories": 340, "protein": 6, "carbs": 42, "fat": 17 },
+    "instructions": [
+      "Roast cubed sweet potato with olive oil and smoked paprika at 425F for 25 minutes.",
+      "Toss the hot sweet potato with spinach until the leaves soften.",
+      "Add red onion, pumpkin seeds and lemon juice."
+    ],
+    "ingredients": [
+      { "name": "sweet potato", "quantity": 2, "unit": "each", "category": "produce" },
+      { "name": "baby spinach", "quantity": 4, "unit": "cup", "category": "produce" },
+      { "name": "red onion", "quantity": 0.25, "unit": "each", "category": "produce" },
+      { "name": "pumpkin seeds", "quantity": 0.25, "unit": "cup", "category": "pantry" },
+      { "name": "olive oil", "quantity": 1.5, "unit": "tbsp", "category": "pantry" },
+      { "name": "smoked paprika", "quantity": 1, "unit": "tsp", "category": "spices" },
+      { "name": "lemon", "quantity": 0.5, "unit": "each", "category": "produce" }
+    ]
+  },
+  {
+    "id": "d17",
+    "name": "Eggplant & Zucchini Tomato Stew",
+    "mealType": "dinner",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 4,
+    "nutrition": { "calories": 220, "protein": 5, "carbs": 26, "fat": 12 },
+    "instructions": [
+      "Soften onion and garlic in olive oil.",
+      "Add cubed eggplant, zucchini and bell pepper and cook for 10 minutes.",
+      "Stir in diced tomatoes and thyme and simmer for 25 minutes.",
+      "Finish with fresh basil."
+    ],
+    "ingredients": [
+      { "name": "eggplant", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "zucchini", "quantity": 2, "unit": "each", "category": "produce" },
+      { "name": "bell pepper", "quantity": 2, "unit": "each", "category": "produce" },
+      { "name": "yellow onion", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "category": "produce" },
+      { "name": "diced tomatoes", "quantity": 2, "unit": "can", "category": "pantry" },
+      { "name": "dried thyme", "quantity": 2, "unit": "tsp", "category": "spices" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "category": "pantry" },
+      { "name": "fresh basil", "quantity": 0.5, "unit": "cup", "category": "produce" }
+    ]
+  },
+  {
+    "id": "d18",
+    "name": "Coconut Curry Sweet Potatoes & Spinach",
+    "mealType": "dinner",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 4,
+    "nutrition": { "calories": 360, "protein": 6, "carbs": 41, "fat": 20 },
+    "instructions": [
+      "Soften onion and garlic in olive oil, then stir in curry powder and turmeric.",
+      "Add cubed sweet potato, coconut milk and vegetable broth.",
+      "Simmer for 20 minutes until tender.",
+      "Fold in spinach until wilted and finish with lime juice."
+    ],
+    "ingredients": [
+      { "name": "sweet potato", "quantity": 4, "unit": "each", "category": "produce" },
+      { "name": "baby spinach", "quantity": 5, "unit": "cup", "category": "produce" },
+      { "name": "yellow onion", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "category": "produce" },
+      { "name": "coconut milk", "quantity": 1.5, "unit": "cup", "category": "pantry" },
+      { "name": "vegetable broth", "quantity": 1, "unit": "cup", "category": "pantry" },
+      { "name": "curry powder", "quantity": 2, "unit": "tbsp", "category": "spices" },
+      { "name": "turmeric", "quantity": 1, "unit": "tsp", "category": "spices" },
+      { "name": "olive oil", "quantity": 1, "unit": "tbsp", "category": "pantry" },
+      { "name": "lime", "quantity": 1, "unit": "each", "category": "produce" }
+    ]
+  },
+  {
+    "id": "d19",
+    "name": "Spaghetti Squash with Tomato & Olives",
+    "mealType": "dinner",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 4,
+    "nutrition": { "calories": 250, "protein": 4, "carbs": 28, "fat": 15 },
+    "instructions": [
+      "Halve the squash and roast cut side down at 400F for 40 minutes.",
+      "Warm garlic, cherry tomatoes and olives in olive oil until the tomatoes burst.",
+      "Scrape the squash into strands and toss with the sauce and basil."
+    ],
+    "ingredients": [
+      { "name": "spaghetti squash", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "cherry tomatoes", "quantity": 3, "unit": "cup", "category": "produce" },
+      { "name": "kalamata olives", "quantity": 0.5, "unit": "cup", "category": "pantry" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "category": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "category": "pantry" },
+      { "name": "fresh basil", "quantity": 0.5, "unit": "cup", "category": "produce" }
+    ]
+  },
+  {
+    "id": "s14",
+    "name": "Guacamole with Cucumber Rounds",
+    "mealType": "snack",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free", "low-carb", "keto"],
+    "baseServings": 2,
+    "nutrition": { "calories": 190, "protein": 3, "carbs": 12, "fat": 16 },
+    "instructions": [
+      "Mash avocado with lime juice, tomato and red onion.",
+      "Season with salt.",
+      "Serve with thick cucumber slices for dipping."
+    ],
+    "ingredients": [
+      { "name": "avocado", "quantity": 1, "unit": "each", "category": "produce" },
+      { "name": "tomato", "quantity": 0.5, "unit": "each", "category": "produce" },
+      { "name": "red onion", "quantity": 0.25, "unit": "each", "category": "produce" },
+      { "name": "lime", "quantity": 0.5, "unit": "each", "category": "produce" },
+      { "name": "cucumber", "quantity": 1, "unit": "each", "category": "produce" }
+    ]
+  },
+  {
+    "id": "s15",
+    "name": "Mixed Berries with Toasted Coconut",
+    "mealType": "snack",
+    "diets": ["vegan", "vegetarian", "dairy-free", "gluten-free", "paleo", "nut-free"],
+    "baseServings": 2,
+    "nutrition": { "calories": 130, "protein": 1, "carbs": 16, "fat": 8 },
+    "instructions": [
+      "Toast the coconut in a dry pan until golden.",
+      "Scatter over the berries and serve."
+    ],
+    "ingredients": [
+      { "name": "mixed berries", "quantity": 2, "unit": "cup", "category": "produce" },
       { "name": "unsweetened shredded coconut", "quantity": 0.25, "unit": "cup", "category": "pantry" }
     ]
   }

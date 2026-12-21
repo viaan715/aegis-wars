@@ -38,6 +38,11 @@ describe('generatePlan', () => {
     }
   });
 
+  it('does not repeat a meal while there are enough recipes to fill the week', () => {
+    const items = generatePlan({ diets: [], householdSize: 2, favoriteRecipeIds: ['b01'] });
+    expect(new Set(items.map((i) => i.recipeId)).size).toBe(items.length);
+  });
+
   it('marks a slot as unfulfillable (recipeId: null) when no recipe satisfies every restriction', () => {
     const impossibleDiets = ['vegan', 'keto', 'paleo', 'nut-free', 'gluten-free', 'dairy-free', 'low-carb'];
     const items = generatePlan({ diets: impossibleDiets, householdSize: 2 });

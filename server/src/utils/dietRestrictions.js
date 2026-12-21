@@ -1,3 +1,5 @@
+import { isEmailConfigured } from '../services/emailService.js';
+
 export const VALID_DIETS = [
   'vegetarian',
   'vegan',
@@ -23,5 +25,6 @@ export function publicUser(user) {
     dietRestrictions: JSON.parse(user.diet_restrictions),
     authProvider: user.google_id ? 'google' : 'password',
     emailVerified: Boolean(user.email_verified),
+    needsEmailVerification: !user.email_verified && isEmailConfigured(),
   };
 }

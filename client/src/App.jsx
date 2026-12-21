@@ -1,6 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import VerifyEmailBanner from './components/VerifyEmailBanner.jsx';
+import { useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
@@ -16,14 +18,56 @@ import ShoppingModePage from './pages/ShoppingModePage.jsx';
 import PantryPage from './pages/PantryPage.jsx';
 import FavoritesPage from './pages/FavoritesPage.jsx';
 import RecipeBrowsePage from './pages/RecipeBrowsePage.jsx';
+import ReceiptsPage from './pages/ReceiptsPage.jsx';
+import ScanReceiptPage from './pages/ScanReceiptPage.jsx';
 import CustomRecipeFormPage from './pages/CustomRecipeFormPage.jsx';
 
+const TITLES = {
+  plan: 'Meal plan',
+  history: 'Past weeks',
+  recipes: 'Recipes',
+  grocery: 'Groceries',
+  shopping: 'Shopping',
+  pantry: 'Fridge and pantry',
+  receipts: 'Receipts',
+  favorites: 'Favorites',
+  profile: 'Profile',
+  login: 'Log in',
+  signup: 'Create account',
+};
+
+/** Signed-out pages bring their own full-width layout and <main>. */
+function Shell({ children }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  if (!user || /^\/(login|signup|forgot-password|reset-password|verify-email)/.test(pathname)) return children;
+  return (
+    <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:pt-9 md:pb-16">
+      {children}
+    </main>
+  );
+}
+
 export default function App() {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const title = TITLES[pathname.split('/')[1]];
+    document.title = title ? `${title} | Plately` : 'Plately';
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <div className="min-h-screen">
+      {user && (
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-yolk focus:p-3 focus:font-semibold">
+          Skip to content
+        </a>
+      )}
       <Navbar />
       <VerifyEmailBanner />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <Shell>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
@@ -95,6 +139,22 @@ export default function App() {
             }
           />
           <Route
+            path="/receipts"
+            element={
+              <ProtectedRoute>
+                <ReceiptsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/receipts/new"
+            element={
+              <ProtectedRoute>
+                <ScanReceiptPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/favorites"
             element={
               <ProtectedRoute>
@@ -113,7 +173,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/plan" replace />} />
           <Route path="*" element={<Navigate to="/plan" replace />} />
         </Routes>
-      </main>
+      </Shell>
     </div>
   );
 }

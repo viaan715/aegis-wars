@@ -70,28 +70,29 @@ export default function CustomRecipeFormPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <p className="eyebrow mb-1">Your recipe box</p>
-        <h1 className="font-display text-2xl font-semibold text-ink">Add your own recipe</h1>
+        <h1 className="page-title">Add your own recipe</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="card-pop space-y-6 p-6">
+      <form onSubmit={handleSubmit} className="panel space-y-7 p-5 sm:p-7">
         <div>
-          <label className="block text-sm font-medium">Recipe name</label>
+          <label htmlFor="r-recipe" className="label">Recipe name</label>
           <input
+            id="r-recipe"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="mt-1 w-full field"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium">Meal type</label>
+            <label htmlFor="r-meal" className="label">Meal type</label>
             <select
+              id="r-meal"
               value={mealType}
               onChange={(e) => setMealType(e.target.value)}
-              className="mt-1 w-full rounded border border-gray-300 px-3 py-2 capitalize focus:border-brand-500 focus:outline-none"
+              className="mt-1 w-full field capitalize"
             >
               {MEAL_TYPES.map((mt) => (
                 <option key={mt} value={mt}>
@@ -101,25 +102,26 @@ export default function CustomRecipeFormPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium">Serves</label>
+            <label htmlFor="r-serves" className="label">Serves</label>
             <input
+              id="r-serves"
               type="number"
               min={1}
               required
               value={baseServings}
               onChange={(e) => setBaseServings(e.target.value)}
-              className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+              className="mt-1 w-full field"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium">Dietary tags (optional)</label>
-          <p className="mt-1 text-xs text-gray-500">Only check what's actually true — these drive whose meal plans this recipe can appear in.</p>
+          <h2 className="font-display text-xl font-bold">Dietary tags (optional)</h2>
+          <p className="mt-1 text-xs text-muted">Only tick what's true. The recipe can show up in any plan with these diets.</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {allDiets.map((diet) => (
-              <label key={diet} className="flex cursor-pointer items-center gap-2 text-sm">
-                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="accent-brand-600" />
+              <label key={diet} className="flex min-h-[40px] cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-brand-700" />
                 {diet}
               </label>
             ))}
@@ -128,11 +130,11 @@ export default function CustomRecipeFormPage() {
 
         <div>
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-medium">Ingredients</label>
+            <h2 className="font-display text-xl font-bold">Ingredients</h2>
             <button
               type="button"
               onClick={() => setIngredients((prev) => [...prev, emptyIngredient()])}
-              className="text-sm font-medium text-brand-700 hover:underline"
+              className="link min-h-[44px]"
             >
               + Add ingredient
             </button>
@@ -141,30 +143,37 @@ export default function CustomRecipeFormPage() {
             {ingredients.map((ing, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2">
                 <input
-                  placeholder="name"
+                  required
+                  aria-label={`Ingredient ${i + 1}`}
+                  placeholder="Ingredient"
                   value={ing.name}
                   onChange={(e) => updateIngredient(i, 'name', e.target.value)}
-                  className="w-32 flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="w-32 flex-1 field"
                 />
                 <input
-                  placeholder="qty"
+                  required
+                  aria-label={`Amount ${i + 1}`}
+                  placeholder="Amount"
                   type="number"
-                  min={0}
+                  min={0.01}
                   step="any"
                   value={ing.quantity}
                   onChange={(e) => updateIngredient(i, 'quantity', e.target.value)}
-                  className="w-20 rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="w-20 field"
                 />
                 <input
-                  placeholder="unit"
+                  required
+                  aria-label={`Unit ${i + 1}`}
+                  placeholder="Unit"
                   value={ing.unit}
                   onChange={(e) => updateIngredient(i, 'unit', e.target.value)}
-                  className="w-24 rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="w-24 field"
                 />
                 <select
+                  aria-label={`Aisle ${i + 1}`}
                   value={ing.category}
                   onChange={(e) => updateIngredient(i, 'category', e.target.value)}
-                  className="rounded border border-gray-300 px-2 py-1 text-sm capitalize"
+                  className="field capitalize"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -176,7 +185,7 @@ export default function CustomRecipeFormPage() {
                   <button
                     type="button"
                     onClick={() => setIngredients((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="text-red-600"
+                    className="text-tomato h-11 w-9 text-xl"
                     aria-label="Remove ingredient"
                   >
                     &times;
@@ -189,11 +198,11 @@ export default function CustomRecipeFormPage() {
 
         <div>
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-medium">Instructions</label>
+            <h2 className="font-display text-xl font-bold">Instructions</h2>
             <button
               type="button"
               onClick={() => setInstructions((prev) => [...prev, ''])}
-              className="text-sm font-medium text-brand-700 hover:underline"
+              className="link min-h-[44px]"
             >
               + Add step
             </button>
@@ -201,18 +210,20 @@ export default function CustomRecipeFormPage() {
           <div className="mt-2 space-y-2">
             {instructions.map((step, i) => (
               <div key={i} className="flex items-start gap-2">
-                <span className="mt-2 flex-none text-sm text-gray-400">{i + 1}.</span>
+                <span className="mt-3 flex-none text-sm text-muted">{i + 1}.</span>
                 <textarea
+                  required
+                  aria-label={`Step ${i + 1}`}
                   value={step}
                   onChange={(e) => updateInstruction(i, e.target.value)}
                   rows={2}
-                  className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="flex-1 field"
                 />
                 {instructions.length > 1 && (
                   <button
                     type="button"
                     onClick={() => setInstructions((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="mt-2 text-red-600"
+                    className="text-tomato h-11 w-9 text-xl"
                     aria-label="Remove step"
                   >
                     &times;
@@ -224,27 +235,28 @@ export default function CustomRecipeFormPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium">Nutrition (per serving)</label>
-          <div className="mt-2 grid grid-cols-4 gap-2">
+          <h2 className="font-display text-xl font-bold">Nutrition (per serving)</h2>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {['calories', 'protein', 'carbs', 'fat'].map((field) => (
               <div key={field}>
-                <label className="block text-xs capitalize text-gray-500">{field}</label>
+                <label htmlFor={`n-${field}`} className="block text-sm capitalize text-muted">{field}</label>
                 <input
+                  id={`n-${field}`}
                   type="number"
                   min={0}
                   value={nutrition[field]}
                   onChange={(e) => setNutrition((prev) => ({ ...prev, [field]: e.target.value }))}
-                  className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                  className="mt-1 w-full field"
                 />
               </div>
             ))}
           </div>
         </div>
 
-        {error && <p className="text-sm font-medium text-flame">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
 
         <button type="submit" disabled={submitting} className="btn-primary w-full">
-          {submitting ? 'Saving...' : 'Save recipe'}
+          {submitting ? 'Saving…' : 'Save recipe'}
         </button>
       </form>
     </div>

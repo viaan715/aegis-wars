@@ -15,6 +15,19 @@ import { sendVerificationEmail, sendPasswordResetEmail, isEmailConfigured } from
 
 const router = express.Router();
 
+// Express 4 doesn't catch rejected async handlers; unhandled, one bad request would stop the server.
+const wrap = (handler) => (req, res, next) => handler(req, res, next).catch(next);
+
+router.use((req, res, next) => {
+  for (const field of ['email', 'password', 'name', 'token', 'credential']) {
+    const value = req.body?.[field];
+    if (value != null && typeof value !== 'string') {
+      return res.status(400).json({ error: `${field} must be text` });
+    }
+  }
+  next();
+});
+
 const googleClient = process.env.GOOGLE_CLIENT_ID
   ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
   : null;
@@ -34,7 +47,7 @@ async function sendVerificationEmailBestEffort(user) {
   }
 }
 
-router.post('/signup', async (req, res) => {
+router.post('/signup', wrap(async (req, res) => {
   const { email, password, name } = req.body;
   if (!email || !password || !name) {
     return res.status(400).json({ error: 'email, password, and name are required' });
@@ -56,9 +69,9 @@ router.post('/signup', async (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
   await sendVerificationEmailBestEffort(user);
   res.status(201).json({ token: signToken(user), user: publicUser(user) });
-});
+}));
 
-router.post('/login', async (req, res) => {
+router.post('/login', wrap(async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'email and password are required' });
@@ -66,18 +79,18 @@ router.post('/login', async (req, res) => {
 
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
   if (!user || !user.password_hash) {
-    return res.status(401).json({ error: 'Invalid email or password' });
+    return res.status(401).json({ error: "That email and password don't match an account." });
   }
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) {
-    return res.status(401).json({ error: 'Invalid email or password' });
+    return res.status(401).json({ error: "That email and password don't match an account." });
   }
 
   res.json({ token: signToken(user), user: publicUser(user) });
-});
+}));
 
-router.post('/google', async (req, res) => {
+router.post('/google', wrap(async (req, res) => {
   if (!googleClient) {
     return res.status(503).json({ error: 'Google Sign-In is not configured on this server' });
   }
@@ -116,18 +129,18 @@ router.post('/google', async (req, res) => {
   }
 
   res.json({ token: signToken(user), user: publicUser(user) });
-});
+}));
 
-router.post('/resend-verification', requireAuth, async (req, res) => {
+router.post('/resend-verification', requireAuth, wrap(async (req, res) => {
   if (req.user.email_verified) {
     return res.status(400).json({ error: 'Email is already verified' });
   }
   if (!isEmailConfigured()) {
-    return res.status(503).json({ error: 'Email sending is not configured on this server' });
+    return res.status(503).json({ error: "Emails aren't set up on this site yet." });
   }
   await sendVerificationEmailBestEffort(req.user);
   res.json({ message: 'Verification email sent' });
-});
+}));
 
 router.post('/verify-email', (req, res) => {
   const { token } = req.body;
@@ -142,14 +155,17 @@ router.post('/verify-email', (req, res) => {
   res.json({ message: 'Email verified' });
 });
 
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', wrap(async (req, res) => {
   const { email } = req.body;
   if (!email) return res.status(400).json({ error: 'email is required' });
+  if (!isEmailConfigured()) {
+    return res.status(503).json({ error: "Password reset emails aren't set up on this site yet." });
+  }
 
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
   // Always respond the same way whether or not the account exists, so this
   // endpoint can't be used to enumerate registered emails.
-  if (user && user.password_hash && isEmailConfigured()) {
+  if (user && user.password_hash) {
     try {
       const token = createPasswordResetToken(user.id);
       const resetUrl = `${CLIENT_ORIGIN}/reset-password?token=${token}`;
@@ -159,9 +175,9 @@ router.post('/forgot-password', async (req, res) => {
     }
   }
   res.json({ message: 'If an account with that email exists, a reset link has been sent.' });
-});
+}));
 
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', wrap(async (req, res) => {
   const { token, password } = req.body;
   if (!token || !password) {
     return res.status(400).json({ error: 'token and password are required' });
@@ -178,6 +194,6 @@ router.post('/reset-password', async (req, res) => {
   const passwordHash = await bcrypt.hash(password, 10);
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId);
   res.json({ message: 'Password updated' });
-});
+}));
 
 export default router;

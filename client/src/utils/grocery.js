@@ -6,3 +6,30 @@ export function groupByCategory(items) {
   }
   return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
 }
+
+const FRACTIONS = [
+  [0, ''],
+  [0.25, '¼'],
+  [1 / 3, '⅓'],
+  [0.5, '½'],
+  [2 / 3, '⅔'],
+  [0.75, '¾'],
+  [1, ''],
+];
+const PLURALS = { cup: 'cups', can: 'cans', head: 'heads', bunch: 'bunches', scoop: 'scoops' };
+
+/** 1.5 + "cup" -> "1½ cups"; "each" is dropped because the count says it all. */
+export function formatAmount(quantity, unit) {
+  let whole = Math.floor(quantity);
+  const rest = quantity - whole;
+  const [value, glyph] = FRACTIONS.reduce((best, f) => (Math.abs(f[0] - rest) < Math.abs(best[0] - rest) ? f : best));
+  let number;
+  if (Math.abs(value - rest) > 0.04 || (whole === 0 && value === 0)) {
+    number = String(Math.round(quantity * 100) / 100);
+  } else {
+    if (value === 1) whole += 1;
+    number = `${whole || ''}${glyph}`;
+  }
+  if (unit === 'each') return number;
+  return `${number} ${quantity > 1 ? PLURALS[unit] ?? unit : unit}`;
+}

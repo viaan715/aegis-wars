@@ -19,14 +19,17 @@ async function request(path, { method = 'GET', body } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
-    throw new Error(`Network error calling ${method} ${url}: ${err.message}`);
+    console.error(`Network error calling ${method} ${url}:`, err);
+    throw new Error("Couldn't reach Plately. Check your connection and try again.");
   }
 
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    const err = new Error(data.error || 'Something went wrong. Try again in a moment.');
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
@@ -73,10 +76,21 @@ export const api = {
   toggleGroceryItem: (id, checked) =>
     request(`/grocery/items/${id}`, { method: 'PATCH', body: { checked } }),
 
+  addExtra: (name) => request('/grocery/extras', { method: 'POST', body: { name } }),
+  toggleExtra: (id, checked) => request(`/grocery/extras/${id}`, { method: 'PATCH', body: { checked } }),
+  deleteExtra: (id) => request(`/grocery/extras/${id}`, { method: 'DELETE' }),
+  setTrip: (shopOn, emailAt) => request('/grocery/trip', { method: 'PUT', body: { shopOn, emailAt } }),
+  clearTrip: () => request('/grocery/trip', { method: 'DELETE' }),
+
+  getReceipts: () => request('/receipts'),
+  parseReceipt: (text) => request('/receipts/parse', { method: 'POST', body: { text } }),
+  saveReceipt: (receipt) => request('/receipts', { method: 'POST', body: receipt }),
+  deleteReceipt: (id) => request(`/receipts/${id}`, { method: 'DELETE' }),
+
   getPantry: () => request('/pantry'),
   addPantryItem: (payload) => request('/pantry', { method: 'POST', body: payload }),
-  updatePantryItem: (id, quantity) =>
-    request(`/pantry/${id}`, { method: 'PATCH', body: { quantity } }),
+  updatePantryItem: (id, changes) => request(`/pantry/${id}`, { method: 'PATCH', body: changes }),
+  usedUpPantryItem: (id) => request(`/pantry/${id}/used-up`, { method: 'POST' }),
   deletePantryItem: (id) => request(`/pantry/${id}`, { method: 'DELETE' }),
 
   getFavorites: () => request('/favorites'),

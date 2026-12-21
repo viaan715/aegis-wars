@@ -71,11 +71,14 @@ export function generatePlan({
 
   for (let dayIndex = 0; dayIndex < DAYS_PER_WEEK; dayIndex += 1) {
     for (const mealType of MEAL_TYPES) {
-      const pool = findRecipesWithExtra({ mealType, diets }, customRecipes);
+      let pool = findRecipesWithExtra({ mealType, diets }, customRecipes);
       if (pool.length === 0) {
         items.push({ dayIndex, mealType, recipeId: null, servingsMultiplier: 1 });
         continue;
       }
+      // Don't repeat a meal while there are unused ones left (thumbs-down ones don't count).
+      const fresh = pool.filter((r) => !usageCount.has(r.id) && ratings.get(r.id) !== -1);
+      if (fresh.length > 0) pool = fresh;
       const recipe = weightedPick(pool, favoriteIds, usageCount, ratings, template);
       usageCount.set(recipe.id, (usageCount.get(recipe.id) || 0) + 1);
       items.push({

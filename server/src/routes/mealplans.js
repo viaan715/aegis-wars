@@ -57,7 +57,7 @@ router.post('/generate', requireAuth, (req, res) => {
   db.transaction(() => {
     const result = insertPlan.run(req.user.id, upcomingMonday(), householdSize);
     for (const item of items) {
-      insertItem.run(result.lastInsertRowid, item.dayIndex, item.mealType, item.recipeId, item.servingsMultiplier);
+      insertItem.run(result.lastInsertRowid, item.dayIndex, item.mealType, item.recipeId ?? '', item.servingsMultiplier); // '' = empty slot; the column is NOT NULL
     }
   })();
 
@@ -136,7 +136,7 @@ router.patch('/current/items/:dayIndex/:mealType', requireAuth, (req, res) => {
   });
 
   db.prepare('UPDATE meal_plan_items SET recipe_id = ?, servings_multiplier = ? WHERE id = ?').run(
-    replacement.recipeId,
+    replacement.recipeId ?? '',
     replacement.servingsMultiplier,
     existing.id
   );

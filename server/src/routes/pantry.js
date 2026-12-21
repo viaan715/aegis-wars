@@ -1,63 +1,73 @@
 import express from 'express';
 import db from '../db/index.js';
 import { requireAuth } from '../middleware/auth.js';
+import { LOCATIONS, addExtra, getLastPurchases, saveStock } from '../services/stock.js';
 
 const router = express.Router();
 
-function serialize(row) {
-  return { id: row.id, ingredientName: row.ingredient_name, quantity: row.quantity, unit: row.unit };
+function serialize(row, lastPurchases = new Map()) {
+  return {
+    id: row.id,
+    ingredientName: row.ingredient_name,
+    quantity: row.quantity,
+    unit: row.unit,
+    location: row.location,
+    lastPurchase: lastPurchases.get(row.ingredient_name.toLowerCase()) ?? null,
+  };
+}
+
+function findOwn(req) {
+  return db.prepare('SELECT * FROM pantry_items WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
 }
 
 router.get('/', requireAuth, (req, res) => {
   const rows = db
     .prepare('SELECT * FROM pantry_items WHERE user_id = ? ORDER BY ingredient_name')
     .all(req.user.id);
-  res.json({ pantryItems: rows.map(serialize) });
+  const lastPurchases = getLastPurchases(req.user.id);
+  res.json({ pantryItems: rows.map((r) => serialize(r, lastPurchases)) });
 });
 
 router.post('/', requireAuth, (req, res) => {
-  const { ingredientName, quantity, unit } = req.body;
-  if (!ingredientName || typeof quantity !== 'number' || quantity < 0 || !unit) {
-    return res.status(400).json({ error: 'ingredientName, quantity (>= 0), and unit are required' });
+  const { ingredientName, quantity, unit, location } = req.body;
+  const isText = (v) => typeof v === 'string' && v.trim();
+  if (!isText(ingredientName) || !isText(unit) || !Number.isFinite(quantity) || quantity < 0) {
+    return res.status(400).json({ error: 'Add a name, an amount and a unit.' });
   }
-
-  const existing = db
-    .prepare('SELECT * FROM pantry_items WHERE user_id = ? AND ingredient_name = ? AND unit = ?')
-    .get(req.user.id, ingredientName, unit);
-
-  let row;
-  if (existing) {
-    db.prepare('UPDATE pantry_items SET quantity = ? WHERE id = ?').run(quantity, existing.id);
-    row = db.prepare('SELECT * FROM pantry_items WHERE id = ?').get(existing.id);
-  } else {
-    const result = db
-      .prepare('INSERT INTO pantry_items (user_id, ingredient_name, quantity, unit) VALUES (?, ?, ?, ?)')
-      .run(req.user.id, ingredientName, quantity, unit);
-    row = db.prepare('SELECT * FROM pantry_items WHERE id = ?').get(result.lastInsertRowid);
+  if (location != null && !LOCATIONS.includes(location)) {
+    return res.status(400).json({ error: `location must be one of: ${LOCATIONS.join(', ')}` });
   }
-
+  const row = saveStock(req.user.id, { name: ingredientName, quantity, unit, location });
   res.status(201).json({ pantryItem: serialize(row) });
 });
 
 router.patch('/:id', requireAuth, (req, res) => {
-  const { quantity } = req.body;
-  if (typeof quantity !== 'number' || quantity < 0) {
-    return res.status(400).json({ error: 'quantity (>= 0) is required' });
-  }
-  const row = db
-    .prepare('SELECT * FROM pantry_items WHERE id = ? AND user_id = ?')
-    .get(req.params.id, req.user.id);
+  const row = findOwn(req);
   if (!row) return res.status(404).json({ error: 'Pantry item not found' });
+  const { quantity = row.quantity, location = row.location } = req.body;
+  if (!Number.isFinite(quantity) || quantity < 0) return res.status(400).json({ error: 'The amount needs to be 0 or more.' });
+  if (!LOCATIONS.includes(location)) {
+    return res.status(400).json({ error: `location must be one of: ${LOCATIONS.join(', ')}` });
+  }
+  db.prepare('UPDATE pantry_items SET quantity = ?, location = ? WHERE id = ?').run(quantity, location, row.id);
+  res.json({ pantryItem: serialize({ ...row, quantity, location }) });
+});
 
-  db.prepare('UPDATE pantry_items SET quantity = ? WHERE id = ?').run(quantity, row.id);
-  res.json({ pantryItem: serialize({ ...row, quantity }) });
+/** Finished it: take it out of the kitchen and put it on the next shopping list. */
+router.post('/:id/used-up', requireAuth, (req, res) => {
+  const row = findOwn(req);
+  if (!row) return res.status(404).json({ error: 'Pantry item not found' });
+  db.transaction(() => {
+    db.prepare('DELETE FROM pantry_items WHERE id = ?').run(row.id);
+    addExtra(req.user.id, row.ingredient_name);
+  })();
+  res.status(204).end();
 });
 
 router.delete('/:id', requireAuth, (req, res) => {
-  const result = db
-    .prepare('DELETE FROM pantry_items WHERE id = ? AND user_id = ?')
-    .run(req.params.id, req.user.id);
-  if (result.changes === 0) return res.status(404).json({ error: 'Pantry item not found' });
+  const row = findOwn(req);
+  if (!row) return res.status(404).json({ error: 'Pantry item not found' });
+  db.prepare('DELETE FROM pantry_items WHERE id = ?').run(row.id);
   res.status(204).end();
 });
 

@@ -11,6 +11,8 @@ import pantryRoutes from './routes/pantry.js';
 import favoriteRoutes from './routes/favorites.js';
 import instacartRoutes from './routes/instacart.js';
 import ratingRoutes from './routes/ratings.js';
+import receiptRoutes from './routes/receipts.js';
+import { startShoppingEmails } from './services/shoppingEmails.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is not set. Copy server/.env.example to server/.env and set it.');
@@ -33,6 +35,7 @@ app.use('/api/pantry', pantryRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/instacart', instacartRoutes);
 app.use('/api/ratings', ratingRoutes);
+app.use('/api/receipts', receiptRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
@@ -42,4 +45,5 @@ app.use((err, _req, res, _next) => {
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Plately API listening on port ${PORT}`);
+  startShoppingEmails();
 });

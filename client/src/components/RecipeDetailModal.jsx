@@ -1,190 +1,128 @@
-import { useEffect } from 'react';
-import { mealTypeColor, dietColor, categoryColor } from '../theme/colors.js';
+import { useLayoutEffect, useRef, useState } from 'react';
+import StarButton from './StarButton.jsx';
+import { mealTypeColor } from '../theme/colors.js';
+import { formatAmount } from '../utils/grocery.js';
 
-function formatQuantity(q) {
-  return Number.isInteger(q) ? String(q) : q.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-}
+/** `servings` rescales the ingredient amounts; `children` is for actions that only make sense on one page. */
+export default function RecipeDetailModal({ recipe, servings = recipe.baseServings, prefs, onClose, onDelete, children }) {
+  const dialogRef = useRef(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-export default function RecipeDetailModal({ recipe, isFavorite, onToggleFavorite, onClose, rating, onRate, onDelete }) {
-  useEffect(() => {
-    function onKeyDown(e) {
-      if (e.key === 'Escape') onClose();
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  // Layout effect: its cleanup runs before the dialog leaves the page, so closing can return focus.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
-  if (!recipe) return null;
-
-  const mealColor = mealTypeColor(recipe.mealType);
+  const c = mealTypeColor(recipe.mealType);
+  const rating = prefs.ratings.get(recipe.id);
+  const scale = servings / recipe.baseServings;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={recipe.name}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="recipe-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => e.target === dialogRef.current && onClose()}
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92vh] w-full max-w-2xl animate-card-settle overflow-hidden rounded-t-2xl bg-paper shadow-2xl sm:rounded-2xl"
-      >
-        {/* punch-hole spine — the recipe-box card cue */}
-        <div className="hidden w-10 flex-none flex-col items-center gap-5 border-r border-paper-line/80 bg-paper py-8 sm:flex">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <span key={i} className="h-3 w-3 rounded-full bg-gray-50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" />
+      <div className="px-5 pb-5 pt-4 sm:px-8 sm:pb-6 sm:pt-6" style={{ backgroundColor: c.bg }}>
+        <div className="flex items-center justify-between">
+          <p className="font-semibold capitalize" style={{ color: c.text }}>
+            {recipe.mealType}
+            {recipe.isCustom && ', your own recipe'}
+          </p>
+          <div className="-mr-2 flex items-center">
+            <StarButton recipe={recipe} active={prefs.isFavorite(recipe.id)} onToggle={prefs.toggleFavorite} className="h-11 w-11" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close recipe"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-2xl hover:bg-ink/10"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+        <h2 id="recipe-title" className="mt-1 max-w-[22ch] text-3xl font-bold leading-tight sm:text-4xl">
+          {recipe.name}
+        </h2>
+        <p className="mt-3">
+          <strong>{recipe.nutrition.calories} kcal</strong> per serving, with {recipe.nutrition.protein} g protein,{' '}
+          {recipe.nutrition.carbs} g carbs and {recipe.nutrition.fat} g fat
+        </p>
+        {recipe.diets.length > 0 && <p className="mt-1 text-sm first-letter:uppercase">{recipe.diets.join(', ')}</p>}
+      </div>
+
+      <div className="grid gap-8 px-5 py-6 sm:grid-cols-5 sm:px-8">
+        <section className="sm:col-span-2">
+          <h3 className="text-xl font-bold">Ingredients</h3>
+          <p className="text-sm text-muted">
+            For {servings} {servings === 1 ? 'person' : 'people'}
+          </p>
+          <ul className="mt-2">
+            {recipe.ingredients.map((ing, i) => (
+              <li key={i} className="flex justify-between gap-4 border-b border-line py-2">
+                <span className="first-letter:uppercase">{ing.name}</span>
+                <span className="flex-none text-muted">{formatAmount(ing.quantity * scale, ing.unit)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="sm:col-span-3">
+          <h3 className="text-xl font-bold">Steps</h3>
+          <ol className="mt-3 list-outside list-decimal space-y-3 pl-6 leading-relaxed marker:font-display marker:font-bold">
+            {recipe.instructions.map((step, i) => (
+              <li key={i} className="pl-1">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4 sm:px-8">
+        {children}
+        <div className="flex gap-2" role="group" aria-label="Rate this recipe">
+          {[
+            [1, 'More like this'],
+            [-1, 'Less often'],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={rating === value}
+              onClick={() => prefs.rate(recipe.id, rating === value ? null : value)}
+              className={`min-h-[44px] rounded-full border border-control px-4 text-sm font-semibold ${
+                rating === value ? 'bg-ink text-white' : 'hover:bg-ground'
+              }`}
+            >
+              {label}
+            </button>
           ))}
         </div>
-
-        <div className="flex-1 overflow-y-auto">
-          <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-8">
-            <div>
-              <span
-                className="rounded-full px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.15em]"
-                style={{ backgroundColor: mealColor.bg, color: mealColor.text }}
-              >
-                {recipe.mealType}
-              </span>
-              <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">
-                {recipe.name}
-              </h2>
-              {recipe.isCustom && (
-                <span className="mt-1 inline-block rounded-full bg-ink/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-ink/50">
-                  Your recipe
-                </span>
-              )}
-            </div>
-            <div className="flex flex-none items-center gap-1">
-              {onRate && (
-                <>
-                  <button
-                    onClick={() => onRate(recipe.id, rating === 1 ? null : 1)}
-                    title={rating === 1 ? 'Remove thumbs up' : 'Thumbs up'}
-                    className={`text-xl leading-none ${rating === 1 ? 'text-brand-600' : 'text-paper-line hover:text-brand-500'}`}
-                  >
-                    👍
-                  </button>
-                  <button
-                    onClick={() => onRate(recipe.id, rating === -1 ? null : -1)}
-                    title={rating === -1 ? 'Remove thumbs down' : 'Thumbs down'}
-                    className={`text-xl leading-none ${rating === -1 ? 'text-flame' : 'text-paper-line hover:text-flame'}`}
-                  >
-                    👎
-                  </button>
-                </>
-              )}
-              <button
-                onClick={() => onToggleFavorite(recipe.id)}
-                title={isFavorite ? 'Remove favorite' : 'Add favorite'}
-                className={`text-2xl leading-none ${isFavorite ? 'text-yellow-500' : 'text-paper-line hover:text-yellow-400'}`}
-              >
-                ★
+        {onDelete &&
+          (confirmingDelete ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm">This leaves a gap in any plan that uses it.</span>
+              <button type="button" onClick={() => onDelete(recipe.id)} className="btn bg-tomato text-white">
+                Delete recipe
               </button>
-              <button
-                onClick={onClose}
-                aria-label="Close recipe"
-                className="rounded-full p-1 text-xl leading-none text-ink/50 hover:bg-ink/5 hover:text-ink"
-              >
-                &times;
+              <button type="button" onClick={() => setConfirmingDelete(false)} className="link min-h-[44px]">
+                Keep it
               </button>
             </div>
-          </div>
-
-          {recipe.diets.length > 0 && (
-            <div className="flex flex-wrap gap-2 px-6 pt-4 sm:px-8">
-              {recipe.diets.map((diet, i) => {
-                const c = dietColor(diet);
-                return (
-                  <span
-                    key={diet}
-                    className="rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide"
-                    style={{
-                      backgroundColor: c.bg,
-                      color: c.text,
-                      borderColor: c.dot,
-                      transform: i % 2 === 0 ? 'rotate(-1deg)' : 'rotate(1deg)',
-                    }}
-                  >
-                    {diet}
-                  </span>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="mx-6 my-5 border-t border-dashed border-paper-line sm:mx-8" />
-
-          <div className="grid gap-6 px-6 pb-6 sm:grid-cols-5 sm:px-8 sm:pb-8">
-            <div className="sm:col-span-2">
-              <h3 className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-ink/70">
-                Ingredients
-              </h3>
-              <ul className="mt-3 space-y-2 font-mono text-sm text-ink">
-                {recipe.ingredients.map((ing) => {
-                  const c = categoryColor(ing.category);
-                  return (
-                    <li key={ing.name} className="flex items-center justify-between gap-3 border-b border-paper-line/70 pb-1">
-                      <span className="flex items-center gap-2 capitalize">
-                        <span className="h-2 w-2 flex-none rounded-full" style={{ backgroundColor: c.dot }} />
-                        {ing.name}
-                      </span>
-                      <span className="flex-none whitespace-nowrap pl-3 text-ink/60">
-                        {formatQuantity(ing.quantity)} {ing.unit}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-3 text-xs text-ink/50">Serves {recipe.baseServings}</p>
-            </div>
-
-            <div className="sm:col-span-3">
-              <h3 className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-ink/70">
-                Method
-              </h3>
-              <ol className="mt-3 space-y-3">
-                {recipe.instructions.map((step, i) => (
-                  <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink">
-                    <span
-                      className="flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 font-mono text-xs font-semibold"
-                      style={{ borderColor: mealColor.dot, color: mealColor.text }}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="pt-0.5">{step}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-6 flex flex-wrap gap-4 rounded-lg border border-paper-line bg-white/50 px-4 py-3 font-mono text-xs text-ink">
-                <span>
-                  <strong className="font-semibold">{recipe.nutrition.calories}</strong> kcal
-                </span>
-                <span>
-                  <strong className="font-semibold">{recipe.nutrition.protein}g</strong> protein
-                </span>
-                <span>
-                  <strong className="font-semibold">{recipe.nutrition.carbs}g</strong> carbs
-                </span>
-                <span>
-                  <strong className="font-semibold">{recipe.nutrition.fat}g</strong> fat
-                </span>
-                <span className="text-ink/50">per serving</span>
-              </div>
-
-              {recipe.isCustom && onDelete && (
-                <button
-                  onClick={() => onDelete(recipe.id)}
-                  className="mt-4 text-xs font-medium text-flame hover:underline"
-                >
-                  Delete this recipe
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-[44px] text-sm font-semibold text-tomato underline">
+              Delete recipe
+            </button>
+          ))}
       </div>
-    </div>
+      {prefs.error && <p className="error mx-5 mb-5">{prefs.error}</p>}
+    </dialog>
   );
 }

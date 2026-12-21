@@ -22,5 +22,9 @@ const userColumns = db.prepare("PRAGMA table_info(users)").all().map((c) => c.na
 if (!userColumns.includes('email_verified')) {
   db.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
 }
+const pantryColumns = db.prepare("PRAGMA table_info(pantry_items)").all().map((c) => c.name);
+if (!pantryColumns.includes('location')) {
+  db.exec("ALTER TABLE pantry_items ADD COLUMN location TEXT NOT NULL DEFAULT 'pantry'");
+}
 
 export default db;

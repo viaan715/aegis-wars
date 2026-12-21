@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS pantry_items (
   ingredient_name TEXT NOT NULL,
   quantity REAL NOT NULL DEFAULT 0,
   unit TEXT NOT NULL DEFAULT 'each',
+  location TEXT NOT NULL DEFAULT 'pantry',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(user_id, ingredient_name, unit)
 );
@@ -95,6 +96,43 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS receipts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  store TEXT NOT NULL,
+  purchased_on TEXT NOT NULL,
+  total REAL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS receipt_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  receipt_id INTEGER NOT NULL REFERENCES receipts(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  quantity REAL NOT NULL,
+  unit TEXT NOT NULL,
+  price REAL
+);
+
+-- Things to buy that no planned meal asks for: typed in by hand, or used up.
+CREATE TABLE IF NOT EXISTS shopping_extras (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  checked INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(user_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS shopping_trips (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  shop_on TEXT NOT NULL,
+  email_at TEXT, -- UTC ISO time to send the list, or NULL for no email
+  emailed INTEGER NOT NULL DEFAULT 0,
+  attempts INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_receipts_user ON receipts(user_id);
+CREATE INDEX IF NOT EXISTS idx_receipt_items_receipt ON receipt_items(receipt_id);
 CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id);
 CREATE INDEX IF NOT EXISTS idx_pantry_user ON pantry_items(user_id);
 CREATE INDEX IF NOT EXISTS idx_meal_plans_user ON meal_plans(user_id);
