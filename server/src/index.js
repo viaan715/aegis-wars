@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { fileURLToPath } from 'url';
 
 import authRoutes from './routes/auth.js';
 import profileRoutes from './routes/profile.js';
@@ -31,6 +32,13 @@ app.use('/api/grocery', groceryRoutes);
 app.use('/api/pantry', pantryRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/instacart', instacartRoutes);
+
+// In production this one server also serves the built website (client/dist).
+const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
+app.use(express.static(clientDist));
+app.get(/^(?!\/api\/).*/, (_req, res, next) =>
+  res.sendFile('index.html', { root: clientDist }, (err) => err && next())
+);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
