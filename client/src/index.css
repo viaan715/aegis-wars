@@ -3,6 +3,61 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --ground: 238 244 234; /* #eef4ea */
+    --panel: 255 255 255; /* #ffffff */
+    --field: 255 255 255; /* #ffffff */
+    --bar: 23 83 42; /* #17532a */
+    --banner: 23 83 42; /* #17532a */
+    --line: 207 219 199; /* #cfdbc7 */
+    --control: 122 139 115; /* #7a8b73 */
+    --ink: 30 43 28; /* #1e2b1c */
+    --muted: 83 97 77; /* #53614d */
+    --link: 31 107 51; /* #1f6b33 */
+    --tint: 220 239 214; /* #dcefd6 */
+    --primary: 31 107 51; /* #1f6b33 */
+    --primary-hover: 15 61 30; /* #0f3d1e */
+    --on-primary: 255 255 255; /* #ffffff */
+    --yolk: 255 197 51; /* #ffc533 */
+    --yolk-hover: 255 255 255; /* #ffffff */
+    --on-yolk: 30 43 28; /* #1e2b1c */
+    --tomato: 176 55 28; /* #b0371c */
+    --error: 253 230 224; /* #fde6e0 */
+    --on-error: 143 42 18; /* #8f2a12 */
+    --breakfast-bg: #fff1cc; --breakfast-text: #6b4300; --breakfast-dot: #ffc533;
+    --lunch-bg: #e1f1d6; --lunch-text: #2a5716; --lunch-dot: #5fae3b;
+    --dinner-bg: #ece3f6; --dinner-text: #4f2a7c; --dinner-dot: #6b3fa0;
+    --snack-bg: #fde3dc; --snack-text: #8f2a12; --snack-dot: #f2674a;
+  }
+  /* Promptly's colours: forge charcoal, steel panels, temper gold and chalk. */
+  :root.dark {
+    color-scheme: dark;
+    --ground: 27 30 36; /* #1b1e24 */
+    --panel: 38 42 50; /* #262a32 */
+    --field: 27 30 36; /* #1b1e24 */
+    --bar: 27 30 36; /* #1b1e24 */
+    --banner: 47 51 60; /* #2f333c */
+    --line: 58 63 74; /* #3a3f4a */
+    --control: 138 143 155; /* #8a8f9b */
+    --ink: 243 238 228; /* #f3eee4 */
+    --muted: 207 201 188; /* #cfc9bc */
+    --link: 224 184 102; /* #e0b866 */
+    --tint: 64 60 53; /* #403c35 */
+    --primary: 201 154 70; /* #c99a46 */
+    --primary-hover: 224 184 102; /* #e0b866 */
+    --on-primary: 27 30 36; /* #1b1e24 */
+    --yolk: 201 154 70; /* #c99a46 */
+    --yolk-hover: 224 184 102; /* #e0b866 */
+    --on-yolk: 27 30 36; /* #1b1e24 */
+    --tomato: 242 139 116; /* #f28b74 */
+    --error: 74 42 36; /* #4a2a24 */
+    --on-error: 255 201 187; /* #ffc9bb */
+    --breakfast-bg: #3b362d; --breakfast-text: #e0b866; --breakfast-dot: #d9b36c;
+    --lunch-bg: #2b3744; --lunch-text: #a3c1db; --lunch-dot: #6c93b6;
+    --dinner-bg: #3a313d; --dinner-text: #d9b3ce; --dinner-dot: #a87a9c;
+    --snack-bg: #3b302b; --snack-text: #e7af86; --snack-dot: #c07f49;
+  }
   body {
     @apply bg-ground font-sans text-ink;
   }
@@ -12,11 +67,11 @@
     @apply font-display;
   }
   :focus-visible {
-    outline: 3px solid #17532a;
+    outline: 3px solid rgb(var(--link));
     outline-offset: 2px;
   }
   .on-green :focus-visible {
-    outline-color: #ffc533;
+    outline-color: rgb(var(--yolk));
   }
   html:has(dialog[open]) {
     overflow: hidden;
@@ -31,25 +86,28 @@
     @apply inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-brand-900;
+    @apply btn bg-primary text-on-primary hover:bg-primary-hover;
   }
   .btn-secondary {
-    @apply btn border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-100;
+    @apply btn border-2 border-link bg-panel text-link hover:bg-tint;
+  }
+  .btn-yolk {
+    @apply btn bg-yolk text-on-yolk hover:bg-yolk-hover;
   }
   .link {
-    @apply font-semibold text-brand-700 underline decoration-1 underline-offset-2 hover:decoration-2;
+    @apply font-semibold text-link underline decoration-1 underline-offset-2 hover:decoration-2;
   }
   .label {
     @apply block text-sm font-semibold;
   }
   .field {
-    @apply min-h-[44px] rounded-lg border border-control bg-white px-3 py-2 text-ink placeholder:text-muted;
+    @apply min-h-[44px] rounded-lg border border-control bg-field px-3 py-2 text-ink placeholder:text-muted;
   }
   .panel {
-    @apply rounded-2xl bg-white;
+    @apply rounded-2xl bg-panel;
   }
   .error {
-    @apply rounded-lg bg-[#FDE6E0] px-3 py-2 text-sm font-semibold text-[#8F2A12];
+    @apply rounded-lg bg-error px-3 py-2 text-sm font-semibold text-on-error;
   }
 }
 

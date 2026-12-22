@@ -31,14 +31,14 @@ export default function MealPlanHistoryPage() {
         <ul className="panel divide-y divide-line overflow-hidden">
           {history.map((plan, i) => (
             <li key={plan.id}>
-              <Link to={`/history/${plan.id}`} className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-brand-50">
+              <Link to={`/history/${plan.id}`} className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-tint">
                 <span>
                   <span className="block font-display text-xl font-bold">{weekRange(plan.weekStartDate)}</span>
                   <span className="text-sm text-muted">
                     For {plan.householdSize}, planned {shortDate(new Date(`${plan.createdAt.replace(' ', 'T')}Z`))}
                   </span>
                 </span>
-                {i === 0 && <span className="rounded-full bg-yolk px-3 py-1 text-sm font-semibold">Current</span>}
+                {i === 0 && <span className="rounded-full bg-yolk px-3 py-1 text-sm text-on-yolk font-semibold">Current</span>}
               </Link>
             </li>
           ))}

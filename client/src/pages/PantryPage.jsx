@@ -128,7 +128,7 @@ export default function PantryPage() {
       </form>
 
       {error && <p role="alert" className="error">{error}</p>}
-      <p role="status" className={status ? 'font-semibold text-brand-800' : 'sr-only'}>
+      <p role="status" className={status ? 'font-semibold text-link' : 'sr-only'}>
         {status}
       </p>
 
@@ -184,7 +184,7 @@ export default function PantryPage() {
                           value={place}
                           aria-label={`Where ${item.ingredientName} is kept`}
                           onChange={(e) => patch(item, { location: e.target.value })}
-                          className="min-h-[36px] rounded-lg border border-control bg-white px-2 capitalize"
+                          className="min-h-[36px] rounded-lg border border-control bg-panel px-2 capitalize"
                         >
                           {PLACES.map((p) => (
                             <option key={p}>{p}</option>

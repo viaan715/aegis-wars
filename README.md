@@ -139,7 +139,7 @@ no server or accounts. The same `server/src/routes` run in the page on an in-mem
 receipt photos, and "Email it now" sends the list from the viewer's connected Gmail. There is no
 timed 8 AM email there, because nothing runs while the page is closed.
 
-Publish all four files, and declare these capabilities:
+Publish all five files, and declare these capabilities:
 
 ```json
 { "db": {}, "camera": {}, "sample": { "images": true },

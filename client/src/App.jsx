@@ -42,7 +42,7 @@ function Shell({ children }) {
   const { pathname } = useLocation();
   if (!user || /^\/(login|signup|forgot-password|reset-password|verify-email)/.test(pathname)) return children;
   return (
-    <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:pt-9 md:pb-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:pt-9 lg:pb-16">
       {children}
     </main>
   );
@@ -61,7 +61,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       {user && (
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-yolk focus:p-3 focus:font-semibold">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-yolk focus:text-on-yolk focus:p-3 focus:font-semibold">
           Skip to content
         </a>
       )}

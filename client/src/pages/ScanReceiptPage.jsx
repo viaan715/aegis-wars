@@ -94,7 +94,7 @@ export default function ScanReceiptPage() {
           <div role="status" className="panel p-6">
             <p className="font-display text-xl font-bold">Reading your receipt…</p>
             <p className="mt-1 text-muted">{IN_CLAUDE ? 'Claude is reading it. This can take up to a minute.' : 'The first time takes longer.'}</p>
-            <progress value={progress} max={1} className="mt-4 h-3 w-full accent-brand-700" />
+            <progress value={progress} max={1} className="mt-4 h-3 w-full accent-primary" />
           </div>
         )}
       </div>

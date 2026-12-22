@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
         {!token ? (
           <p className="error" role="alert">This link is missing its reset token.</p>
         ) : done ? (
-          <p className="font-semibold text-brand-800">Password updated. Taking you to log in…</p>
+          <p className="font-semibold text-link">Password updated. Taking you to log in…</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

@@ -121,7 +121,7 @@ export default function CustomRecipeFormPage() {
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {allDiets.map((diet) => (
               <label key={diet} className="flex min-h-[40px] cursor-pointer items-center gap-2">
-                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-brand-700" />
+                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-primary" />
                 {diet}
               </label>
             ))}

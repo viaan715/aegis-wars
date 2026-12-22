@@ -78,10 +78,10 @@ export default function ProfilePage() {
                 <label
                   key={diet}
                   className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border px-3 font-semibold ${
-                    active ? 'border-brand-700 bg-brand-100' : 'border-control'
+                    active ? 'border-link bg-tint' : 'border-control'
                   }`}
                 >
-                  <input type="checkbox" checked={active} onChange={() => toggleDiet(diet)} className="h-5 w-5 flex-none accent-brand-700" />
+                  <input type="checkbox" checked={active} onChange={() => toggleDiet(diet)} className="h-5 w-5 flex-none accent-primary" />
                   <span className="first-letter:uppercase">{diet}</span>
                 </label>
               );

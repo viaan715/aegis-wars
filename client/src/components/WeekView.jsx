@@ -25,7 +25,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
         onClick={() => onSwap(item.dayIndex, item.mealType)}
         disabled={busy}
         aria-label={item.recipe ? `Swap ${item.recipe.name} for something else` : `Find a ${item.mealType}`}
-        className={`rounded-full border border-current font-semibold hover:bg-white disabled:opacity-50 ${className}`}
+        className={`rounded-full border border-current font-semibold hover:bg-panel disabled:opacity-50 ${className}`}
       >
         {busy ? 'Swapping…' : item.recipe ? 'Swap' : 'Find one'}
       </button>
@@ -130,9 +130,8 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
               type="button"
               onClick={() => setDay(i)}
               aria-pressed={day === i}
-              aria-label={label}
               className={`flex flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 text-sm font-semibold ${
-                day === i ? 'bg-brand-800 text-white' : 'text-ink hover:bg-white'
+                day === i ? 'bg-primary text-on-primary' : 'text-ink hover:bg-panel'
               }`}
             >
               <Plate meals={mealsOn(i)} className="w-full max-w-[72px]" />

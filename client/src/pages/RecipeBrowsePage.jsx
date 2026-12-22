@@ -13,7 +13,7 @@ function FilterButton({ active, onClick, children }) {
       aria-pressed={active}
       onClick={onClick}
       className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold first-letter:uppercase ${
-        active ? 'border-brand-800 bg-brand-800 text-white' : 'border-control bg-white hover:bg-brand-100'
+        active ? 'border-primary bg-primary text-on-primary' : 'border-control bg-panel hover:bg-tint'
       }`}
     >
       {children}

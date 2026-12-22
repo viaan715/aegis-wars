@@ -52,12 +52,12 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
 
   return (
     <div className="space-y-4">
-      <div className="on-green relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl bg-brand-900 text-white">
+      <div className="on-green relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl bg-banner text-white">
         <video ref={videoRef} playsInline muted aria-label="Camera view" className={live ? 'max-h-[65dvh] w-full object-contain' : 'hidden'} />
         {!live && (
           <div className="max-w-sm p-6 text-center">
             <p className="mb-4 text-lg">Lay the receipt flat in good light and fill the frame with it.</p>
-            <button type="button" onClick={start} className="btn bg-yolk text-ink hover:bg-white">
+            <button type="button" onClick={start} className="btn-yolk">
               Open camera
             </button>
           </div>
@@ -70,7 +70,7 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
             Take photo
           </button>
         )}
-        <label className="btn-secondary cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-brand-800">
+        <label className="btn-secondary cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-link">
           Choose a photo
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files[0] && onPhoto(e.target.files[0])} />
         </label>

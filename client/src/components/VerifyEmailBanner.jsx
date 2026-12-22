@@ -20,7 +20,7 @@ export default function VerifyEmailBanner() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 bg-[#FFF1CC] px-4 py-1 text-sm">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 bg-tint px-4 py-1 text-sm">
       <span>Confirm your email so you can reset your password later.</span>
       <button type="button" onClick={handleResend} className="link min-h-[44px]">
         Send the link again

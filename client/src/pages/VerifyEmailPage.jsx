@@ -29,7 +29,7 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthLayout title="Confirm your email">
-      <p role="status" className={ok ? 'font-semibold text-brand-800' : ''}>
+      <p role="status" className={ok ? 'font-semibold text-link' : ''}>
         {status}
       </p>
       <Link to={user ? '/plan' : '/login'} className="btn-primary mt-6">

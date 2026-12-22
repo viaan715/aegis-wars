@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ThemeButton from './ThemeButton.jsx';
 
 const MAIN = [
   { to: '/plan', label: 'Plan', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5' },
@@ -9,22 +10,31 @@ const MAIN = [
   { to: '/pantry', label: 'Fridge', icon: 'M6 3h12v18H6zM6 10h12M9 6v1.5M9 13v3' },
 ];
 const MORE = [
-  { to: '/favorites', label: 'Favorites' },
-  { to: '/profile', label: 'Profile' },
+  { to: '/favorites', label: 'Favorites', icon: 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z' },
+  { to: '/profile', label: 'Profile', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4.5 20.5a7.5 7.5 0 0 1 15 0' },
 ];
 
+function Icon({ path, className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`h-6 w-6 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+/** Computers get every section in the top bar; phones and tablets get tabs along the bottom. */
 export default function Navbar() {
   const { user } = useAuth();
   if (!user) return null;
 
   const topLink = ({ isActive }) =>
     `flex min-h-[44px] items-center rounded-full px-3 font-semibold ${
-      isActive ? 'bg-yolk text-ink' : 'text-white hover:bg-brand-700'
+      isActive ? 'bg-yolk text-on-yolk' : 'text-white hover:bg-white/10'
     }`;
 
   return (
     <>
-      <header className="on-green bg-brand-800 text-white">
+      <header className="on-green border-b border-bar bg-bar text-white dark:border-line">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
           <Link to="/plan" className="flex items-center gap-2 font-display text-2xl font-bold max-[359px]:text-lg">
             <img src={`${import.meta.env.BASE_URL}plate.svg`} alt="" className="h-8 w-8 max-[359px]:hidden" />
@@ -32,22 +42,24 @@ export default function Navbar() {
           </Link>
           <nav aria-label="Main" className="flex gap-1">
             {MAIN.map((link) => (
-              <NavLink key={link.to} to={link.to} className={(s) => `${topLink(s)} max-md:hidden`}>
+              <NavLink key={link.to} to={link.to} className={(s) => `${topLink(s)} max-lg:hidden`}>
                 {link.label}
               </NavLink>
             ))}
             {MORE.map((link) => (
               <NavLink key={link.to} to={link.to} className={topLink}>
-                {link.label}
+                <Icon path={link.icon} className="lg:hidden" />
+                <span className="max-lg:sr-only">{link.label}</span>
               </NavLink>
             ))}
+            <ThemeButton />
           </nav>
         </div>
       </header>
 
       <nav
         aria-label="Sections"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {MAIN.map((link) => (
           <NavLink
@@ -60,9 +72,7 @@ export default function Navbar() {
             {({ isActive }) => (
               <>
                 <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-yolk' : ''}`}>
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={link.icon} />
-                  </svg>
+                  <Icon path={link.icon} />
                 </span>
                 {link.label}
               </>

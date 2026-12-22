@@ -5,13 +5,13 @@ import { IN_CLAUDE } from '../claudePage.js';
 import NextTrip from '../components/NextTrip.jsx';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory } from '../utils/grocery.js';
-import { categoryColor } from '../theme/colors.js';
+import { categoryDot } from '../theme/colors.js';
 
 function Row({ name, amount, checked, notes, onToggle, onRemove }) {
   return (
     <li className="flex items-start border-t border-line first:border-0">
       <label className="flex min-h-[44px] flex-1 cursor-pointer items-start gap-3 py-2.5">
-        <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-brand-700" />
+        <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-primary" />
         <span className="flex-1">
           <span className={`block first-letter:uppercase ${checked ? 'text-muted line-through' : ''}`}>{name}</span>
           {!checked && notes.map((note) => <span key={note} className="block text-sm text-muted">{note}</span>)}
@@ -164,7 +164,7 @@ export default function GroceryListPage() {
         {groupByCategory(items).map(([category, categoryItems]) => (
           <section key={category} className="panel mb-5 break-inside-avoid p-5">
             <h2 className="mb-1 flex items-center gap-2 text-xl font-bold capitalize">
-              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: categoryColor(category).dot }} />
+              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: categoryDot(category) }} />
               {category}
             </h2>
             <ul>

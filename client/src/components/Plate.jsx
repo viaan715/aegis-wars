@@ -12,7 +12,7 @@ export default function Plate({ meals, className, children }) {
   return (
     <span className={`relative inline-block aspect-square ${className}`}>
       <svg viewBox="0 0 100 100" className="block h-full w-full" aria-hidden="true">
-        <circle cx="50" cy="50" r="49" fill="#fff" stroke="#CFDBC7" strokeWidth="1.5" />
+        <circle cx="50" cy="50" r="49" className="fill-panel stroke-line" strokeWidth="1.5" />
         <g fill="none" strokeWidth="17" transform="rotate(-90 50 50)">
           {MEAL_TYPES.map((type, i) => {
             const share = total ? (calories[i] / total) * 100 : 0;

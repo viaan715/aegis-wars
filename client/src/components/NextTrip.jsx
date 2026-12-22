@@ -44,7 +44,7 @@ export default function NextTrip({ trip, count, onChange }) {
     upcoming && new Date(`${upcoming}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <section className="on-green rounded-2xl bg-brand-800 p-5 text-white sm:p-7">
+    <section className="on-green rounded-2xl bg-banner p-5 text-white sm:p-7">
       <h2 className="text-2xl font-bold">{upcoming ? `Shopping on ${savedDay}` : 'When are you shopping next?'}</h2>
       <p role="status" className="mt-1">
         {upcoming && `${count} ${count === 1 ? 'thing' : 'things'} to buy. `}
@@ -74,7 +74,7 @@ export default function NextTrip({ trip, count, onChange }) {
             Email me the list at {EMAIL_HOUR} AM that day
           </label>
         )}
-        <button type="submit" className="btn bg-yolk text-ink hover:bg-white">
+        <button type="submit" className="btn-yolk">
           {upcoming ? 'Update date' : 'Set date'}
         </button>
         {upcoming && (

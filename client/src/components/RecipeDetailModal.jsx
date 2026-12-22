@@ -28,7 +28,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
         onClose();
       }}
       onClick={(e) => e.target === dialogRef.current && onClose()}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-panel p-0 text-ink backdrop:bg-black/60 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
     >
       <div className="px-5 pb-5 pt-4 sm:px-8 sm:pb-6 sm:pt-6" style={{ backgroundColor: c.bg }}>
         <div className="flex items-center justify-between">
@@ -98,7 +98,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
               aria-pressed={rating === value}
               onClick={() => prefs.rate(recipe.id, rating === value ? null : value)}
               className={`min-h-[44px] rounded-full border border-control px-4 text-sm font-semibold ${
-                rating === value ? 'bg-ink text-white' : 'hover:bg-ground'
+                rating === value ? 'bg-ink text-ground' : 'hover:bg-ground'
               }`}
             >
               {label}
@@ -109,7 +109,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
           (confirmingDelete ? (
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm">This leaves a gap in any plan that uses it.</span>
-              <button type="button" onClick={() => onDelete(recipe.id)} className="btn bg-tomato text-white">
+              <button type="button" onClick={() => onDelete(recipe.id)} className="btn bg-[#B0371C] text-white">
                 Delete recipe
               </button>
               <button type="button" onClick={() => setConfirmingDelete(false)} className="link min-h-[44px]">
