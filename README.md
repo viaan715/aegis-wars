@@ -1,4 +1,4 @@
-# Plately
+# NutriMetric
 
 A full-stack meal planner & grocery tracker that generates weekly meal plans based
 on dietary restrictions, calculates the exact ingredients needed for the week,
@@ -133,7 +133,7 @@ parsing, and the shopping list and its emails.
 
 ## Running it as a page inside Claude
 
-`cd client && npm run build:claude` builds `client/dist-claude`: Plately as a Claude artifact, with
+`cd client && npm run build:claude` builds `client/dist-claude`: NutriMetric as a Claude artifact, with
 no server or accounts. The same `server/src/routes` run in the page on an in-memory SQLite, and
 `client/claude/backend.js` saves what they change to the artifact's own database. Claude reads the
 receipt photos, and "Email it now" sends the list from the viewer's connected Gmail. There is no

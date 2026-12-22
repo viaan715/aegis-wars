@@ -1,4 +1,4 @@
-// Plately's API without a server: the real routes run in the page, and what they
+// NutriMetric's API without a server: the real routes run in the page, and what they
 // change is saved to the page's own database, where every device sees it.
 import express from 'express';
 import { requireAuth } from './auth.js';
@@ -89,7 +89,7 @@ async function answer(url, { method = 'GET', body } = {}) {
     if (method !== 'GET') {
       const full = err.code === 'quota_exceeded';
       return Response.json(
-        { error: full ? "Plately's storage is full, so that wasn't saved." : "That didn't save. Check your connection and try again." },
+        { error: full ? "NutriMetric's storage is full, so that wasn't saved." : "That didn't save. Check your connection and try again." },
         { status: 503 }
       );
     }
@@ -100,7 +100,7 @@ async function answer(url, { method = 'GET', body } = {}) {
 /** Loads what was saved and starts answering /api calls. Resolves true for a kitchen that has never been used. */
 export async function startBackend(db) {
   await init();
-  store = db.collection('plately');
+  store = db.collection('plately'); // the app's first name; people's saved data is under it, so it stays
   await new Promise((resolve, reject) => {
     store.onSnapshot((snapshot) => {
       if (snapshot.metadata.fromCache) return; // may be older than what another device saved

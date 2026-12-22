@@ -54,7 +54,7 @@ export default function App() {
 
   useEffect(() => {
     const title = TITLES[pathname.split('/')[1]];
-    document.title = title ? `${title} | Plately` : 'Plately';
+    document.title = title ? `${title} | NutriMetric` : 'NutriMetric';
     window.scrollTo(0, 0);
   }, [pathname]);
 

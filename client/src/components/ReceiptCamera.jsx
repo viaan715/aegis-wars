@@ -78,7 +78,7 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
           Type it in instead
         </button>
       </div>
-      <p className="text-sm text-muted">{IN_CLAUDE ? 'Claude reads the photo. Plately doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}</p>
+      <p className="text-sm text-muted">{IN_CLAUDE ? 'Claude reads the photo. NutriMetric doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}</p>
     </div>
   );
 }

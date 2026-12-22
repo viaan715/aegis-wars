@@ -12,7 +12,7 @@ export default function AuthLayout({ title, children }) {
     <div className="min-h-screen lg:grid lg:grid-cols-2">
       <div className="relative flex items-center overflow-hidden bg-brand-800 px-6 py-6 text-white lg:items-start lg:p-14">
         <div className="relative z-10 max-w-[15rem] sm:max-w-sm lg:max-w-md">
-          <p className="font-display text-2xl font-bold">Plately</p>
+          <p className="font-display text-2xl font-bold">NutriMetric</p>
           <p className="mt-2 font-display text-2xl font-bold leading-tight lg:mt-6 lg:text-5xl">
             A week of meals, and the grocery list to match.
           </p>

@@ -1,4 +1,4 @@
-// Builds Plately as a page that runs inside Claude, with no server: npm run build:claude
+// Builds NutriMetric as a page that runs inside Claude, with no server: npm run build:claude
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';

@@ -20,7 +20,7 @@ async function request(path, { method = 'GET', body } = {}) {
     });
   } catch (err) {
     console.error(`Network error calling ${method} ${url}:`, err);
-    throw new Error("Couldn't reach Plately. Check your connection and try again.");
+    throw new Error("Couldn't reach NutriMetric. Check your connection and try again.");
   }
 
   if (res.status === 204) return null;

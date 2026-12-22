@@ -50,7 +50,7 @@ export default function ReceiptsPage() {
       {!receipts && !error && <p className="text-muted">Loading…</p>}
       {receipts?.length === 0 && (
         <p className="max-w-prose text-lg">
-          Take a photo of a receipt after you shop. The items go into your fridge, freezer or pantry, and Plately remembers which
+          Take a photo of a receipt after you shop. The items go into your fridge, freezer or pantry, and NutriMetric remembers which
           store they came from.
         </p>
       )}
