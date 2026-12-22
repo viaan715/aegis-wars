@@ -5,7 +5,7 @@ const NOT_AN_ITEM =
 const PRICE_AT_END = /^(.*?[a-z].*?)[\s.]+\$?\s?(\d{1,4}[.,]\d{2})(?!\s*-)\s*[a-z*]{0,2}$/i;
 const LOCATIONS = { dairy: 'fridge', meat: 'fridge', seafood: 'fridge', produce: 'fridge', frozen: 'freezer' };
 
-const words = (text) =>
+export const words = (text) =>
   text
     .toLowerCase()
     .replace(/\(.*?\)/g, ' ')

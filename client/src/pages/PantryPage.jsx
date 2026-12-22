@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import MealIdeas from '../components/MealIdeas.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
 import useLive from '../hooks/useLive.js';
 import { shortDate } from '../utils/week.js';
@@ -8,17 +9,20 @@ import { shortDate } from '../utils/week.js';
 const PLACES = ['fridge', 'freezer', 'pantry'];
 
 export default function PantryPage() {
-  const [items, setItems] = useState([]);
+  const [{ pantryItems: items, mealIdeas }, setKitchen] = useState({ pantryItems: [] });
   const [status, setStatus] = useState('');
   const [draft, setDraft] = useState({ name: '', quantity: '1', unit: 'each', location: 'fridge' });
   const known = useKnownIngredients();
 
-  const show = (data) => setItems(data.pantryItems);
-  const { loading, error, change } = useLive(api.getPantry, show);
+  const { loading, error, change } = useLive(api.getPantry, setKitchen);
 
+  /** Every change here can also change the meal ideas, so load both again. */
   function attempt(action) {
     setStatus('');
-    return change(action);
+    return change(async () => {
+      await action();
+      setKitchen(await api.getPantry());
+    });
   }
 
   function handleName(name) {
@@ -32,20 +36,14 @@ export default function PantryPage() {
       const { name, quantity, unit, location } = draft;
       await api.addPantryItem({ ingredientName: name, quantity: Number(quantity), unit, location });
       setDraft((prev) => ({ ...prev, name: '', quantity: '1', unit: 'each' }));
-      show(await api.getPantry());
     });
   }
 
-  const patch = (item, changes) =>
-    attempt(async () => {
-      await api.updatePantryItem(item.id, changes);
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, ...changes } : i)));
-    });
+  const patch = (item, changes) => attempt(() => api.updatePantryItem(item.id, changes));
 
   const drop = (item, call, message) =>
     attempt(async () => {
       await call(item.id);
-      setItems((prev) => prev.filter((i) => i.id !== item.id));
       setStatus(message);
     });
 
@@ -60,6 +58,8 @@ export default function PantryPage() {
           Scan a receipt
         </Link>
       </div>
+
+      {items.length > 0 && <MealIdeas ideas={mealIdeas} />}
 
       <form onSubmit={handleAdd} className="panel grid grid-cols-2 items-end gap-3 p-5 sm:flex sm:flex-wrap">
         <label className="label col-span-2 sm:min-w-[12rem] sm:flex-1">

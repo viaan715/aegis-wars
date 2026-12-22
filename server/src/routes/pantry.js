@@ -1,6 +1,7 @@
 import express from 'express';
 import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
+import { getMealIdeas } from '../services/mealIdeas.js';
 import { LOCATIONS, addExtra, getLastPurchases, saveStock } from '../services/stock.js';
 
 const router = express.Router();
@@ -25,7 +26,7 @@ router.get('/', requireAuth, (req, res) => {
     .prepare('SELECT * FROM pantry_items WHERE user_id = ? ORDER BY ingredient_name')
     .all(req.kitchen.id);
   const lastPurchases = getLastPurchases(req.kitchen.id);
-  res.json({ pantryItems: rows.map((r) => serialize(r, lastPurchases)) });
+  res.json({ pantryItems: rows.map((r) => serialize(r, lastPurchases)), mealIdeas: getMealIdeas(req.kitchen) });
 });
 
 router.post('/', requireAuth, (req, res) => {
