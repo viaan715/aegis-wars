@@ -68,7 +68,7 @@ export default function Navbar() {
             to={link.to}
             data-tone={tone(i)}
             className={({ isActive }) =>
-              `toned flex flex-col items-center gap-1 border-t-4 pb-2 pt-1.5 text-[13px] font-semibold ${isActive ? 'border-mark text-ink' : 'border-transparent text-muted'}`
+              `toned flex flex-col items-center gap-1 border-t-4 pb-2 pt-1.5 text-[13px] font-semibold ${isActive ? 'border-mark' : 'border-transparent'}`
             }
           >
             <Icon path={link.icon} />

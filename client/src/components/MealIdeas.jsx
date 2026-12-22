@@ -37,7 +37,7 @@ export default function MealIdeas({ ideas }) {
             data-meal={m}
             aria-pressed={m === meal}
             onClick={() => setMeal(m)}
-            className={`toned -mb-px min-h-[44px] border-b-4 font-semibold capitalize ${m === meal ? 'border-mark' : 'border-transparent text-muted'}`}
+            className={`toned -mb-px min-h-[44px] border-b-4 font-semibold capitalize ${m === meal ? 'border-mark' : 'border-transparent'}`}
           >
             {m}
           </button>

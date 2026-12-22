@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Oven-glass measuring jug: clear glass, printed red marks, and the food as the colour. */
+  /* Oven-glass measuring jug: clear glass, printed red marks, and words in many food colours. */
   :root {
     color-scheme: light;
     --ground: 255 255 255; /* #ffffff */
@@ -31,10 +31,14 @@
     --tomato: 150 48 15; /* #96300f */
     --error: 251 227 218; /* #fbe3da */
     --on-error: 125 37 9; /* #7d2509 */
-    --breakfast-bg: #fff1cc; --breakfast-text: #644500; --breakfast-dot: #e6a817;
-    --lunch-bg: #e2f0dc; --lunch-text: #265619; --lunch-dot: #3a8c3a;
-    --dinner-bg: #eae2f2; --dinner-text: #4b2b70; --dinner-dot: #5f3c88;
-    --snack-bg: #dceef7; --snack-text: #17506b; --snack-dot: #3b9bcc;
+    --breakfast-bg: #fff1cc; --breakfast-text: #855600; --breakfast-dot: #e6a817;
+    --lunch-bg: #e2f0dc; --lunch-text: #1b6e30; --lunch-dot: #3a8c3a;
+    --dinner-bg: #eae2f2; --dinner-text: #7a35a8; --dinner-dot: #5f3c88;
+    --snack-bg: #dceef7; --snack-text: #0a6194; --snack-dot: #3b9bcc;
+    --temper: linear-gradient(90deg, #e6a817, #3a8c3a 35%, #3b9bcc 65%, #5f3c88);
+    --tone-0: #855600; --tone-1: #0a6194; --tone-2: #b8341b; --tone-3: #1b6e30;
+    --tone-4: #a02291; --tone-5: #4048b8; --tone-6: #006d66; --tone-7: #6d3fc0;
+    --tone: var(--tone-1);
   }
   /*
    * Promptly's colours: charcoal, steel panels, one gold button, and words in many colours.
@@ -72,25 +76,26 @@
     --dinner-bg: #3a313d; --dinner-text: #e2a9e0; --dinner-dot: #9a4f94;
     --snack-bg: #2a394a; --snack-text: #a8b8e8; --snack-dot: #4b98dc;
     --temper: linear-gradient(90deg, #d9b36c, #c99a46 30%, #a8703e 55%, #7a5570 78%, #4a6c8c);
-    --tone: #8fb4d1;
+    --tone-0: #e8c86b; --tone-1: #8fb4d1; --tone-2: #f0a898; --tone-3: #8ed6a8;
+    --tone-4: #e2a9e0; --tone-5: #a8b8e8; --tone-6: #7fd4c8; --tone-7: #c9c9e8;
   }
-  /* A place's colour for .toned words and headings. Only dark mode has them; light mode inherits. */
-  .dark [data-tone='0'] { --tone: #e8c86b; }
-  .dark [data-tone='1'] { --tone: #8fb4d1; }
-  .dark [data-tone='2'] { --tone: #f0a898; }
-  .dark [data-tone='3'] { --tone: #8ed6a8; }
-  .dark [data-tone='4'] { --tone: #e2a9e0; }
-  .dark [data-tone='5'] { --tone: #a8b8e8; }
-  .dark [data-tone='6'] { --tone: #7fd4c8; }
-  .dark [data-tone='7'] { --tone: #c9c9e8; }
-  .dark [data-meal='breakfast'] { --tone: var(--breakfast-text); }
-  .dark [data-meal='lunch'] { --tone: var(--lunch-text); }
-  .dark [data-meal='dinner'] { --tone: var(--dinner-text); }
-  .dark [data-meal='snack'] { --tone: var(--snack-text); }
+  /* A place's colour for .toned words and headings. */
+  [data-tone='0'] { --tone: var(--tone-0); }
+  [data-tone='1'] { --tone: var(--tone-1); }
+  [data-tone='2'] { --tone: var(--tone-2); }
+  [data-tone='3'] { --tone: var(--tone-3); }
+  [data-tone='4'] { --tone: var(--tone-4); }
+  [data-tone='5'] { --tone: var(--tone-5); }
+  [data-tone='6'] { --tone: var(--tone-6); }
+  [data-tone='7'] { --tone: var(--tone-7); }
+  [data-meal='breakfast'] { --tone: var(--breakfast-text); }
+  [data-meal='lunch'] { --tone: var(--lunch-text); }
+  [data-meal='dinner'] { --tone: var(--dinner-text); }
+  [data-meal='snack'] { --tone: var(--snack-text); }
   h2,
   h3,
   legend {
-    color: var(--tone, inherit);
+    color: var(--tone);
   }
   body {
     @apply bg-ground font-sans text-ink;
@@ -132,17 +137,15 @@
   .btn-yolk {
     @apply btn bg-yolk text-on-yolk hover:bg-yolk-hover;
   }
-  .dark .toned {
+  .toned {
     color: var(--tone);
   }
   /* The marker under the current page or day. */
-  .dark .border-mark {
+  .border-mark {
     border-image: var(--temper) 1;
   }
   .flood {
     @apply bg-flood text-on-flood;
-  }
-  .dark .flood {
     border-bottom: 4px solid;
     border-image: var(--temper) 1;
   }

@@ -149,7 +149,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
               aria-pressed={day === i}
               data-tone={i}
               className={`toned flex flex-col items-center gap-1.5 border-b-4 px-0.5 pb-1.5 text-sm font-semibold ${
-                day === i ? 'border-mark text-ink' : 'border-transparent text-muted'
+                day === i ? 'border-mark' : 'border-transparent'
               }`}
             >
               <Vessel meals={mealsOn(i)} max={max} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
