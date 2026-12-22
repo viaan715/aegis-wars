@@ -28,19 +28,19 @@ export default function Navbar() {
   if (!user) return null;
 
   const topLink = ({ isActive }) =>
-    `flex min-h-[44px] items-center rounded-full px-3 font-semibold ${
-      isActive ? 'bg-yolk text-on-yolk' : 'text-white hover:bg-white/10'
+    `flex min-h-[60px] items-center border-b-4 px-2.5 pt-1 font-semibold ${
+      isActive ? 'border-mark' : 'border-transparent hover:border-glass'
     }`;
 
   return (
     <>
-      <header className="on-green border-b border-bar bg-bar text-white dark:border-line">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
-          <Link to="/plan" className="flex items-center gap-2 font-display text-2xl font-bold max-[359px]:text-lg">
-            <img src={`${import.meta.env.BASE_URL}plate.svg`} alt="" className="h-8 w-8 max-[359px]:hidden" />
+      <header className="border-b border-line bg-bar text-on-bar">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4">
+          <Link to="/plan" className="flex items-center gap-2 font-display text-[1.35rem] font-extrabold tracking-tight text-mark max-[359px]:text-lg">
+            <img src={`${import.meta.env.BASE_URL}jug.svg`} alt="" className="h-8 w-8 max-[359px]:hidden" />
             NutriMetric
           </Link>
-          <nav aria-label="Main" className="flex gap-1">
+          <nav aria-label="Main" className="flex items-center gap-1">
             {MAIN.map((link) => (
               <NavLink key={link.to} to={link.to} className={(s) => `${topLink(s)} max-lg:hidden`}>
                 {link.label}
@@ -66,17 +66,11 @@ export default function Navbar() {
             key={link.to}
             to={link.to}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-2 text-[13px] font-semibold ${isActive ? 'text-ink' : 'text-muted'}`
+              `flex flex-col items-center gap-1 border-t-4 pb-2 pt-1.5 text-[13px] font-semibold ${isActive ? 'border-mark text-ink' : 'border-transparent text-muted'}`
             }
           >
-            {({ isActive }) => (
-              <>
-                <span className={`rounded-full px-4 py-0.5 ${isActive ? 'bg-yolk' : ''}`}>
-                  <Icon path={link.icon} />
-                </span>
-                {link.label}
-              </>
-            )}
+            <Icon path={link.icon} />
+            {link.label}
           </NavLink>
         ))}
       </nav>

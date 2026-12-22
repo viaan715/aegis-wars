@@ -61,7 +61,7 @@ export default function ReceiptsPage() {
             {receipts.map((r) => (
               <li key={r.id}>
                 <details className="panel group">
-                  <summary className="flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-2xl px-5 py-3">
+                  <summary className="flex min-h-[64px] cursor-pointer items-center justify-between gap-3 px-5 py-3">
                     <span>
                       <span className="block font-display text-xl font-bold">{r.store}</span>
                       <span className="text-sm text-muted">

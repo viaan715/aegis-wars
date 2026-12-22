@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import Vessel from '../components/Vessel.jsx';
 import WeekView from '../components/WeekView.jsx';
 import NutritionSummary from '../components/NutritionSummary.jsx';
 import RecipeDetailModal from '../components/RecipeDetailModal.jsx';
@@ -8,7 +9,7 @@ import useRecipePrefs from '../hooks/useRecipePrefs.js';
 import { DAYS, weekRange } from '../utils/week.js';
 
 const TEMPLATES = [
-  { value: '', label: 'A mix of everything' },
+  { value: '', label: 'Variety' },
   { value: 'high-protein', label: 'High protein' },
   { value: 'lower-calorie', label: 'Lower calorie' },
   { value: 'budget-friendly', label: 'Budget-friendly' },
@@ -62,9 +63,9 @@ export default function MealPlanPage() {
 
   const controls = (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="label">
+      <label className="label min-w-0 flex-1 sm:flex-none">
         Focus on
-        <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block pr-8 font-normal">
+        <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block w-full pr-8 font-normal">
           {TEMPLATES.map((t) => (
             <option key={t.value} value={t.value}>
               {t.label}
@@ -80,7 +81,7 @@ export default function MealPlanPage() {
 
   if (!mealPlan) {
     return (
-      <div className="max-w-xl space-y-5">
+      <div className="max-w-2xl space-y-5">
         <h1 className="page-title">Plan your first week</h1>
         <p className="text-lg">
           You get breakfast, lunch, dinner and a snack for seven days, plus the grocery list. If you avoid any foods,{' '}
@@ -91,6 +92,14 @@ export default function MealPlanPage() {
         </p>
         {error && <p role="alert" className="error">{error}</p>}
         {controls}
+        <div className="grid grid-cols-7 gap-2 pt-4 sm:gap-4">
+          {DAYS.map((label) => (
+            <div key={label} className="text-center text-sm font-semibold text-muted">
+              <Vessel className="mb-2 h-36 bg-panel" />
+              {label.slice(0, 3)}
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

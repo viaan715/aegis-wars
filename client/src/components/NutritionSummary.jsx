@@ -16,14 +16,14 @@ export default function NutritionSummary({ nutrition }) {
       <p className="mt-1 text-muted">Counts one serving of every meal in the plan.</p>
 
       <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-right tabular-nums">
+        <table className="w-full whitespace-nowrap text-right text-[15px] sm:text-base">
           <thead>
             <tr className="text-sm text-muted">
               <th scope="col" className="py-2 text-left font-semibold">
                 Day
               </th>
               {NUTRIENTS.map(([key, label]) => (
-                <th key={key} scope="col" className="py-2 pl-3 font-semibold">
+                <th key={key} scope="col" className="py-2 pl-2 font-semibold">
                   {label}
                 </th>
               ))}
@@ -37,7 +37,7 @@ export default function NutritionSummary({ nutrition }) {
                   <span className="hidden sm:inline">{DAYS[day.dayIndex]}</span>
                 </th>
                 {NUTRIENTS.map(([key, , unit]) => (
-                  <td key={key} className="py-2 pl-3">
+                  <td key={key} className="py-2 pl-2">
                     {day[key].toLocaleString()}
                     {unit}
                   </td>
@@ -51,7 +51,7 @@ export default function NutritionSummary({ nutrition }) {
                 Average
               </th>
               {NUTRIENTS.map(([key, , unit]) => (
-                <td key={key} className="py-3 pl-3">
+                <td key={key} className="py-3 pl-2">
                   {Math.round(nutrition.week[key] / 7).toLocaleString()}
                   {unit}
                 </td>
