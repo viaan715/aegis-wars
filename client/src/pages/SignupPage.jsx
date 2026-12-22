@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 
 export default function SignupPage() {
   const { signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const invite = params.get('join'); // came from an invite link, so go back to it
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,7 +21,7 @@ export default function SignupPage() {
     setSubmitting(true);
     try {
       await signup({ name, email, password });
-      navigate('/profile');
+      navigate(invite ? `/join/${invite}` : '/profile');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -30,55 +33,56 @@ export default function SignupPage() {
     setError('');
     try {
       await loginWithGoogle(credential);
-      navigate('/profile');
+      navigate(invite ? `/join/${invite}` : '/profile');
     } catch (err) {
       setError(err.message);
     }
   }
 
   return (
-    <div className="mx-auto max-w-sm rounded-lg bg-white p-8 shadow">
-      <h1 className="mb-6 text-2xl font-bold text-brand-800">Create your account</h1>
+    <AuthLayout title="Create your account">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium">Name</label>
+          <label htmlFor="auth-name" className="label">Name</label>
           <input
+            id="auth-name"
+            autoComplete="name"
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Email</label>
+          <label htmlFor="auth-email" className="label">Email</label>
           <input
+            id="auth-email"
+            autoComplete="email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Password</label>
+          <label htmlFor="auth-password" className="label">Password</label>
           <input
+            id="auth-password"
+            autoComplete="new-password"
             type="password"
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            className="field mt-1 w-full"
           />
-          <p className="mt-1 text-xs text-gray-500">At least 8 characters.</p>
+          <p className="mt-1 text-sm text-muted">At least 8 characters.</p>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {submitting ? 'Creating account...' : 'Sign up'}
+        {error && <p className="error" role="alert">{error}</p>}
+        <button type="submit" disabled={submitting} className="btn-primary w-full">
+          {submitting ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 
@@ -86,12 +90,12 @@ export default function SignupPage() {
         <GoogleSignInButton onCredential={handleGoogle} />
       </div>
 
-      <p className="mt-6 text-center text-sm text-gray-600">
+      <p className="mt-6">
         Already have an account?{' '}
-        <Link to="/login" className="text-brand-700 underline">
+        <Link to={invite ? `/login?join=${invite}` : '/login'} className="link">
           Log in
         </Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }

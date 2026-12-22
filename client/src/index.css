@@ -2,6 +2,161 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-50 text-gray-900;
+@layer base {
+  /* Oven-glass measuring jug: clear glass, printed red marks, and the food as the colour. */
+  :root {
+    color-scheme: light;
+    --ground: 255 255 255; /* #ffffff */
+    --panel: 255 255 255; /* #ffffff */
+    --field: 255 255 255; /* #ffffff */
+    --bar: 255 255 255; /* #ffffff */
+    --on-bar: 20 39 45; /* #14272d */
+    --banner: 23 52 60; /* #17343c */
+    --mark: 196 22 28; /* #c4161c */
+    --glass: 157 187 193; /* #9dbbc1 */
+    --line: 207 220 222; /* #cfdcde */
+    --control: 107 130 137; /* #6b8289 */
+    --ink: 20 39 45; /* #14272d */
+    --muted: 74 95 102; /* #4a5f66 */
+    --link: 11 85 99; /* #0b5563 */
+    --tint: 230 240 242; /* #e6f0f2 */
+    --primary: 196 22 28; /* #c4161c */
+    --primary-hover: 150 9 15; /* #96090f */
+    --on-primary: 255 255 255; /* #ffffff */
+    --yolk: 242 185 47; /* #f2b92f */
+    --yolk-hover: 255 255 255; /* #ffffff */
+    --on-yolk: 20 39 45; /* #14272d */
+    --tomato: 150 48 15; /* #96300f */
+    --error: 251 227 218; /* #fbe3da */
+    --on-error: 125 37 9; /* #7d2509 */
+    --breakfast-bg: #fff1cc; --breakfast-text: #644500; --breakfast-dot: #e6a817;
+    --lunch-bg: #e2f0dc; --lunch-text: #265619; --lunch-dot: #3a8c3a;
+    --dinner-bg: #eae2f2; --dinner-text: #4b2b70; --dinner-dot: #5f3c88;
+    --snack-bg: #dceef7; --snack-text: #17506b; --snack-dot: #3b9bcc;
+  }
+  /* Promptly's colours: forge charcoal, steel panels, temper gold and chalk. */
+  :root.dark {
+    color-scheme: dark;
+    --ground: 27 30 36; /* #1b1e24 */
+    --panel: 38 42 50; /* #262a32 */
+    --field: 27 30 36; /* #1b1e24 */
+    --bar: 27 30 36; /* #1b1e24 */
+    --on-bar: 243 238 228; /* #f3eee4 */
+    --mark: 224 184 102; /* #e0b866 */
+    --glass: 110 117 131; /* #6e7583 */
+    --banner: 47 51 60; /* #2f333c */
+    --line: 58 63 74; /* #3a3f4a */
+    --control: 138 143 155; /* #8a8f9b */
+    --ink: 243 238 228; /* #f3eee4 */
+    --muted: 207 201 188; /* #cfc9bc */
+    --link: 224 184 102; /* #e0b866 */
+    --tint: 64 60 53; /* #403c35 */
+    --primary: 201 154 70; /* #c99a46 */
+    --primary-hover: 224 184 102; /* #e0b866 */
+    --on-primary: 27 30 36; /* #1b1e24 */
+    --yolk: 201 154 70; /* #c99a46 */
+    --yolk-hover: 224 184 102; /* #e0b866 */
+    --on-yolk: 27 30 36; /* #1b1e24 */
+    --tomato: 242 139 116; /* #f28b74 */
+    --error: 74 42 36; /* #4a2a24 */
+    --on-error: 255 201 187; /* #ffc9bb */
+    --breakfast-bg: #3b362d; --breakfast-text: #e0b866; --breakfast-dot: #bd8b33;
+    --lunch-bg: #25403b; --lunch-text: #9fdccb; --lunch-dot: #2f9e80;
+    --dinner-bg: #3a313d; --dinner-text: #d9b3ce; --dinner-dot: #9a4f94;
+    --snack-bg: #2a394a; --snack-text: #a9cdf0; --snack-dot: #4b98dc;
+  }
+  body {
+    @apply bg-ground font-sans text-ink;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-stretch: 118%;
+  }
+  :focus-visible {
+    outline: 3px solid rgb(var(--link));
+    outline-offset: 2px;
+  }
+  .on-banner :focus-visible {
+    outline-color: currentColor;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .page-title {
+    @apply text-3xl font-extrabold leading-tight tracking-tight sm:text-[2.6rem];
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-b-xl rounded-t-md px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply btn border-2 border-link bg-panel text-link hover:bg-tint;
+  }
+  .btn-yolk {
+    @apply btn bg-yolk text-on-yolk hover:bg-yolk-hover;
+  }
+  .link {
+    @apply font-semibold text-link underline decoration-1 underline-offset-2 hover:decoration-2;
+  }
+  .label {
+    @apply block text-sm font-semibold;
+  }
+  .field {
+    @apply min-h-[44px] rounded-md border border-control bg-field px-3 py-2 text-ink placeholder:text-muted;
+  }
+  .panel {
+    @apply rounded-b-3xl border-x-2 border-b-2 border-glass/60 bg-panel;
+  }
+  .swatch {
+    @apply inline-block h-[1.1em] w-[0.85em] flex-none rounded-b-[0.3em] rounded-t-[1px];
+  }
+  .vessel {
+    @apply relative block rounded-b-2xl border-2 border-t-0 border-glass lg:rounded-b-[2rem];
+  }
+  /* The rim, turned out at both sides. */
+  .vessel::before,
+  .vessel::after {
+    @apply absolute right-full top-0 h-0.5 w-1 bg-glass lg:w-2;
+    content: '';
+  }
+  .vessel::after {
+    @apply left-full right-auto;
+  }
+  .vessel-pour {
+    @apply absolute inset-0 flex flex-col-reverse overflow-hidden rounded-b-[0.9rem] lg:rounded-b-[1.9rem];
+    transform-origin: bottom;
+    animation: pour 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  .vessel-pour > * {
+    @apply block flex-none border-t-2 border-panel;
+    transition: height 0.5s;
+  }
+  .vessel-mark {
+    @apply absolute left-0 h-0.5 bg-mark ring-1 ring-panel;
+  }
+  .error {
+    @apply rounded-lg bg-error px-3 py-2 text-sm font-semibold text-on-error;
+  }
+}
+
+@keyframes pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+    animation: none !important;
+  }
 }

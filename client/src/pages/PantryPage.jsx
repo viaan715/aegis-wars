@@ -1,124 +1,201 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import useKnownIngredients from '../hooks/useKnownIngredients.js';
+import useLive from '../hooks/useLive.js';
+import { shortDate } from '../utils/week.js';
+
+const PLACES = ['fridge', 'freezer', 'pantry'];
 
 export default function PantryPage() {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [name, setName] = useState('');
-  const [quantity, setQuantity] = useState('');
-  const [unit, setUnit] = useState('each');
+  const [status, setStatus] = useState('');
+  const [draft, setDraft] = useState({ name: '', quantity: '1', unit: 'each', location: 'fridge' });
+  const known = useKnownIngredients();
 
-  function load() {
-    setLoading(true);
-    api
-      .getPantry()
-      .then((data) => setItems(data.pantryItems))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+  const show = (data) => setItems(data.pantryItems);
+  const { loading, error, change } = useLive(api.getPantry, show);
+
+  function attempt(action) {
+    setStatus('');
+    return change(action);
   }
 
-  useEffect(load, []);
+  function handleName(name) {
+    const unit = known.get(name.trim().toLowerCase());
+    setDraft((prev) => ({ ...prev, name, unit: unit ?? prev.unit }));
+  }
 
-  async function handleAdd(e) {
+  function handleAdd(e) {
     e.preventDefault();
-    setError('');
-    try {
-      await api.addPantryItem({ ingredientName: name, quantity: Number(quantity), unit });
-      setName('');
-      setQuantity('');
-      setUnit('each');
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
+    attempt(async () => {
+      const { name, quantity, unit, location } = draft;
+      await api.addPantryItem({ ingredientName: name, quantity: Number(quantity), unit, location });
+      setDraft((prev) => ({ ...prev, name: '', quantity: '1', unit: 'each' }));
+      show(await api.getPantry());
+    });
   }
 
-  async function handleDelete(id) {
-    try {
-      await api.deletePantryItem(id);
-      setItems((prev) => prev.filter((i) => i.id !== id));
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const patch = (item, changes) =>
+    attempt(async () => {
+      await api.updatePantryItem(item.id, changes);
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, ...changes } : i)));
+    });
+
+  const drop = (item, call, message) =>
+    attempt(async () => {
+      await call(item.id);
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      setStatus(message);
+    });
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-brand-800">Pantry</h1>
-      <p className="text-sm text-gray-500">
-        Items you already have on hand are subtracted from your generated grocery list.
-      </p>
-
-      <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-2 rounded-lg bg-white p-4 shadow">
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <label className="block text-xs text-gray-500">Ingredient</label>
+          <h1 className="page-title">Fridge and pantry</h1>
+          <p className="mt-1 max-w-prose text-muted">What you have at home comes off your grocery list.</p>
+        </div>
+        <Link to="/receipts/new" className="btn-primary">
+          Scan a receipt
+        </Link>
+      </div>
+
+      <form onSubmit={handleAdd} className="panel grid grid-cols-2 items-end gap-3 p-5 sm:flex sm:flex-wrap">
+        <label className="label col-span-2 sm:min-w-[12rem] sm:flex-1">
+          Item
           <input
             required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. eggs"
-            className="w-40 rounded border border-gray-300 px-2 py-1"
+            list="known-ingredients"
+            value={draft.name}
+            onChange={(e) => handleName(e.target.value)}
+            placeholder="Eggs"
+            className="field mt-1 w-full font-normal"
           />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500">Quantity</label>
+        </label>
+        <datalist id="known-ingredients">
+          {[...known.keys()].map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+        <label className="label sm:w-24">
+          Amount
           <input
             required
             type="number"
             min={0}
             step="any"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            className="w-24 rounded border border-gray-300 px-2 py-1"
+            value={draft.quantity}
+            onChange={(e) => setDraft({ ...draft, quantity: e.target.value })}
+            className="field mt-1 w-full font-normal"
           />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500">Unit</label>
+        </label>
+        <label className="label sm:w-28">
+          Unit
           <input
             required
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-            placeholder="each, cup, oz..."
-            className="w-28 rounded border border-gray-300 px-2 py-1"
+            value={draft.unit}
+            onChange={(e) => setDraft({ ...draft, unit: e.target.value })}
+            className="field mt-1 w-full font-normal"
           />
-        </div>
-        <button type="submit" className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700">
+        </label>
+        <label className="label sm:w-32">
+          Kept in
+          <select
+            value={draft.location}
+            onChange={(e) => setDraft({ ...draft, location: e.target.value })}
+            className="field mt-1 w-full font-normal capitalize"
+          >
+            {PLACES.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn-secondary">
           Add
         </button>
       </form>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      <p role="status" className={status ? 'font-semibold text-link' : 'sr-only'}>
+        {status}
+      </p>
 
       {loading ? (
-        <p className="text-gray-500">Loading...</p>
-      ) : items.length === 0 ? (
-        <p className="text-gray-500">Your pantry is empty.</p>
+        <p className="text-muted">Loading…</p>
       ) : (
-        <table className="w-full overflow-hidden rounded-lg bg-white shadow">
-          <thead className="bg-gray-50 text-left text-sm text-gray-500">
-            <tr>
-              <th className="px-4 py-2">Ingredient</th>
-              <th className="px-4 py-2">Quantity</th>
-              <th className="px-4 py-2">Unit</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id} className="border-t border-gray-100 text-sm">
-                <td className="px-4 py-2">{item.ingredientName}</td>
-                <td className="px-4 py-2">{item.quantity}</td>
-                <td className="px-4 py-2">{item.unit}</td>
-                <td className="px-4 py-2 text-right">
-                  <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:underline">
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="grid items-start gap-5 lg:grid-cols-3">
+          {PLACES.map((place) => {
+            const here = items.filter((i) => i.location === place);
+            return (
+              <section key={place} className="panel p-5">
+                <h2 className="flex items-baseline justify-between text-2xl font-bold">
+                  <span className="capitalize">{place}</span>
+                  <span className="font-sans text-base font-normal text-muted">{here.length}</span>
+                </h2>
+                {here.length === 0 && <p className="mt-2 text-muted">Nothing in the {place}.</p>}
+                <ul className="mt-2 divide-y divide-line">
+                  {here.map((item) => (
+                    <li key={item.id} className="py-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-semibold first-letter:uppercase">{item.ingredientName}</span>
+                        <label className="flex flex-none items-center gap-2 text-sm">
+                          <input
+                            type="number"
+                            min={0}
+                            step="any"
+                            key={item.quantity}
+                            defaultValue={item.quantity}
+                            aria-label={`Amount of ${item.ingredientName}`}
+                            onBlur={(e) => {
+                              const quantity = Number(e.target.value);
+                              if (e.target.value === '' || quantity < 0) e.target.value = item.quantity;
+                              else if (quantity !== item.quantity) patch(item, { quantity });
+                            }}
+                            className="field w-20 text-right"
+                          />
+                          {item.unit !== 'each' && item.unit}
+                        </label>
+                      </div>
+                      {item.lastPurchase && (
+                        <p className="text-sm text-muted">
+                          {item.lastPurchase.store}, {shortDate(new Date(`${item.lastPurchase.purchasedOn}T00:00:00`))}
+                        </p>
+                      )}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
+                        <button
+                          type="button"
+                          onClick={() => drop(item, api.usedUpPantryItem, `${item.ingredientName} is on your next shopping list.`)}
+                          className="link min-h-[36px]"
+                        >
+                          Used up, buy again
+                        </button>
+                        <select
+                          value={place}
+                          aria-label={`Where ${item.ingredientName} is kept`}
+                          onChange={(e) => patch(item, { location: e.target.value })}
+                          className="min-h-[36px] rounded-lg border border-control bg-panel px-2 capitalize"
+                        >
+                          {PLACES.map((p) => (
+                            <option key={p}>{p}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => drop(item, api.deletePantryItem, `${item.ingredientName} removed.`)}
+                          aria-label={`Remove ${item.ingredientName}`}
+                          className="min-h-[36px] font-semibold text-tomato underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );

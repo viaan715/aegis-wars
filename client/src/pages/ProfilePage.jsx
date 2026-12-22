@@ -1,94 +1,133 @@
 import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
+import KitchenSection from '../components/KitchenSection.jsx';
 
 export default function ProfilePage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [diets, setDiets] = useState([]);
-  const [selectedDiets, setSelectedDiets] = useState(user?.dietRestrictions || []);
-  const [householdSize, setHouseholdSize] = useState(user?.householdSize || 2);
-  const [status, setStatus] = useState('');
+  const [selectedDiets, setSelectedDiets] = useState(user.dietRestrictions);
+  const [householdSize, setHouseholdSize] = useState(user.householdSize);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    api.getDiets().then((d) => setDiets(d.diets));
+    api
+      .getDiets()
+      .then((d) => setDiets(d.diets))
+      .catch((err) => setError(err.message));
   }, []);
 
+  async function handleLeave() {
+    const own = await refreshUser();
+    setSelectedDiets(own.dietRestrictions);
+    setHouseholdSize(own.householdSize);
+  }
+
   function toggleDiet(diet) {
-    setSelectedDiets((prev) =>
-      prev.includes(diet) ? prev.filter((d) => d !== diet) : [...prev, diet]
-    );
+    setSaved(false);
+    setSelectedDiets((prev) => (prev.includes(diet) ? prev.filter((d) => d !== diet) : [...prev, diet]));
   }
 
   async function handleSave(e) {
     e.preventDefault();
-    setStatus('Saving...');
+    setError('');
     try {
       await api.updateMe({ householdSize: Number(householdSize), dietRestrictions: selectedDiets });
       await refreshUser();
-      setStatus('Saved!');
+      setSaved(true);
     } catch (err) {
-      setStatus(err.message);
+      setError(err.message);
     }
   }
 
   return (
-    <div className="mx-auto max-w-lg rounded-lg bg-white p-8 shadow">
-      <h1 className="mb-2 text-2xl font-bold text-brand-800">Your profile</h1>
-      <p className="mb-6 text-sm text-gray-600">
-        Signed in as <span className="font-medium">{user?.email}</span>
-      </p>
+    <div className="max-w-2xl space-y-8">
+      <div>
+        <h1 className="page-title">{IN_CLAUDE ? 'Your household' : `Hi, ${user.name}`}</h1>
+        <p className="mt-1 text-muted">
+          {IN_CLAUDE ? 'Your meals and grocery amounts are planned around this.' : `Signed in as ${user.email}`}
+        </p>
+      </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="panel space-y-7 p-5 sm:p-7">
         <div>
-          <label className="block text-sm font-medium">Household size</label>
+          <label htmlFor="household" className="font-display text-xl font-bold">
+            How many people are you cooking for?
+          </label>
           <input
+            id="household"
             type="number"
+            required
             min={1}
             max={20}
             value={householdSize}
-            onChange={(e) => setHouseholdSize(e.target.value)}
-            className="mt-1 w-32 rounded border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+            onChange={(e) => {
+              setSaved(false);
+              setHouseholdSize(e.target.value);
+            }}
+            className="field mt-2 block w-24 text-lg"
           />
-          <p className="mt-1 text-xs text-gray-500">
-            Ingredient quantities in your grocery list scale to this many people.
-          </p>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium">Dietary restrictions</label>
-          <p className="mt-1 text-xs text-gray-500">
-            Recipes must satisfy every restriction you select.
+        <fieldset>
+          <legend className="font-display text-xl font-bold">What do your meals need to be?</legend>
+          <p className="mt-1 text-sm text-muted">
+            Every meal will match everything you pick. For allergies, always check the labels too.
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {diets.map((diet) => (
-              <label
-                key={diet}
-                className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm ${
-                  selectedDiets.includes(diet)
-                    ? 'border-brand-600 bg-brand-50 text-brand-800'
-                    : 'border-gray-300'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedDiets.includes(diet)}
-                  onChange={() => toggleDiet(diet)}
-                  className="accent-brand-600"
-                />
-                {diet}
-              </label>
-            ))}
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {diets.map((diet) => {
+              const active = selectedDiets.includes(diet);
+              return (
+                <label
+                  key={diet}
+                  className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-b-xl rounded-t-md border px-3 font-semibold ${
+                    active ? 'border-link bg-tint' : 'border-control'
+                  }`}
+                >
+                  <input type="checkbox" checked={active} onChange={() => toggleDiet(diet)} className="h-5 w-5 flex-none accent-link" />
+                  <span className="first-letter:uppercase">{diet}</span>
+                </label>
+              );
+            })}
           </div>
-        </div>
+        </fieldset>
 
-        {status && <p className="text-sm text-gray-600">{status}</p>}
-        <button
-          type="submit"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
-          Save profile
-        </button>
+        {error && <p role="alert" className="error">{error}</p>}
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" className="btn-primary">
+            Save changes
+          </button>
+          <p role="status">
+            {saved && (
+              <>
+                Changes saved.{' '}
+                <Link to="/plan" className="link">
+                  Plan a week with them
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
       </form>
+
+      {!IN_CLAUDE && <KitchenSection onLeave={handleLeave} />}
+
+      {!IN_CLAUDE && (
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate('/login');
+          }}
+          className="btn-secondary"
+        >
+          Log out
+        </button>
+      )}
     </div>
   );
 }

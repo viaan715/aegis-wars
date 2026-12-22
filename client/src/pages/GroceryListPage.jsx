@@ -1,115 +1,187 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import NextTrip from '../components/NextTrip.jsx';
+import useShoppingList from '../hooks/useShoppingList.js';
+import { formatAmount, groupByCategory, listText } from '../utils/grocery.js';
 
-function groupByCategory(items) {
-  const groups = {};
-  for (const item of items) {
-    if (!groups[item.category]) groups[item.category] = [];
-    groups[item.category].push(item);
-  }
-  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+function Row({ name, amount, checked, notes, onToggle, onRemove }) {
+  return (
+    <li className="flex items-start border-t border-line first:border-0">
+      <label className="flex min-h-[44px] flex-1 cursor-pointer items-start gap-3 py-2.5">
+        <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-link" />
+        {amount && <span className={`w-[5.25rem] flex-none ${checked ? 'text-muted line-through' : 'font-bold'}`}>{amount}</span>}
+        <span className="flex-1">
+          <span className={`block first-letter:uppercase ${checked ? 'text-muted line-through' : ''}`}>{name}</span>
+          {!checked && notes.map((note) => <span key={note} className="block text-sm text-muted">{note}</span>)}
+        </span>
+      </label>
+      {onRemove && (
+        <button type="button" onClick={onRemove} aria-label={`Remove ${name}`} className="ml-1 h-11 w-9 text-xl text-muted hover:text-ink">
+          &times;
+        </button>
+      )}
+    </li>
+  );
+}
+
+function boughtNote(last) {
+  if (!last) return [];
+  return [`Last bought at ${last.store}${last.price != null ? ` for $${last.price.toFixed(2)}` : ''}`];
 }
 
 export default function GroceryListPage() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { hasPlan, items, extras, estimatedCost, trip, instacartAvailable, setList, loading, error, change, toggle } = useShoppingList();
+  const [newItem, setNewItem] = useState('');
   const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [instacartUrl, setInstacartUrl] = useState('');
 
-  useEffect(() => {
-    api
-      .getGroceryList()
-      .then((data) => setItems(data.items))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+  const all = [...items, ...extras];
+  const left = all.filter((i) => !i.checked).length;
 
-  async function handleToggle(item) {
-    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, checked: !i.checked } : i)));
-    try {
-      await api.toggleGroceryItem(item.id, !item.checked);
-    } catch (err) {
-      setError(err.message);
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, checked: item.checked } : i)));
-    }
+  function handleAdd(e) {
+    e.preventDefault();
+    change(async () => {
+      const data = await api.addExtra(newItem);
+      setList((prev) => ({ ...prev, ...data }));
+      setNewItem('');
+    });
   }
 
-  async function handleSendToInstacart() {
+  const handleRemove = (extra) =>
+    change(async () => {
+      await api.deleteExtra(extra.id);
+      setList((prev) => ({ ...prev, extras: prev.extras.filter((e) => e.id !== extra.id) }));
+    });
+
+  const handleCopy = () =>
+    change(async () => {
+      try {
+        await navigator.clipboard.writeText(listText(items, extras));
+      } catch {
+        throw new Error("Your browser didn't allow copying. Allow clipboard access and try again.");
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    });
+
+  async function handleInstacart() {
     setSending(true);
-    setError('');
     setInstacartUrl('');
-    try {
-      const data = await api.sendToInstacart();
-      setInstacartUrl(data.url);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSending(false);
-    }
+    await change(async () => setInstacartUrl((await api.sendToInstacart()).url));
+    setSending(false);
   }
 
-  if (loading) return <div className="text-center text-gray-500">Loading...</div>;
-
-  if (error && items.length === 0) {
-    return <p className="text-gray-600">{error}</p>;
-  }
-
-  const groups = groupByCategory(items);
+  if (loading) return <p className="text-muted">Loading your list…</p>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand-800">Grocery list</h1>
-        <button
-          onClick={handleSendToInstacart}
-          disabled={sending || items.length === 0}
-          className="rounded bg-orange-500 px-4 py-2 font-medium text-white hover:bg-orange-600 disabled:opacity-50"
-        >
-          {sending ? 'Sending...' : 'Send to Instacart'}
-        </button>
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-title">Groceries</h1>
+          <p className="mt-1 text-muted">
+            {all.length === 0 ? 'Nothing to buy yet.' : left === 0 ? 'All done.' : `${left} left to buy.`}
+            {estimatedCost?.total > 0 && ` Rough cost of the week's meals: $${Math.round(estimatedCost.total)}, based on typical prices.`}
+          </p>
+        </div>
+        {all.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Link to="/shopping" className="btn-primary">
+              Start shopping
+            </Link>
+            <button type="button" onClick={handleCopy} className="btn-secondary">
+              {copied ? 'Copied' : 'Copy list'}
+            </button>
+            {instacartAvailable && (
+              <button type="button" onClick={handleInstacart} disabled={sending} className="btn-secondary">
+                {sending ? 'Sending…' : 'Send to Instacart'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-
+      {error && <p role="alert" className="error">{error}</p>}
       {instacartUrl && (
-        <div className="rounded border border-orange-200 bg-orange-50 p-3 text-sm">
-          Your Instacart cart is ready:{' '}
-          <a href={instacartUrl} target="_blank" rel="noreferrer" className="font-medium text-orange-700 underline">
-            Open in Instacart
+        <p role="status" className="panel p-4">
+          Your list is on Instacart.{' '}
+          <a href={instacartUrl} target="_blank" rel="noreferrer" className="link">
+            Open it
           </a>
-        </div>
-      )}
-
-      {items.length === 0 && (
-        <p className="text-gray-500">
-          Nothing here yet — generate a meal plan first, or everything you need is already in your
-          pantry.
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {groups.map(([category, categoryItems]) => (
-          <div key={category} className="rounded-lg bg-white p-4 shadow">
-            <h2 className="mb-2 font-semibold capitalize text-brand-800">{category}</h2>
-            <ul className="space-y-1">
+      {trip && <NextTrip trip={trip} count={left} text={listText(items, extras)} onChange={(next) => setList((prev) => ({ ...prev, trip: next }))} />}
+
+      <div className="gap-5 sm:columns-2 lg:columns-3">
+        <section className="panel mb-5 break-inside-avoid p-5">
+          <h2 className="text-xl font-bold">Also buy</h2>
+          <p className="text-sm text-muted">Things you add or use up at home.</p>
+          <form onSubmit={handleAdd} className="mb-1 mt-3 flex gap-2">
+            <input
+              required
+              maxLength={100}
+              value={newItem}
+              onChange={(e) => setNewItem(e.target.value)}
+              aria-label="Add something to buy"
+              placeholder="Dish soap"
+              className="field w-full min-w-0"
+            />
+            <button type="submit" className="btn-secondary">
+              Add
+            </button>
+          </form>
+          <ul>
+            {extras.map((extra) => (
+              <Row
+                key={extra.id}
+                name={extra.name}
+                checked={extra.checked}
+                notes={boughtNote(extra.lastPurchase)}
+                onToggle={() => toggle('extras', extra)}
+                onRemove={() => handleRemove(extra)}
+              />
+            ))}
+          </ul>
+        </section>
+
+        {groupByCategory(items).map(([category, categoryItems]) => (
+          <section key={category} className="panel mb-5 break-inside-avoid p-5">
+            <h2 className="mb-1 text-xl font-bold capitalize">{category}</h2>
+            <ul>
               {categoryItems.map((item) => (
-                <li key={item.id} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={item.checked}
-                    onChange={() => handleToggle(item)}
-                    className="accent-brand-600"
-                  />
-                  <span className={item.checked ? 'text-gray-400 line-through' : ''}>
-                    {item.quantity} {item.unit} {item.name}
-                  </span>
-                </li>
+                <Row
+                  key={item.id}
+                  name={item.name}
+                  amount={formatAmount(item.quantity, item.unit)}
+                  checked={item.checked}
+                  notes={[
+                    ...item.atHome.map((h) => `You have ${formatAmount(h.quantity, h.unit)} in the ${h.location}`),
+                    ...boughtNote(item.lastPurchase),
+                  ]}
+                  onToggle={() => toggle('items', item)}
+                />
               ))}
             </ul>
-          </div>
+          </section>
         ))}
       </div>
+
+      {items.length === 0 && (
+        <p>
+          {hasPlan ? (
+            'You already have everything this week’s meals need.'
+          ) : (
+            <>
+              <Link to="/plan" className="link">
+                Plan a week
+              </Link>{' '}
+              and its ingredients show up here.
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }

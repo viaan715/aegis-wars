@@ -1,3 +1,6 @@
+import { isEmailConfigured } from '../services/emailService.js';
+import { kitchenOf } from '../services/kitchen.js';
+
 export const VALID_DIETS = [
   'vegetarian',
   'vegan',
@@ -15,12 +18,15 @@ export function sanitizeDiets(input) {
 }
 
 export function publicUser(user) {
+  const kitchen = kitchenOf(user);
   return {
     id: user.id,
     email: user.email,
     name: user.name,
-    householdSize: user.household_size,
-    dietRestrictions: JSON.parse(user.diet_restrictions),
+    householdSize: kitchen.household_size,
+    dietRestrictions: JSON.parse(kitchen.diet_restrictions),
     authProvider: user.google_id ? 'google' : 'password',
+    emailVerified: Boolean(user.email_verified),
+    needsEmailVerification: !user.email_verified && isEmailConfigured(),
   };
 }

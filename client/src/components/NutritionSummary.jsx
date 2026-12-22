@@ -1,47 +1,65 @@
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+import { DAYS } from '../utils/week.js';
+
+const NUTRIENTS = [
+  ['calories', 'Calories', ''],
+  ['protein', 'Protein', ' g'],
+  ['carbs', 'Carbs', ' g'],
+  ['fat', 'Fat', ' g'],
+];
 
 export default function NutritionSummary({ nutrition }) {
   if (!nutrition) return null;
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow">
-      <h2 className="mb-3 font-semibold text-brand-800">Nutrition summary (per person)</h2>
-      <div className="mb-4 grid grid-cols-4 gap-3 text-center">
-        {['calories', 'protein', 'carbs', 'fat'].map((key) => (
-          <div key={key} className="rounded bg-brand-50 p-2">
-            <div className="text-lg font-bold text-brand-800">{nutrition.week[key]}</div>
-            <div className="text-xs uppercase text-gray-500">
-              {key === 'calories' ? 'kcal / week' : `${key} (g) / week`}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+    <section className="panel p-5 sm:p-7">
+      <h2 className="text-2xl font-bold">Nutrition for one person</h2>
+      <p className="mt-1 text-muted">Counts one serving of every meal in the plan.</p>
+
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full whitespace-nowrap text-right text-[15px] sm:text-base">
           <thead>
-            <tr className="text-left text-gray-500">
-              <th className="py-1">Day</th>
-              <th className="py-1 text-right">Cal</th>
-              <th className="py-1 text-right">Protein</th>
-              <th className="py-1 text-right">Carbs</th>
-              <th className="py-1 text-right">Fat</th>
+            <tr className="text-sm text-muted">
+              <th scope="col" className="py-2 text-left font-semibold">
+                Day
+              </th>
+              {NUTRIENTS.map(([key, label]) => (
+                <th key={key} scope="col" className="py-2 pl-2 font-semibold">
+                  {label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {nutrition.perDay.map((day) => (
-              <tr key={day.dayIndex} className="border-t border-gray-100">
-                <td className="py-1 font-medium">{DAY_LABELS[day.dayIndex]}</td>
-                <td className="py-1 text-right">{day.calories}</td>
-                <td className="py-1 text-right">{day.protein}g</td>
-                <td className="py-1 text-right">{day.carbs}g</td>
-                <td className="py-1 text-right">{day.fat}g</td>
+              <tr key={day.dayIndex} className="border-t border-line">
+                <th scope="row" className="py-2 text-left font-normal">
+                  <span className="sm:hidden">{DAYS[day.dayIndex].slice(0, 3)}</span>
+                  <span className="hidden sm:inline">{DAYS[day.dayIndex]}</span>
+                </th>
+                {NUTRIENTS.map(([key, , unit]) => (
+                  <td key={key} className="py-2 pl-2">
+                    {day[key].toLocaleString()}
+                    {unit}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-ink font-display text-lg font-bold sm:text-xl">
+              <th scope="row" className="py-3 text-left">
+                Average
+              </th>
+              {NUTRIENTS.map(([key, , unit]) => (
+                <td key={key} className="py-3 pl-2">
+                  {Math.round(nutrition.week[key] / 7).toLocaleString()}
+                  {unit}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
         </table>
       </div>
-    </div>
+    </section>
   );
 }
-
-export { DAY_LABELS };

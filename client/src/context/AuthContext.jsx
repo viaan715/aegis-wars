@@ -1,16 +1,17 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, setAuthToken } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 
 const AuthContext = createContext(null);
 
-const STORAGE_KEY = 'meal-planner-token';
+const STORAGE_KEY = 'plately-token';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = IN_CLAUDE ? 'signed in to Claude' : localStorage.getItem(STORAGE_KEY);
     if (!stored) {
       setLoading(false);
       return;
@@ -19,7 +20,9 @@ export function AuthProvider({ children }) {
     api
       .getMe()
       .then((data) => setUser(data.user))
-      .catch(() => {
+      .catch((err) => {
+        // Only a rejected token should sign someone out, not a sleeping server.
+        if (err.status !== 401) return;
         localStorage.removeItem(STORAGE_KEY);
         setAuthToken(null);
       })

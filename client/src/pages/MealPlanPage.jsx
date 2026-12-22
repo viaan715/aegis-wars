@@ -1,157 +1,153 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
-import MealSlot from '../components/MealSlot.jsx';
-import NutritionSummary, { DAY_LABELS } from '../components/NutritionSummary.jsx';
+import Vessel from '../components/Vessel.jsx';
+import WeekView from '../components/WeekView.jsx';
+import NutritionSummary from '../components/NutritionSummary.jsx';
+import RecipeDetailModal from '../components/RecipeDetailModal.jsx';
+import useLive from '../hooks/useLive.js';
+import useRecipePrefs from '../hooks/useRecipePrefs.js';
+import { DAYS, weekRange } from '../utils/week.js';
 
-const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
+const TEMPLATES = [
+  { value: '', label: 'Variety' },
+  { value: 'high-protein', label: 'High protein' },
+  { value: 'lower-calorie', label: 'Lower calorie' },
+  { value: 'budget-friendly', label: 'Budget-friendly' },
+];
 
 export default function MealPlanPage() {
-  const [mealPlan, setMealPlan] = useState(null);
-  const [items, setItems] = useState([]);
-  const [nutrition, setNutrition] = useState(null);
-  const [favoriteIds, setFavoriteIds] = useState(new Set());
-  const [loading, setLoading] = useState(true);
+  const [plan, setPlan] = useState({ mealPlan: null, items: [], nutrition: null });
   const [generating, setGenerating] = useState(false);
   const [swappingKey, setSwappingKey] = useState(null);
-  const [error, setError] = useState('');
+  const [openItem, setOpenItem] = useState(null);
+  const [template, setTemplate] = useState('');
+  const prefs = useRecipePrefs();
+  const { loading, error, change } = useLive(api.getCurrentMealPlan, setPlan);
+  const { mealPlan, items, nutrition } = plan;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [planData, favData] = await Promise.all([api.getCurrentMealPlan(), api.getFavorites()]);
-      setMealPlan(planData.mealPlan);
-      setItems(planData.items);
-      setNutrition(planData.nutrition);
-      setFavoriteIds(new Set(favData.favorites.map((r) => r.id)));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  /** Every change returns the parts of the plan that moved, so merge them in. */
+  const update = (action) =>
+    change(async () => {
+      const data = await action();
+      setPlan((prev) => ({ ...prev, ...data }));
+    });
 
   async function handleGenerate() {
     setGenerating(true);
-    setError('');
-    try {
-      const data = await api.generateMealPlan();
-      setMealPlan(data.mealPlan);
-      setItems(data.items);
-      setNutrition(data.nutrition);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setGenerating(false);
-    }
+    await update(() => api.generateMealPlan(template || undefined));
+    setGenerating(false);
   }
 
   async function handleSwap(dayIndex, mealType) {
-    const key = `${dayIndex}-${mealType}`;
-    setSwappingKey(key);
-    setError('');
-    try {
-      const data = await api.swapMeal(dayIndex, mealType);
-      setItems(data.items);
-      setNutrition(data.nutrition);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSwappingKey(null);
-    }
+    setSwappingKey(`${dayIndex}-${mealType}`);
+    await update(() => api.swapMeal(dayIndex, mealType));
+    setSwappingKey(null);
   }
 
-  async function handleToggleFavorite(recipeId) {
-    try {
-      if (favoriteIds.has(recipeId)) {
-        await api.removeFavorite(recipeId);
-        setFavoriteIds((prev) => {
-          const next = new Set(prev);
-          next.delete(recipeId);
-          return next;
-        });
-      } else {
-        await api.addFavorite(recipeId);
-        setFavoriteIds((prev) => new Set(prev).add(recipeId));
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const handleMove = (mealType, from, to) => update(() => api.swapMealPositions(mealType, from, to));
 
-  if (loading) return <div className="text-center text-gray-500">Loading...</div>;
+  if (loading) return <p className="text-muted">Loading your plan…</p>;
+
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="label min-w-0 flex-1 sm:flex-none">
+        Focus on
+        <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block w-full pr-8 font-normal">
+          {TEMPLATES.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" onClick={handleGenerate} disabled={generating} className={mealPlan ? 'btn-secondary' : 'btn-primary'}>
+        {generating ? 'Planning…' : mealPlan ? 'Plan a new week' : 'Plan my week'}
+      </button>
+    </div>
+  );
+
+  if (!mealPlan) {
+    return (
+      <div className="max-w-2xl space-y-5">
+        <h1 className="page-title">Plan your first week</h1>
+        <p className="text-lg">
+          You get breakfast, lunch, dinner and a snack for seven days, plus the grocery list. If you avoid any foods,{' '}
+          <Link to="/profile" className="link">
+            set your diet
+          </Link>{' '}
+          first.
+        </p>
+        {error && <p role="alert" className="error">{error}</p>}
+        {controls}
+        <div className="grid grid-cols-7 gap-2 pt-4 sm:gap-4">
+          {DAYS.map((label) => (
+            <div key={label} className="text-center text-sm font-semibold text-muted">
+              <Vessel className="mb-2 h-36 bg-panel" />
+              {label.slice(0, 3)}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="text-2xl font-bold text-brand-800">Weekly meal plan</h1>
-          {mealPlan && (
-            <p className="text-sm text-gray-500">
-              Week of {mealPlan.weekStartDate} · household of {mealPlan.householdSize}
-            </p>
-          )}
+          <h1 className="page-title">{weekRange(mealPlan.weekStartDate)}</h1>
+          <p className="mt-1 text-muted">
+            Meals for {mealPlan.householdSize} {mealPlan.householdSize === 1 ? 'person' : 'people'}.{' '}
+            <Link to="/history" className="link">
+              See past weeks
+            </Link>
+          </p>
         </div>
-        <button
-          onClick={handleGenerate}
-          disabled={generating}
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {generating ? 'Generating...' : mealPlan ? 'Regenerate full week' : 'Generate my meal plan'}
-        </button>
+        {controls}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {(error || prefs.error) && <p role="alert" className="error">{error || prefs.error}</p>}
 
-      {!mealPlan && !generating && (
-        <p className="text-gray-500">
-          No meal plan yet. Set your dietary restrictions and household size on your Profile page,
-          then click &ldquo;Generate my meal plan&rdquo;.
-        </p>
-      )}
+      <WeekView
+        key={mealPlan.id}
+        weekStartDate={mealPlan.weekStartDate}
+        items={items}
+        nutrition={nutrition}
+        prefs={prefs}
+        onOpen={setOpenItem}
+        onSwap={handleSwap}
+        onMove={handleMove}
+        swappingKey={swappingKey}
+      />
 
-      {mealPlan && (
-        <>
-          <div className="overflow-x-auto">
-            <div className="grid min-w-[900px] grid-cols-[80px_repeat(7,1fr)] gap-2">
-              <div />
-              {DAY_LABELS.map((label) => (
-                <div key={label} className="text-center font-semibold text-brand-800">
+      <NutritionSummary nutrition={nutrition} />
+
+      {openItem && (
+        <RecipeDetailModal
+          recipe={openItem.recipe}
+          servings={Math.round(openItem.servingsMultiplier * openItem.recipe.baseServings)}
+          prefs={prefs}
+          onClose={() => setOpenItem(null)}
+        >
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Day
+            <select
+              value={openItem.dayIndex}
+              onChange={(e) => {
+                handleMove(openItem.mealType, openItem.dayIndex, Number(e.target.value));
+                setOpenItem(null);
+              }}
+              className="field pr-8 font-normal"
+            >
+              {DAYS.map((label, i) => (
+                <option key={label} value={i}>
                   {label}
-                </div>
+                </option>
               ))}
-              {MEAL_TYPES.map((mealType) => (
-                <Fragment key={mealType}>
-                  <div className="flex items-center font-medium capitalize text-gray-600">
-                    {mealType}
-                  </div>
-                  {DAY_LABELS.map((_, dayIndex) => {
-                    const item = items.find((i) => i.dayIndex === dayIndex && i.mealType === mealType);
-                    if (!item) return <div key={`${mealType}-${dayIndex}`} />;
-                    const key = `${dayIndex}-${mealType}`;
-                    return (
-                      <div key={key} className="min-h-[110px]">
-                        <MealSlot
-                          item={item}
-                          isFavorite={item.recipe ? favoriteIds.has(item.recipe.id) : false}
-                          swapping={swappingKey === key}
-                          onSwap={() => handleSwap(dayIndex, mealType)}
-                          onToggleFavorite={handleToggleFavorite}
-                        />
-                      </div>
-                    );
-                  })}
-                </Fragment>
-              ))}
-            </div>
-          </div>
-
-          <NutritionSummary nutrition={nutrition} />
-        </>
+            </select>
+          </label>
+        </RecipeDetailModal>
       )}
     </div>
   );

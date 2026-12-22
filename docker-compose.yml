@@ -9,17 +9,17 @@ services:
       - CLIENT_ORIGIN=http://localhost:5173
       - DB_PATH=/app/data/app.db
     volumes:
-      - meal-planner-db:/app/data
+      - plately-db:/app/data
 
   client:
     build: ./client
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_BASE_URL=http://localhost:4000/api
+      - VITE_API_PROXY_TARGET=http://server:4000
       - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-}
     depends_on:
       - server
 
 volumes:
-  meal-planner-db:
+  plately-db:

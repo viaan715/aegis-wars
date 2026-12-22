@@ -1,5 +1,6 @@
+import { kitchenOf } from '../services/kitchen.js';
 import { verifyToken } from '../utils/jwt.js';
-import db from '../db/index.js';
+import db from '#db';
 
 export function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
@@ -21,5 +22,6 @@ export function requireAuth(req, res, next) {
   }
 
   req.user = user;
+  req.kitchen = kitchenOf(user);
   next();
 }
