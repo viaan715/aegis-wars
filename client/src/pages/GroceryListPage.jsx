@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 import NextTrip from '../components/NextTrip.jsx';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory } from '../utils/grocery.js';
@@ -107,9 +108,11 @@ export default function GroceryListPage() {
             <button type="button" onClick={handleCopy} className="btn-secondary">
               {copied ? 'Copied' : 'Copy list'}
             </button>
-            <button type="button" onClick={handleInstacart} disabled={sending} className="btn-secondary">
-              {sending ? 'Sending…' : 'Send to Instacart'}
-            </button>
+            {!IN_CLAUDE && (
+              <button type="button" onClick={handleInstacart} disabled={sending} className="btn-secondary">
+                {sending ? 'Sending…' : 'Send to Instacart'}
+              </button>
+            )}
           </div>
         )}
       </div>

@@ -22,7 +22,7 @@ function upcomingMonday() {
   const daysUntilMonday = day === 1 ? 0 : ((8 - day) % 7);
   const monday = new Date(now);
   monday.setDate(now.getDate() + daysUntilMonday);
-  return monday.toISOString().slice(0, 10);
+  return monday.toLocaleDateString('en-CA'); // YYYY-MM-DD, local: toISOString() gives tomorrow on US evenings
 }
 
 function toGeneratorItems(items) {

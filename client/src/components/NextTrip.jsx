@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
+import EmailNow from './EmailNow.jsx';
 
 const EMAIL_HOUR = 8;
 const pad = (n) => String(n).padStart(2, '0');
@@ -42,13 +44,13 @@ export default function NextTrip({ trip, count, onChange }) {
     upcoming && new Date(`${upcoming}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <form onSubmit={handleSave} className="on-green rounded-2xl bg-brand-800 p-5 text-white sm:p-7">
+    <section className="on-green rounded-2xl bg-brand-800 p-5 text-white sm:p-7">
       <h2 className="text-2xl font-bold">{upcoming ? `Shopping on ${savedDay}` : 'When are you shopping next?'}</h2>
       <p role="status" className="mt-1">
         {upcoming && `${count} ${count === 1 ? 'thing' : 'things'} to buy. `}
         {upcoming && trip.wantsEmail && (trip.emailed ? 'Your list has been emailed.' : "We'll email your list that morning.")}
       </p>
-      <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
+      <form onSubmit={handleSave} className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
         <label className="label">
           Shopping date
           <input
@@ -60,16 +62,18 @@ export default function NextTrip({ trip, count, onChange }) {
             className="field mt-1 block font-normal"
           />
         </label>
-        <label className={`flex min-h-[44px] items-center gap-2 ${trip.emailAvailable ? '' : 'opacity-80'}`}>
-          <input
-            type="checkbox"
-            checked={wantsEmail && trip.emailAvailable}
-            disabled={!trip.emailAvailable}
-            onChange={(e) => setWantsEmail(e.target.checked)}
-            className="h-5 w-5 accent-yolk"
-          />
-          Email me the list at {EMAIL_HOUR} AM that day
-        </label>
+        {!IN_CLAUDE && (
+          <label className={`flex min-h-[44px] items-center gap-2 ${trip.emailAvailable ? '' : 'opacity-80'}`}>
+            <input
+              type="checkbox"
+              checked={wantsEmail && trip.emailAvailable}
+              disabled={!trip.emailAvailable}
+              onChange={(e) => setWantsEmail(e.target.checked)}
+              className="h-5 w-5 accent-yolk"
+            />
+            Email me the list at {EMAIL_HOUR} AM that day
+          </label>
+        )}
         <button type="submit" className="btn bg-yolk text-ink hover:bg-white">
           {upcoming ? 'Update date' : 'Set date'}
         </button>
@@ -78,9 +82,10 @@ export default function NextTrip({ trip, count, onChange }) {
             Clear
           </button>
         )}
-      </div>
-      {!trip.emailAvailable && <p className="mt-3 text-sm">Emails aren&apos;t set up on this site yet, so only the date is saved.</p>}
+      </form>
+      {!IN_CLAUDE && !trip.emailAvailable && <p className="mt-3 text-sm">Emails aren&apos;t set up on this site yet, so only the date is saved.</p>}
       {error && <p role="alert" className="error mt-3">{error}</p>}
-    </form>
+      {IN_CLAUDE && count > 0 && <EmailNow />}
+    </section>
   );
 }

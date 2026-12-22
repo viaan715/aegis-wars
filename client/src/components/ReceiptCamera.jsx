@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IN_CLAUDE } from '../claudePage.js';
 
 /** Live camera view plus a photo upload. Calls onPhoto with a canvas or file. */
 export default function ReceiptCamera({ onPhoto, onSkip }) {
@@ -31,7 +32,9 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
     } catch (err) {
       setError(
         err.name === 'NotAllowedError'
-          ? 'The camera is blocked. Allow it in your browser’s site settings, or choose a photo instead.'
+          ? IN_CLAUDE
+            ? 'The camera isn’t available here. If you just allowed it, press Open camera again. If not, choose a photo.'
+            : 'The camera is blocked. Allow it in your browser’s site settings, or choose a photo instead.'
           : 'No camera is available here. Choose a photo instead.'
       );
     }
@@ -75,7 +78,7 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
           Type it in instead
         </button>
       </div>
-      <p className="text-sm text-muted">The photo is read on your device and isn&apos;t saved.</p>
+      <p className="text-sm text-muted">{IN_CLAUDE ? 'Claude reads the photo. Plately doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}</p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, setAuthToken } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 
 const AuthContext = createContext(null);
 
@@ -10,7 +11,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = IN_CLAUDE ? 'signed in to Claude' : localStorage.getItem(STORAGE_KEY);
     if (!stored) {
       setLoading(false);
       return;

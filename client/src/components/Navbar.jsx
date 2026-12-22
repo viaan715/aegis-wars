@@ -27,7 +27,7 @@ export default function Navbar() {
       <header className="on-green bg-brand-800 text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
           <Link to="/plan" className="flex items-center gap-2 font-display text-2xl font-bold">
-            <img src="/plate.svg" alt="" className="h-8 w-8" />
+            <img src={`${import.meta.env.BASE_URL}plate.svg`} alt="" className="h-8 w-8" />
             Plately
           </Link>
           <nav aria-label="Main" className="flex gap-1">

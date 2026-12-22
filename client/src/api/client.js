@@ -81,6 +81,7 @@ export const api = {
   deleteExtra: (id) => request(`/grocery/extras/${id}`, { method: 'DELETE' }),
   setTrip: (shopOn, emailAt) => request('/grocery/trip', { method: 'PUT', body: { shopOn, emailAt } }),
   clearTrip: () => request('/grocery/trip', { method: 'DELETE' }),
+  emailList: (to) => request('/email', { method: 'POST', body: { to } }), // only in the page inside Claude
 
   getReceipts: () => request('/receipts'),
   parseReceipt: (text) => request('/receipts/parse', { method: 'POST', body: { text } }),

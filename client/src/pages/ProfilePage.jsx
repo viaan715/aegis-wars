@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 
 export default function ProfilePage() {
   const { user, refreshUser, logout } = useAuth();
@@ -39,8 +40,10 @@ export default function ProfilePage() {
   return (
     <div className="max-w-2xl space-y-8">
       <div>
-        <h1 className="page-title">Hi, {user.name}</h1>
-        <p className="mt-1 text-muted">Signed in as {user.email}</p>
+        <h1 className="page-title">{IN_CLAUDE ? 'Your household' : `Hi, ${user.name}`}</h1>
+        <p className="mt-1 text-muted">
+          {IN_CLAUDE ? 'Your meals and grocery amounts are planned around this.' : `Signed in as ${user.email}`}
+        </p>
       </div>
 
       <form onSubmit={handleSave} className="panel space-y-7 p-5 sm:p-7">
@@ -104,16 +107,18 @@ export default function ProfilePage() {
         </div>
       </form>
 
-      <button
-        type="button"
-        onClick={() => {
-          logout();
-          navigate('/login');
-        }}
-        className="btn-secondary"
-      >
-        Log out
-      </button>
+      {!IN_CLAUDE && (
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate('/login');
+          }}
+          className="btn-secondary"
+        >
+          Log out
+        </button>
+      )}
     </div>
   );
 }

@@ -131,6 +131,23 @@ deduction, per-person nutrition — including that nutrition must *not* scale
 with household size the way grocery quantities do), the cost estimator, receipt
 parsing, and the shopping list and its emails.
 
+## Running it as a page inside Claude
+
+`cd client && npm run build:claude` builds `client/dist-claude`: Plately as a Claude artifact, with
+no server or accounts. The same `server/src/routes` run in the page on an in-memory SQLite, and
+`client/claude/backend.js` saves what they change to the artifact's own database. Claude reads the
+receipt photos, and "Email it now" sends the list from the viewer's connected Gmail. There is no
+timed 8 AM email there, because nothing runs while the page is closed.
+
+Publish all four files, and declare these capabilities:
+
+```json
+{ "db": {}, "camera": {}, "sample": { "images": true },
+  "mcp": { "servers": [{ "server": "Gmail", "tools": ["send_message"] }] } }
+```
+
+Table and column names are the saved format, so add columns rather than renaming them.
+
 ## Deploying to Render
 
 `render.yaml` in the repo root is a [Render Blueprint](https://render.com/docs/blueprint-spec)

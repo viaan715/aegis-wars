@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 import ReceiptCamera from '../components/ReceiptCamera.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
-import { readPhoto } from '../utils/readPhoto.js';
+import { readReceipt } from '../utils/readReceipt.js';
 
 const PLACES = [
   ['fridge', 'Fridge'],
@@ -38,7 +39,7 @@ export default function ScanReceiptPage() {
     setError('');
     setProgress(0);
     try {
-      const parsed = await api.parseReceipt(await readPhoto(photo, setProgress));
+      const parsed = await readReceipt(photo, setProgress);
       setNotice(
         parsed.items.length
           ? 'Photos can be misread, so check each line before you save.'
@@ -47,7 +48,7 @@ export default function ScanReceiptPage() {
       review(parsed);
     } catch (err) {
       console.error(err);
-      setError("That photo couldn't be read. Check your connection and try again, or use a JPG or PNG.");
+      setError(err.advice ?? "That photo couldn't be read. Check your connection and try again, or use a JPG or PNG.");
     }
     setProgress(null);
   }
@@ -92,7 +93,7 @@ export default function ScanReceiptPage() {
         ) : (
           <div role="status" className="panel p-6">
             <p className="font-display text-xl font-bold">Reading your receipt…</p>
-            <p className="mt-1 text-muted">The first time takes longer.</p>
+            <p className="mt-1 text-muted">{IN_CLAUDE ? 'Claude is reading it. This can take up to a minute.' : 'The first time takes longer.'}</p>
             <progress value={progress} max={1} className="mt-4 h-3 w-full accent-brand-700" />
           </div>
         )}
