@@ -23,7 +23,7 @@ export default function MealPlanHistoryDetailPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link to="/history" className="link">
+        <Link to="/history" className="link inline-block py-1">
           Past weeks
         </Link>
         {plan && <h1 className="page-title mt-2">{weekRange(plan.mealPlan.weekStartDate)}</h1>}

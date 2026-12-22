@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory } from '../utils/grocery.js';
-import { categoryDot } from '../theme/colors.js';
 
 export default function ShoppingModePage() {
   const { items, extras, loading, error, toggle } = useShoppingList();
@@ -12,7 +11,7 @@ export default function ShoppingModePage() {
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-panel">
-      <header className="on-green flex-none bg-banner px-5 py-3 text-white">
+      <header className="on-banner flex-none bg-primary px-5 py-3 text-on-primary">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <h1 className="text-2xl font-bold" role="status">
             {got} of {all.length} in the cart
@@ -21,8 +20,8 @@ export default function ShoppingModePage() {
             Exit
           </Link>
         </div>
-        <div className="mx-auto mt-1 h-2.5 max-w-2xl overflow-hidden rounded-full bg-black/30">
-          <div className="h-full rounded-full bg-yolk transition-[width]" style={{ width: `${all.length ? (got / all.length) * 100 : 0}%` }} />
+        <div className="mx-auto mt-1 h-2.5 max-w-2xl overflow-hidden rounded-full bg-black/25">
+          <div className="h-full rounded-full bg-on-primary transition-[width]" style={{ width: `${all.length ? (got / all.length) * 100 : 0}%` }} />
         </div>
       </header>
 
@@ -33,19 +32,18 @@ export default function ShoppingModePage() {
           {!loading && all.length === 0 && <p>Nothing to buy yet.</p>}
           {groups.map(([name, list, kind]) => (
             <section key={name}>
-              <h2 className="flex items-center gap-2 text-2xl font-bold first-letter:uppercase">
-                <span className="h-4 w-4 rounded-full" style={{ backgroundColor: categoryDot(name) }} />
-                <span className="first-letter:uppercase">{name}</span>
-              </h2>
+              <h2 className="text-2xl font-bold first-letter:uppercase">{name}</h2>
               <ul className="mt-1 divide-y divide-line">
                 {list.map((item) => (
                   <li key={item.id}>
                     <label className="flex min-h-[60px] cursor-pointer items-center gap-4 text-lg">
-                      <input type="checkbox" checked={item.checked} onChange={() => toggle(kind, item)} className="h-7 w-7 flex-none accent-primary" />
-                      <span className={`flex-1 ${item.checked ? 'text-muted line-through' : 'font-semibold'}`}>
+                      <input type="checkbox" checked={item.checked} onChange={() => toggle(kind, item)} className="h-7 w-7 flex-none accent-link" />
+                      {item.unit && (
+                        <span className={`w-28 flex-none ${item.checked ? 'text-muted line-through' : 'font-bold'}`}>{formatAmount(item.quantity, item.unit)}</span>
+                      )}
+                      <span className={`flex-1 ${item.checked ? 'text-muted line-through' : ''}`}>
                         <span className="block first-letter:uppercase">{item.name}</span>
                       </span>
-                      {item.unit && <span className={item.checked ? 'text-muted line-through' : ''}>{formatAmount(item.quantity, item.unit)}</span>}
                     </label>
                   </li>
                 ))}

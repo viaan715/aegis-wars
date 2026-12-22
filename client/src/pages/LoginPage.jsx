@@ -56,7 +56,7 @@ export default function LoginPage() {
         <div>
           <div className="flex items-center justify-between">
             <label htmlFor="auth-password" className="label">Password</label>
-            <Link to="/forgot-password" className="text-sm link">
+            <Link to="/forgot-password" className="link py-1 text-sm">
               Forgot password?
             </Link>
           </div>

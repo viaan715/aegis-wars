@@ -117,12 +117,12 @@ export default function CustomRecipeFormPage() {
 
         <div>
           <h2 className="font-display text-xl font-bold">Dietary tags (optional)</h2>
-          <p className="mt-1 text-xs text-muted">Only tick what's true. The recipe can show up in any plan with these diets.</p>
+          <p className="mt-1 text-sm text-muted">Only tick what's true. The recipe can show up in any plan with these diets.</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {allDiets.map((diet) => (
               <label key={diet} className="flex min-h-[40px] cursor-pointer items-center gap-2">
-                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-primary" />
-                {diet}
+                <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-link" />
+                <span className="first-letter:uppercase">{diet}</span>
               </label>
             ))}
           </div>
@@ -136,7 +136,7 @@ export default function CustomRecipeFormPage() {
               onClick={() => setIngredients((prev) => [...prev, emptyIngredient()])}
               className="link min-h-[44px]"
             >
-              + Add ingredient
+              Add ingredient
             </button>
           </div>
           <div className="mt-2 space-y-2">
@@ -159,7 +159,7 @@ export default function CustomRecipeFormPage() {
                   step="any"
                   value={ing.quantity}
                   onChange={(e) => updateIngredient(i, 'quantity', e.target.value)}
-                  className="w-20 field"
+                  className="w-28 field"
                 />
                 <input
                   required
@@ -204,7 +204,7 @@ export default function CustomRecipeFormPage() {
               onClick={() => setInstructions((prev) => [...prev, ''])}
               className="link min-h-[44px]"
             >
-              + Add step
+              Add step
             </button>
           </div>
           <div className="mt-2 space-y-2">
@@ -239,7 +239,7 @@ export default function CustomRecipeFormPage() {
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {['calories', 'protein', 'carbs', 'fat'].map((field) => (
               <div key={field}>
-                <label htmlFor={`n-${field}`} className="block text-sm capitalize text-muted">{field}</label>
+                <label htmlFor={`n-${field}`} className="block text-sm text-muted first-letter:uppercase">{field === 'calories' ? field : `${field} (g)`}</label>
                 <input
                   id={`n-${field}`}
                   type="number"

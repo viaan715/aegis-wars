@@ -38,7 +38,7 @@ export default function MealPlanHistoryPage() {
                     For {plan.householdSize}, planned {shortDate(new Date(`${plan.createdAt.replace(' ', 'T')}Z`))}
                   </span>
                 </span>
-                {i === 0 && <span className="rounded-full bg-yolk px-3 py-1 text-sm text-on-yolk font-semibold">Current</span>}
+                {i === 0 && <span className="font-semibold text-mark">Current</span>}
               </Link>
             </li>
           ))}

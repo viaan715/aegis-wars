@@ -52,7 +52,7 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
 
   return (
     <div className="space-y-4">
-      <div className="on-green relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl bg-banner text-white">
+      <div className="on-banner relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-b-3xl rounded-t-md bg-banner text-white">
         <video ref={videoRef} playsInline muted aria-label="Camera view" className={live ? 'max-h-[65dvh] w-full object-contain' : 'hidden'} />
         {!live && (
           <div className="max-w-sm p-6 text-center">

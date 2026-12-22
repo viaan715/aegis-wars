@@ -99,11 +99,11 @@ export default function KitchenSection({ onLeave }) {
       {error && <p role="alert" className="error">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
         {link && (
-          <button type="button" onClick={handleCopy} className="btn-primary">
+          <button type="button" onClick={handleCopy} className="btn-secondary">
             Copy link
           </button>
         )}
-        <button type="button" onClick={handleInvite} className="btn-secondary">
+        <button type="button" onClick={handleInvite} className={link ? 'link min-h-[44px]' : 'btn-secondary'}>
           {link ? 'Make another link' : 'Invite someone'}
         </button>
         <p role="status">{copied && 'Link copied.'}</p>

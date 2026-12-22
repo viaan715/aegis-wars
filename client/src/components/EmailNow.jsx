@@ -37,7 +37,7 @@ export default function EmailNow() {
   }
 
   return (
-    <form onSubmit={handleSend} className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-white/25 pt-4">
+    <form onSubmit={handleSend} className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-line pt-4">
       <label className="label">
         Email the list to
         <input
@@ -49,7 +49,7 @@ export default function EmailNow() {
           className="field mt-1 block w-64 max-w-full font-normal"
         />
       </label>
-      <button type="submit" disabled={sending} className="btn-yolk">
+      <button type="submit" disabled={sending} className="btn-secondary">
         {sending ? 'Sending…' : 'Email it now'}
       </button>
       <p role="status">{sent && `Sent to ${to}.`}</p>

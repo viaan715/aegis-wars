@@ -19,7 +19,7 @@ export default function ThemeButton({ className = '' }) {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className={`flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-white/10 ${className}`}
+      className={`flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-ink/10 ${className}`}
     >
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={dark ? SUN : MOON} />

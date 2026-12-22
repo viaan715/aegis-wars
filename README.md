@@ -61,6 +61,22 @@ for delivery.
 └── client/   React + Vite + Tailwind CSS frontend
 ```
 
+## Design
+
+The look comes from an oven-glass measuring jug: clear glass, printed marks, and food as
+the colour. Colours live in `client/src/index.css` (light, then `.dark`) and are used by
+name through Tailwind, never as raw hex values.
+
+- **Vessel** (`components/Vessel.jsx`): a day as a jug, filled to its calories. Give days
+  shown together the same `max`. It is hidden from screen readers, so pair it with text.
+- **`mark`**: the printed measuring colour. Use it for scales, the current page and "Today".
+- **`primary`**: one main button per screen. Everything else is `btn-secondary` or `link`.
+- **`panel`**: an open-topped container for a group of things.
+- **`swatch`**: a small jug in a meal's colour. Always next to the meal's name.
+- **Amounts come first** in lists of food, in bold, as they do in a recipe.
+- **Type**: Mona Sans, set wide for headings and `font-display`.
+- Meal colours were checked for colour-blind readers in both modes. Check again if you change one.
+
 ## Running locally with Docker Compose
 
 ```bash
@@ -142,7 +158,7 @@ no server or accounts. The same `server/src/routes` run in the page on an in-mem
 receipt photos, and "Email it now" sends the list from the viewer's connected Gmail. There is no
 timed 8 AM email there, because nothing runs while the page is closed.
 
-Publish `index.html`, `app.js`, `app.css`, `plate.svg` and `theme.js` (the rest is for the website), and declare these capabilities:
+Publish `index.html`, `app.js`, `app.css`, `jug.svg` and `theme.js` (the rest is for the website), and declare these capabilities:
 
 ```json
 { "db": {}, "camera": {}, "sample": { "images": true },

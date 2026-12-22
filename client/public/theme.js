@@ -16,7 +16,7 @@
 
   function apply() {
     root.classList.toggle('dark', isDark());
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark() ? '#1b1e24' : '#17532a');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark() ? '#1b1e24' : '#ffffff');
     window.dispatchEvent(new Event('themechange'));
   }
 

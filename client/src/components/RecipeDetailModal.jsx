@@ -28,7 +28,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
         onClose();
       }}
       onClick={(e) => e.target === dialogRef.current && onClose()}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-panel p-0 text-ink backdrop:bg-black/60 sm:m-auto sm:max-w-3xl sm:rounded-3xl"
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-md bg-panel p-0 text-ink backdrop:bg-black/60 sm:m-auto sm:max-w-3xl sm:rounded-b-3xl"
     >
       <div className="px-5 pb-5 pt-4 sm:px-8 sm:pb-6 sm:pt-6" style={{ backgroundColor: c.bg }}>
         <div className="flex items-center justify-between">
@@ -48,7 +48,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
             </button>
           </div>
         </div>
-        <h2 id="recipe-title" className="mt-1 max-w-[22ch] text-3xl font-bold leading-tight sm:text-4xl">
+        <h2 id="recipe-title" className="mt-1 max-w-[22ch] text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
           {recipe.name}
         </h2>
         <p className="mt-3">
@@ -66,9 +66,9 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
           </p>
           <ul className="mt-2">
             {recipe.ingredients.map((ing, i) => (
-              <li key={i} className="flex justify-between gap-4 border-b border-line py-2">
+              <li key={i} className="flex gap-4 border-b border-line py-2">
+                <span className="w-20 flex-none font-bold">{formatAmount(ing.quantity * scale, ing.unit)}</span>
                 <span className="first-letter:uppercase">{ing.name}</span>
-                <span className="flex-none text-muted">{formatAmount(ing.quantity * scale, ing.unit)}</span>
               </li>
             ))}
           </ul>

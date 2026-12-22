@@ -1,12 +1,12 @@
 import { Fragment, useState } from 'react';
-import Plate from './Plate.jsx';
+import Vessel, { scaleFor } from './Vessel.jsx';
 import StarButton from './StarButton.jsx';
 import { mealTypeColor } from '../theme/colors.js';
 import { DAYS, MEAL_TYPES, dayDate, shortDate, todayIndex } from '../utils/week.js';
 
 /**
  * A week of meals. Wide screens get the full table; narrow ones get one day at
- * a time, picked from the row of plates. Without onSwap/onMove it is read-only.
+ * a time, picked from the row of jugs. Without onSwap/onMove it is read-only.
  */
 export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpen, onSwap, onMove, swappingKey }) {
   const [day, setDay] = useState(() => todayIndex(weekStartDate));
@@ -14,6 +14,9 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
   const [overKey, setOverKey] = useState(null);
 
   const mealsOn = (dayIndex) => items.filter((i) => i.dayIndex === dayIndex);
+  const max = scaleFor(nutrition.perDay.map((d) => d.calories));
+  const scale = Array.from({ length: Math.ceil(max / 500) - 1 }, (_, i) => (i + 1) * 500);
+  const isToday = (dayIndex) => dayDate(weekStartDate, dayIndex).toDateString() === new Date().toDateString();
   const mealAt = (dayIndex, mealType) => items.find((i) => i.dayIndex === dayIndex && i.mealType === mealType);
 
   function swapButton(item, className) {
@@ -25,7 +28,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
         onClick={() => onSwap(item.dayIndex, item.mealType)}
         disabled={busy}
         aria-label={item.recipe ? `Swap ${item.recipe.name} for something else` : `Find a ${item.mealType}`}
-        className={`rounded-full border border-current font-semibold hover:bg-panel disabled:opacity-50 ${className}`}
+        className={`font-semibold disabled:opacity-50 ${className}`}
       >
         {busy ? 'Swapping…' : item.recipe ? 'Swap' : 'Find one'}
       </button>
@@ -59,16 +62,31 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
 
   return (
     <>
-      <div className="hidden grid-cols-[92px_repeat(7,minmax(0,1fr))] gap-y-1.5 lg:grid">
+      <div className="hidden grid-cols-[104px_repeat(7,minmax(0,1fr))] lg:grid">
+        <div className="relative h-60 text-right font-display text-sm font-bold text-mark" aria-hidden="true">
+          {scale.map((kcal) => (
+            <span key={kcal} className="absolute right-2 translate-y-1/2" style={{ bottom: `${(kcal / max) * 100}%` }}>
+              {kcal.toLocaleString()}
+            </span>
+          ))}
+          <span className="absolute bottom-0 right-2 font-semibold">kcal</span>
+        </div>
+        {DAYS.map((label, i) => (
+          <div key={label} className="px-2.5">
+            <Vessel meals={mealsOn(i)} max={max} delay={i * 70} className="h-60">
+              <span className="font-display text-2xl font-extrabold leading-none tracking-tight">{nutrition.perDay[i].calories.toLocaleString()}</span>
+            </Vessel>
+          </div>
+        ))}
+
         <div />
         {DAYS.map((label, i) => (
-          <div key={label} className="flex flex-col items-center pb-2 text-center">
-            <Plate meals={mealsOn(i)} className="w-[92px]">
-              <span className="font-display text-lg font-bold leading-none">{nutrition.perDay[i].calories}</span>
-              <span className="text-[11px] leading-tight text-muted">kcal</span>
-            </Plate>
-            <h2 className="mt-2 font-bold leading-tight">{label}</h2>
-            <span className="text-sm text-muted">{shortDate(dayDate(weekStartDate, i))}</span>
+          <div key={label} className="px-2.5 pb-4 pt-3">
+            <h2 className="text-[15px] font-bold leading-tight">{label}</h2>
+            <span className="sr-only">{nutrition.perDay[i].calories} kcal</span>
+            <span className={`text-sm ${isToday(i) ? 'font-bold text-mark' : 'text-muted'}`}>
+              {isToday(i) ? 'Today' : shortDate(dayDate(weekStartDate, i))}
+            </span>
           </div>
         ))}
 
@@ -77,39 +95,36 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           return (
             <Fragment key={mealType}>
               <div
-                className="flex items-center rounded-l-2xl pl-3 font-display font-bold capitalize"
-                style={{ backgroundColor: c.bg, color: c.text }}
-              >
+                className="flex items-start gap-2 border-t border-line pl-1 pt-3 text-[15px] font-bold capitalize">
+                <span className="swatch" style={{ backgroundColor: c.dot }} />
                 {mealType}
               </div>
               {DAYS.map((label, i) => {
                 const item = mealAt(i, mealType);
-                if (!item) return <div key={label} style={{ backgroundColor: c.bg }} />;
+                if (!item) return <div key={label} className="border-t border-line" />;
                 return (
                   <div
                     key={label}
                     {...dragProps(item)}
-                    className={`flex min-h-[132px] flex-col justify-between gap-2 border-l-2 border-ground p-2.5 last:rounded-r-2xl ${
+                    className={`flex min-h-[112px] flex-col justify-between gap-1 border-t border-line px-2.5 pb-1.5 pt-3 ${
                       onMove && item.recipe ? 'cursor-grab active:cursor-grabbing' : ''
-                    } ${i === 6 ? 'rounded-r-2xl' : ''}`}
-                    style={{
-                      backgroundColor: c.bg,
-                      boxShadow: overKey === `${i}-${mealType}` ? `inset 0 0 0 3px ${c.text}` : undefined,
-                    }}
+                    }`}
+                    style={overKey === `${i}-${mealType}` ? { backgroundColor: c.bg, boxShadow: `inset 0 0 0 3px ${c.dot}` } : undefined}
                   >
                     {item.recipe ? (
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="text-left text-[15px] font-semibold leading-snug hover:underline"
+                        className="-my-[3px] py-[3px] text-left text-[14px] font-medium leading-snug hover:underline"
                       >
+                        <span className="sr-only">{label} {mealType}: </span>
                         {item.recipe.name}
                       </button>
                     ) : (
                       <p className="text-sm">Nothing here</p>
                     )}
-                    <div className="flex items-center justify-between" style={{ color: c.text }}>
-                      {swapButton(item, 'min-h-[28px] px-2.5 text-[13px]')}
+                    <div className="-mr-1.5 flex items-center justify-between">
+                      {swapButton(item, 'min-h-[32px] text-[13px] text-link hover:underline')}
                       {item.recipe && (
                         <StarButton recipe={item.recipe} active={prefs.isFavorite(item.recipe.id)} onToggle={prefs.toggleFavorite} />
                       )}
@@ -130,11 +145,11 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
               type="button"
               onClick={() => setDay(i)}
               aria-pressed={day === i}
-              className={`flex flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 text-sm font-semibold ${
-                day === i ? 'bg-primary text-on-primary' : 'text-ink hover:bg-panel'
+              className={`flex flex-col items-center gap-1.5 border-b-4 px-0.5 pb-1.5 text-sm font-semibold ${
+                day === i ? 'border-mark text-ink' : 'border-transparent text-muted'
               }`}
             >
-              <Plate meals={mealsOn(i)} className="w-full max-w-[72px]" />
+              <Vessel meals={mealsOn(i)} max={max} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
               {label.slice(0, 3)}
             </button>
           ))}
@@ -144,25 +159,26 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           <h2 className="text-2xl font-bold">
             {DAYS[day]}, {shortDate(dayDate(weekStartDate, day))}
           </h2>
-          <span className="flex-none text-muted">{nutrition.perDay[day].calories} kcal</span>
+          <span className="flex-none font-display text-xl font-extrabold">{nutrition.perDay[day].calories.toLocaleString()} kcal</span>
         </div>
-        <ul className="space-y-1.5">
+        <ul className="panel divide-y divide-line px-4">
           {MEAL_TYPES.map((mealType) => {
             const item = mealAt(day, mealType);
             const c = mealTypeColor(mealType);
             if (!item) return null;
             return (
-              <li key={mealType} className="rounded-2xl p-4" style={{ backgroundColor: c.bg }}>
+              <li key={mealType} className="pb-2 pt-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold capitalize" style={{ color: c.text }}>
+                    <p className="flex items-center gap-2 text-sm font-semibold capitalize text-muted">
+                      <span className="swatch" style={{ backgroundColor: c.dot }} />
                       {mealType}
                     </p>
                     {item.recipe ? (
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="mt-0.5 text-left font-display text-xl font-bold leading-snug hover:underline"
+                        className="mt-1 text-left text-lg font-bold leading-snug hover:underline"
                       >
                         {item.recipe.name}
                       </button>
@@ -179,11 +195,11 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                     />
                   )}
                 </div>
-                <div className="mt-2 flex items-center justify-between" style={{ color: c.text }}>
-                  <span className="text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted">
                     {item.recipe && `${item.recipe.nutrition.calories} kcal, ${item.recipe.nutrition.protein} g protein`}
                   </span>
-                  {swapButton(item, 'min-h-[44px] px-5')}
+                  {swapButton(item, '-mr-3 min-h-[44px] px-3 text-link')}
                 </div>
               </li>
             );

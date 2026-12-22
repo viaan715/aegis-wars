@@ -4,18 +4,17 @@ import { api } from '../api/client.js';
 import NextTrip from '../components/NextTrip.jsx';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory, listText } from '../utils/grocery.js';
-import { categoryDot } from '../theme/colors.js';
 
 function Row({ name, amount, checked, notes, onToggle, onRemove }) {
   return (
     <li className="flex items-start border-t border-line first:border-0">
       <label className="flex min-h-[44px] flex-1 cursor-pointer items-start gap-3 py-2.5">
-        <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-primary" />
+        <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-link" />
+        {amount && <span className={`w-[5.25rem] flex-none ${checked ? 'text-muted line-through' : 'font-bold'}`}>{amount}</span>}
         <span className="flex-1">
           <span className={`block first-letter:uppercase ${checked ? 'text-muted line-through' : ''}`}>{name}</span>
           {!checked && notes.map((note) => <span key={note} className="block text-sm text-muted">{note}</span>)}
         </span>
-        <span className={checked ? 'text-muted line-through' : 'font-semibold'}>{amount}</span>
       </label>
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={`Remove ${name}`} className="ml-1 h-11 w-9 text-xl text-muted hover:text-ink">
@@ -149,10 +148,7 @@ export default function GroceryListPage() {
 
         {groupByCategory(items).map(([category, categoryItems]) => (
           <section key={category} className="panel mb-5 break-inside-avoid p-5">
-            <h2 className="mb-1 flex items-center gap-2 text-xl font-bold capitalize">
-              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: categoryDot(category) }} />
-              {category}
-            </h2>
+            <h2 className="mb-1 text-xl font-bold capitalize">{category}</h2>
             <ul>
               {categoryItems.map((item) => (
                 <Row
