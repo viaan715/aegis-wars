@@ -22,6 +22,9 @@ for delivery.
 - **Fridge, freezer and pantry** — track what's at home and where it's kept. Matching
   amounts come off the grocery list; anything in a different unit is shown as a note.
   "Used up" puts an item on the next shopping list.
+- **What you can make** — a chart on the Fridge page with up to three breakfasts, lunches and
+  dinners that use the most of what's at home, and what each one still needs. It follows
+  your diets and household size.
 - **Receipts** — photograph a receipt (or upload a photo) and check what was read. It
   records the store, date and prices, and puts the items in your fridge or pantry. The
   text is read in the browser with [Tesseract.js](https://tesseract.projectnaptha.com),
