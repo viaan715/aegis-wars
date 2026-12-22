@@ -7,8 +7,8 @@ import { createInstacartShoppingListLink } from '../services/instacartService.js
 const router = express.Router();
 
 router.post('/send', requireAuth, async (req, res) => {
-  const current = getCurrentPlan(req.user.id);
-  const { items, extras } = getShoppingList(req.user.id);
+  const current = getCurrentPlan(req.kitchen.id);
+  const { items, extras } = getShoppingList(req.kitchen.id);
   const groceryList = [...items, ...extras.map((e) => ({ name: e.name, quantity: 1, unit: 'each' }))];
 
   if (groceryList.length === 0) {

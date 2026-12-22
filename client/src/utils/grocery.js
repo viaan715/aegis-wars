@@ -7,6 +7,14 @@ export function groupByCategory(items) {
   return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
 }
 
+/** What is still to buy, one thing a line, for copying or emailing. */
+export function listText(items, extras) {
+  return [
+    ...items.filter((i) => !i.checked).map((i) => `${i.name}: ${formatAmount(i.quantity, i.unit)}`),
+    ...extras.filter((e) => !e.checked).map((e) => e.name),
+  ].join('\n');
+}
+
 const FRACTIONS = [
   [0, ''],
   [0.25, '¼'],

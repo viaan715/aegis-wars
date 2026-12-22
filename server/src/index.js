@@ -12,6 +12,7 @@ import favoriteRoutes from './routes/favorites.js';
 import instacartRoutes from './routes/instacart.js';
 import ratingRoutes from './routes/ratings.js';
 import receiptRoutes from './routes/receipts.js';
+import kitchenRoutes from './routes/kitchen.js';
 import { startShoppingEmails } from './services/shoppingEmails.js';
 
 if (!process.env.JWT_SECRET) {
@@ -36,6 +37,7 @@ app.use('/api/favorites', favoriteRoutes);
 app.use('/api/instacart', instacartRoutes);
 app.use('/api/ratings', ratingRoutes);
 app.use('/api/receipts', receiptRoutes);
+app.use('/api/kitchen', kitchenRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

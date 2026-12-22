@@ -1,5 +1,5 @@
 import express from 'express';
-import db from '../db/index.js';
+import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
 import { LOCATIONS, addExtra, getLastPurchases, saveStock } from '../services/stock.js';
 
@@ -17,14 +17,14 @@ function serialize(row, lastPurchases = new Map()) {
 }
 
 function findOwn(req) {
-  return db.prepare('SELECT * FROM pantry_items WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
+  return db.prepare('SELECT * FROM pantry_items WHERE id = ? AND user_id = ?').get(req.params.id, req.kitchen.id);
 }
 
 router.get('/', requireAuth, (req, res) => {
   const rows = db
     .prepare('SELECT * FROM pantry_items WHERE user_id = ? ORDER BY ingredient_name')
-    .all(req.user.id);
-  const lastPurchases = getLastPurchases(req.user.id);
+    .all(req.kitchen.id);
+  const lastPurchases = getLastPurchases(req.kitchen.id);
   res.json({ pantryItems: rows.map((r) => serialize(r, lastPurchases)) });
 });
 
@@ -37,7 +37,7 @@ router.post('/', requireAuth, (req, res) => {
   if (location != null && !LOCATIONS.includes(location)) {
     return res.status(400).json({ error: `location must be one of: ${LOCATIONS.join(', ')}` });
   }
-  const row = saveStock(req.user.id, { name: ingredientName, quantity, unit, location });
+  const row = saveStock(req.kitchen.id, { name: ingredientName, quantity, unit, location });
   res.status(201).json({ pantryItem: serialize(row) });
 });
 
@@ -59,7 +59,7 @@ router.post('/:id/used-up', requireAuth, (req, res) => {
   if (!row) return res.status(404).json({ error: 'Pantry item not found' });
   db.transaction(() => {
     db.prepare('DELETE FROM pantry_items WHERE id = ?').run(row.id);
-    addExtra(req.user.id, row.ingredient_name);
+    addExtra(req.kitchen.id, row.ingredient_name);
   })();
   res.status(204).end();
 });

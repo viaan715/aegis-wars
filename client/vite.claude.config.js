@@ -16,7 +16,7 @@ export default defineConfig({
     dedupe: ['react', 'react-dom', 'react-router-dom'],
     alias: [
       { find: 'express', replacement: here('./claude/express.js') },
-      { find: /^.*\/db\/index\.js$/, replacement: here('./claude/db.js') },
+      { find: '#db', replacement: here('./claude/db.js') },
       { find: /^.*\/middleware\/auth\.js$/, replacement: here('./claude/auth.js') },
       { find: /^.*\/utils\/readReceipt\.js$/, replacement: here('./claude/readReceipt.js') },
     ],

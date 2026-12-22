@@ -8,6 +8,10 @@ for delivery.
 ## Features
 
 - **Accounts** — email/password signup & login, plus "Sign in with Google".
+- **Shared kitchens** — invite someone from Profile, and you both see the same plan, fridge,
+  grocery list, receipts and shopping date, kept up to date every 15 seconds. Favorites and
+  ratings stay personal. An invite link works for one person, for 7 days.
+- **Home screen app** — on a phone, "Add to Home screen" gives it an icon and its own window.
 - **Dietary restrictions** — vegetarian, vegan, gluten-free, dairy-free, keto, low-carb,
   paleo, and nut-free, combinable per user.
 - **Weekly meal plans** — breakfast, lunch, dinner, and a snack for all 7 days,
@@ -95,9 +99,8 @@ npm run dev
 Sending a grocery list to Instacart uses the public [Instacart Developer
 Platform](https://docs.instacart.com/developer_platform_api) "Create shopping
 list page" endpoint. Set `INSTACART_API_KEY` (and optionally
-`INSTACART_ENV=development|production`) in `server/.env`. Without a key, the
-"Send to Instacart" button returns a clear error instead of a broken link —
-every other feature works fully offline with no external API required.
+`INSTACART_ENV=development|production`) in `server/.env`. Without a key, the button
+is hidden; every other feature works with no external API.
 
 ## Google Sign-In
 
@@ -139,7 +142,7 @@ no server or accounts. The same `server/src/routes` run in the page on an in-mem
 receipt photos, and "Email it now" sends the list from the viewer's connected Gmail. There is no
 timed 8 AM email there, because nothing runs while the page is closed.
 
-Publish all five files, and declare these capabilities:
+Publish `index.html`, `app.js`, `app.css`, `plate.svg` and `theme.js` (the rest is for the website), and declare these capabilities:
 
 ```json
 { "db": {}, "camera": {}, "sample": { "images": true },
@@ -147,6 +150,23 @@ Publish all five files, and declare these capabilities:
 ```
 
 Table and column names are the saved format, so add columns rather than renaming them.
+
+## Putting it on the internet
+
+`wrangler.jsonc` runs the whole site on [Cloudflare Workers](https://developers.cloudflare.com/workers/):
+the built client as files, and the routes in `server/src` inside a Durable Object, whose SQLite
+storage survives restarts and new versions. It fits the free plan, and doesn't go to sleep.
+
+1. In the Cloudflare dashboard: **Workers & Pages → Create application → GitHub**, and pick this repo.
+2. Keep the suggested settings and press **Save and Deploy**. Every push to `main` then updates the site.
+
+Nothing else is needed: the secret that signs sessions is made on first start and kept in the storage.
+`RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `INSTACART_API_KEY` and `INSTACART_ENV` can be added under the
+Worker's **Settings → Variables and Secrets**. Google sign-in isn't set up there.
+
+- **Never rename or remove the `Kitchens` class, or its binding, in `wrangler.jsonc`.** The data goes with it.
+- Schema changes go in `server/src/db/schema.sql`, and new columns also in `server/src/db/migrate.js`.
+- To run it locally: `npx wrangler dev`.
 
 ## Deploying to Render
 

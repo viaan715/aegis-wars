@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
@@ -7,6 +7,8 @@ import AuthLayout from '../components/AuthLayout.jsx';
 export default function SignupPage() {
   const { signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const invite = params.get('join'); // came from an invite link, so go back to it
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,7 +21,7 @@ export default function SignupPage() {
     setSubmitting(true);
     try {
       await signup({ name, email, password });
-      navigate('/profile');
+      navigate(invite ? `/join/${invite}` : '/profile');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -31,7 +33,7 @@ export default function SignupPage() {
     setError('');
     try {
       await loginWithGoogle(credential);
-      navigate('/profile');
+      navigate(invite ? `/join/${invite}` : '/profile');
     } catch (err) {
       setError(err.message);
     }
@@ -90,7 +92,7 @@ export default function SignupPage() {
 
       <p className="mt-6">
         Already have an account?{' '}
-        <Link to="/login" className="link">
+        <Link to={invite ? `/login?join=${invite}` : '/login'} className="link">
           Log in
         </Link>
       </p>

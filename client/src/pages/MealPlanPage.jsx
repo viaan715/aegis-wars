@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import WeekView from '../components/WeekView.jsx';
 import NutritionSummary from '../components/NutritionSummary.jsx';
 import RecipeDetailModal from '../components/RecipeDetailModal.jsx';
+import useLive from '../hooks/useLive.js';
 import useRecipePrefs from '../hooks/useRecipePrefs.js';
 import { DAYS, weekRange } from '../utils/week.js';
 
@@ -16,33 +17,20 @@ const TEMPLATES = [
 
 export default function MealPlanPage() {
   const [plan, setPlan] = useState({ mealPlan: null, items: [], nutrition: null });
-  const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [swappingKey, setSwappingKey] = useState(null);
-  const [error, setError] = useState('');
   const [openItem, setOpenItem] = useState(null);
   const [template, setTemplate] = useState('');
   const prefs = useRecipePrefs();
+  const { loading, error, change } = useLive(api.getCurrentMealPlan, setPlan);
   const { mealPlan, items, nutrition } = plan;
 
-  useEffect(() => {
-    api
-      .getCurrentMealPlan()
-      .then(setPlan)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
   /** Every change returns the parts of the plan that moved, so merge them in. */
-  async function update(change) {
-    setError('');
-    try {
-      const data = await change();
+  const update = (action) =>
+    change(async () => {
+      const data = await action();
       setPlan((prev) => ({ ...prev, ...data }));
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
   async function handleGenerate() {
     setGenerating(true);

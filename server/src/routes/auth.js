@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
-import db from '../db/index.js';
+import db from '#db';
 import { signToken } from '../utils/jwt.js';
 import { publicUser } from '../utils/dietRestrictions.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -32,13 +32,13 @@ const googleClient = process.env.GOOGLE_CLIENT_ID
   ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
   : null;
 
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const clientOrigin = () => process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 async function sendVerificationEmailBestEffort(user) {
   if (!isEmailConfigured()) return;
   try {
     const token = createVerificationToken(user.id);
-    const verifyUrl = `${CLIENT_ORIGIN}/verify-email?token=${token}`;
+    const verifyUrl = `${clientOrigin()}/verify-email?token=${token}`;
     await sendVerificationEmail(user.email, verifyUrl);
   } catch (err) {
     // Email is a nice-to-have here, not a hard requirement — signup/login must
@@ -168,7 +168,7 @@ router.post('/forgot-password', wrap(async (req, res) => {
   if (user && user.password_hash) {
     try {
       const token = createPasswordResetToken(user.id);
-      const resetUrl = `${CLIENT_ORIGIN}/reset-password?token=${token}`;
+      const resetUrl = `${clientOrigin()}/reset-password?token=${token}`;
       await sendPasswordResetEmail(user.email, resetUrl);
     } catch (err) {
       console.error('Failed to send password reset email:', err.message);

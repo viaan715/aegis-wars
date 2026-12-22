@@ -7,7 +7,16 @@ CREATE TABLE IF NOT EXISTS users (
   household_size INTEGER NOT NULL DEFAULT 2,
   diet_restrictions TEXT NOT NULL DEFAULT '[]',
   email_verified INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Whose kitchen this person shares, or NULL for their own. In every table below except favorites and
+  -- recipe_ratings, user_id is that kitchen's owner.
+  kitchen_id INTEGER REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS kitchen_invites (
+  code TEXT PRIMARY KEY,
+  kitchen_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS favorites (

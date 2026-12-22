@@ -1,4 +1,4 @@
-import db from '../db/index.js';
+import db from '#db';
 
 export function getRatingsForUser(userId) {
   return db.prepare('SELECT recipe_id, rating FROM recipe_ratings WHERE user_id = ?').all(userId);

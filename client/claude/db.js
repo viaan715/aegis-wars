@@ -1,4 +1,4 @@
-// Stands in for server/src/db/index.js: the same SQL, on an in-memory SQLite. backend.js saves it.
+// Stands in for #db (server/src/db/index.js): the same SQL, on an in-memory SQLite. backend.js saves it.
 import initSqlJs from 'sql.js/dist/sql-asm.js';
 import schema from '../../server/src/db/schema.sql?raw';
 

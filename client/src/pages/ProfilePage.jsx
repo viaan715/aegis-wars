@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
+import KitchenSection from '../components/KitchenSection.jsx';
 
 export default function ProfilePage() {
   const { user, refreshUser, logout } = useAuth();
@@ -19,6 +20,12 @@ export default function ProfilePage() {
       .then((d) => setDiets(d.diets))
       .catch((err) => setError(err.message));
   }, []);
+
+  async function handleLeave() {
+    const own = await refreshUser();
+    setSelectedDiets(own.dietRestrictions);
+    setHouseholdSize(own.householdSize);
+  }
 
   function toggleDiet(diet) {
     setSaved(false);
@@ -106,6 +113,8 @@ export default function ProfilePage() {
           </p>
         </div>
       </form>
+
+      {!IN_CLAUDE && <KitchenSection onLeave={handleLeave} />}
 
       {!IN_CLAUDE && (
         <button

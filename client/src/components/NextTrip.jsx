@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import EmailNow from './EmailNow.jsx';
@@ -10,12 +10,15 @@ const isoToday = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-export default function NextTrip({ trip, count, onChange }) {
+export default function NextTrip({ trip, count, text, onChange }) {
   const today = isoToday();
   const upcoming = trip.shopOn && trip.shopOn >= today ? trip.shopOn : '';
   const [date, setDate] = useState(upcoming);
   const [wantsEmail, setWantsEmail] = useState(upcoming ? trip.wantsEmail : trip.emailAvailable);
   const [error, setError] = useState('');
+
+  // Someone else in the kitchen may have picked the date.
+  useEffect(() => setDate(upcoming), [upcoming]);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -48,7 +51,7 @@ export default function NextTrip({ trip, count, onChange }) {
       <h2 className="text-2xl font-bold">{upcoming ? `Shopping on ${savedDay}` : 'When are you shopping next?'}</h2>
       <p role="status" className="mt-1">
         {upcoming && `${count} ${count === 1 ? 'thing' : 'things'} to buy. `}
-        {upcoming && trip.wantsEmail && (trip.emailed ? 'Your list has been emailed.' : "We'll email your list that morning.")}
+        {upcoming && trip.wantsEmail && (trip.emailed ? 'The list has been emailed.' : "We'll email the list that morning.")}
       </p>
       <form onSubmit={handleSave} className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
         <label className="label">
@@ -71,7 +74,7 @@ export default function NextTrip({ trip, count, onChange }) {
               onChange={(e) => setWantsEmail(e.target.checked)}
               className="h-5 w-5 accent-yolk"
             />
-            Email me the list at {EMAIL_HOUR} AM that day
+            Email everyone the list at {EMAIL_HOUR} AM that day
           </label>
         )}
         <button type="submit" className="btn-yolk">
@@ -86,6 +89,14 @@ export default function NextTrip({ trip, count, onChange }) {
       {!IN_CLAUDE && !trip.emailAvailable && <p className="mt-3 text-sm">Emails aren&apos;t set up on this site yet, so only the date is saved.</p>}
       {error && <p role="alert" className="error mt-3">{error}</p>}
       {IN_CLAUDE && count > 0 && <EmailNow />}
+      {!IN_CLAUDE && count > 0 && (
+        <a
+          href={`mailto:?subject=${encodeURIComponent('Shopping list')}&body=${encodeURIComponent(text)}`}
+          className="mt-3 inline-flex min-h-[44px] items-center font-semibold underline"
+        >
+          Email the list now
+        </a>
+      )}
     </section>
   );
 }

@@ -15,7 +15,7 @@ router.put('/:recipeId', requireAuth, (req, res) => {
   if (rating !== 1 && rating !== -1) {
     return res.status(400).json({ error: 'rating must be 1 (up) or -1 (down)' });
   }
-  const recipe = getRecipeByIdWithExtra(req.params.recipeId, getCustomRecipesForUser(req.user.id));
+  const recipe = getRecipeByIdWithExtra(req.params.recipeId, getCustomRecipesForUser(req.kitchen.id));
   if (!recipe) return res.status(404).json({ error: 'Recipe not found' });
 
   setRating(req.user.id, req.params.recipeId, rating);

@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "main": "src/index.js",
+  "imports": {
+    "#db": {
+      "workerd": "./worker/db.js",
+      "default": "./src/db/index.js"
+    }
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",

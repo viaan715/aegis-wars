@@ -1,5 +1,5 @@
 import express from 'express';
-import db from '../db/index.js';
+import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
 import { generatePlan, generateSingleMeal, MEAL_TYPES, TEMPLATES } from '../services/mealPlanGenerator.js';
 import { summarizeNutrition } from '../services/groceryListBuilder.js';
@@ -16,8 +16,10 @@ function getFavoriteIds(userId) {
     .map((r) => r.recipe_id);
 }
 
-function upcomingMonday() {
-  const now = new Date();
+/** `today` is the person's own date (YYYY-MM-DD); without it, the server's. */
+function upcomingMonday(today) {
+  const given = new Date(`${today}T12:00:00`);
+  const now = Number.isNaN(given.getTime()) ? new Date() : given;
   const day = now.getDay(); // 0 = Sunday, 1 = Monday, ...
   const daysUntilMonday = day === 1 ? 0 : ((8 - day) % 7);
   const monday = new Date(now);
@@ -34,15 +36,15 @@ function planSummary(plan) {
 }
 
 router.post('/generate', requireAuth, (req, res) => {
-  const { template } = req.body || {};
+  const { template, today } = req.body || {};
   if (template && !TEMPLATES.includes(template)) {
     return res.status(400).json({ error: `template must be one of: ${TEMPLATES.join(', ')}` });
   }
 
-  const diets = JSON.parse(req.user.diet_restrictions);
-  const householdSize = req.user.household_size;
+  const diets = JSON.parse(req.kitchen.diet_restrictions);
+  const householdSize = req.kitchen.household_size;
   const favoriteRecipeIds = getFavoriteIds(req.user.id);
-  const customRecipes = getCustomRecipesForUser(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const ratings = getRatingsMapForUser(req.user.id);
 
   const items = generatePlan({ diets, favoriteRecipeIds, householdSize, customRecipes, ratings, template });
@@ -55,13 +57,13 @@ router.post('/generate', requireAuth, (req, res) => {
   );
 
   db.transaction(() => {
-    const result = insertPlan.run(req.user.id, upcomingMonday(), householdSize);
+    const result = insertPlan.run(req.kitchen.id, upcomingMonday(today), householdSize);
     for (const item of items) {
       insertItem.run(result.lastInsertRowid, item.dayIndex, item.mealType, item.recipeId ?? '', item.servingsMultiplier); // '' = empty slot; the column is NOT NULL
     }
   })();
 
-  const { plan, items: dbItems } = getCurrentPlan(req.user.id);
+  const { plan, items: dbItems } = getCurrentPlan(req.kitchen.id);
   res.status(201).json({
     mealPlan: planSummary(plan),
     items: serializeItems(dbItems, customRecipes),
@@ -70,10 +72,10 @@ router.post('/generate', requireAuth, (req, res) => {
 });
 
 router.get('/current', requireAuth, (req, res) => {
-  const current = getCurrentPlan(req.user.id);
+  const current = getCurrentPlan(req.kitchen.id);
   if (!current) return res.json({ mealPlan: null, items: [], nutrition: null });
 
-  const customRecipes = getCustomRecipesForUser(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const { plan, items } = current;
   res.json({
     mealPlan: planSummary(plan),
@@ -83,7 +85,7 @@ router.get('/current', requireAuth, (req, res) => {
 });
 
 router.get('/history', requireAuth, (req, res) => {
-  const history = getPlanHistory(req.user.id).map((plan) => ({
+  const history = getPlanHistory(req.kitchen.id).map((plan) => ({
     id: plan.id,
     weekStartDate: plan.week_start_date,
     householdSize: plan.household_size,
@@ -96,10 +98,10 @@ router.get('/:id', requireAuth, (req, res) => {
   const planId = Number(req.params.id);
   if (!Number.isInteger(planId)) return res.status(400).json({ error: 'Invalid plan id' });
 
-  const found = getPlanById(req.user.id, planId);
+  const found = getPlanById(req.kitchen.id, planId);
   if (!found) return res.status(404).json({ error: 'Meal plan not found' });
 
-  const customRecipes = getCustomRecipesForUser(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const { plan, items } = found;
   res.json({
     mealPlan: planSummary(plan),
@@ -115,20 +117,20 @@ router.patch('/current/items/:dayIndex/:mealType', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Invalid dayIndex or mealType' });
   }
 
-  const current = getCurrentPlan(req.user.id);
+  const current = getCurrentPlan(req.kitchen.id);
   if (!current) return res.status(404).json({ error: 'No meal plan exists yet' });
 
   const existing = current.items.find((i) => i.day_index === dayIndex && i.meal_type === mealType);
   if (!existing) return res.status(404).json({ error: 'Meal slot not found' });
 
-  const diets = JSON.parse(req.user.diet_restrictions);
+  const diets = JSON.parse(req.kitchen.diet_restrictions);
   const favoriteRecipeIds = getFavoriteIds(req.user.id);
-  const customRecipes = getCustomRecipesForUser(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const ratings = getRatingsMapForUser(req.user.id);
   const replacement = generateSingleMeal({
     diets,
     favoriteRecipeIds,
-    householdSize: req.user.household_size,
+    householdSize: req.kitchen.household_size,
     mealType,
     excludeRecipeId: existing.recipe_id,
     customRecipes,
@@ -141,7 +143,7 @@ router.patch('/current/items/:dayIndex/:mealType', requireAuth, (req, res) => {
     existing.id
   );
 
-  const updated = getCurrentPlan(req.user.id);
+  const updated = getCurrentPlan(req.kitchen.id);
   res.json({
     items: serializeItems(updated.items, customRecipes),
     nutrition: summarizeNutrition(toGeneratorItems(updated.items), customRecipes),
@@ -163,7 +165,7 @@ router.patch('/current/items/swap-positions', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'mealType and two distinct dayIndex values (0-6) are required' });
   }
 
-  const current = getCurrentPlan(req.user.id);
+  const current = getCurrentPlan(req.kitchen.id);
   if (!current) return res.status(404).json({ error: 'No meal plan exists yet' });
 
   const itemA = current.items.find((i) => i.day_index === dayIndexA && i.meal_type === mealType);
@@ -183,8 +185,8 @@ router.patch('/current/items/swap-positions', requireAuth, (req, res) => {
     );
   })();
 
-  const customRecipes = getCustomRecipesForUser(req.user.id);
-  const updated = getCurrentPlan(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
+  const updated = getCurrentPlan(req.kitchen.id);
   res.json({
     items: serializeItems(updated.items, customRecipes),
     nutrition: summarizeNutrition(toGeneratorItems(updated.items), customRecipes),

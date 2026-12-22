@@ -1,5 +1,5 @@
 import express from 'express';
-import db from '../db/index.js';
+import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
 import { getRecipeByIdWithExtra } from '../data/recipeStore.js';
 import { getCustomRecipesForUser } from '../services/customRecipes.js';
@@ -7,7 +7,7 @@ import { getCustomRecipesForUser } from '../services/customRecipes.js';
 const router = express.Router();
 
 router.get('/', requireAuth, (req, res) => {
-  const customRecipes = getCustomRecipesForUser(req.user.id);
+  const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const rows = db.prepare('SELECT recipe_id FROM favorites WHERE user_id = ?').all(req.user.id);
   const recipes = rows.map((r) => getRecipeByIdWithExtra(r.recipe_id, customRecipes)).filter(Boolean);
   res.json({ favorites: recipes });
@@ -15,7 +15,7 @@ router.get('/', requireAuth, (req, res) => {
 
 router.post('/', requireAuth, (req, res) => {
   const { recipeId } = req.body;
-  const recipe = getRecipeByIdWithExtra(recipeId, getCustomRecipesForUser(req.user.id));
+  const recipe = getRecipeByIdWithExtra(recipeId, getCustomRecipesForUser(req.kitchen.id));
   if (!recipe) return res.status(404).json({ error: 'Recipe not found' });
 
   db.prepare('INSERT OR IGNORE INTO favorites (user_id, recipe_id) VALUES (?, ?)').run(

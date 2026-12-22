@@ -1,35 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
+import useLive from '../hooks/useLive.js';
 import { shortDate } from '../utils/week.js';
 
 const PLACES = ['fridge', 'freezer', 'pantry'];
 
 export default function PantryPage() {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [draft, setDraft] = useState({ name: '', quantity: '1', unit: 'each', location: 'fridge' });
   const known = useKnownIngredients();
 
-  const load = () => api.getPantry().then((data) => setItems(data.pantryItems));
+  const show = (data) => setItems(data.pantryItems);
+  const { loading, error, change } = useLive(api.getPantry, show);
 
-  useEffect(() => {
-    load()
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function attempt(action) {
-    setError('');
+  function attempt(action) {
     setStatus('');
-    try {
-      await action();
-    } catch (err) {
-      setError(err.message);
-    }
+    return change(action);
   }
 
   function handleName(name) {
@@ -43,7 +32,7 @@ export default function PantryPage() {
       const { name, quantity, unit, location } = draft;
       await api.addPantryItem({ ingredientName: name, quantity: Number(quantity), unit, location });
       setDraft((prev) => ({ ...prev, name: '', quantity: '1', unit: 'each' }));
-      await load();
+      show(await api.getPantry());
     });
   }
 
@@ -155,6 +144,7 @@ export default function PantryPage() {
                             type="number"
                             min={0}
                             step="any"
+                            key={item.quantity}
                             defaultValue={item.quantity}
                             aria-label={`Amount of ${item.ingredientName}`}
                             onBlur={(e) => {

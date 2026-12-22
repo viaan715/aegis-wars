@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import db from '../db/index.js';
+import db from '#db';
 
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1h

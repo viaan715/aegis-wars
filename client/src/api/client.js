@@ -60,7 +60,9 @@ export const api = {
   setRating: (recipeId, rating) => request(`/ratings/${recipeId}`, { method: 'PUT', body: { rating } }),
   clearRating: (recipeId) => request(`/ratings/${recipeId}`, { method: 'DELETE' }),
 
-  generateMealPlan: (template) => request('/mealplans/generate', { method: 'POST', body: { template } }),
+  // The server can't know what day it is where the person is.
+  generateMealPlan: (template) =>
+    request('/mealplans/generate', { method: 'POST', body: { template, today: new Date().toLocaleDateString('en-CA') } }),
   getCurrentMealPlan: () => request('/mealplans/current'),
   getMealPlanHistory: () => request('/mealplans/history'),
   getMealPlanById: (id) => request(`/mealplans/${id}`),
@@ -93,6 +95,12 @@ export const api = {
   updatePantryItem: (id, changes) => request(`/pantry/${id}`, { method: 'PATCH', body: changes }),
   usedUpPantryItem: (id) => request(`/pantry/${id}/used-up`, { method: 'POST' }),
   deletePantryItem: (id) => request(`/pantry/${id}`, { method: 'DELETE' }),
+
+  getKitchen: () => request('/kitchen'),
+  createInvite: () => request('/kitchen/invites', { method: 'POST' }),
+  getInvite: (code) => request(`/kitchen/invites/${encodeURIComponent(code)}`),
+  joinKitchen: (code) => request('/kitchen/join', { method: 'POST', body: { code } }),
+  removeMember: (id) => request(`/kitchen/members/${id}`, { method: 'DELETE' }),
 
   getFavorites: () => request('/favorites'),
   addFavorite: (recipeId) => request('/favorites', { method: 'POST', body: { recipeId } }),

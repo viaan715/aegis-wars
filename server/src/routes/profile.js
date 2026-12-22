@@ -1,5 +1,5 @@
 import express from 'express';
-import db from '../db/index.js';
+import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
 import { publicUser, sanitizeDiets, VALID_DIETS } from '../utils/dietRestrictions.js';
 
@@ -20,15 +20,18 @@ router.patch('/me', requireAuth, (req, res) => {
   const nextHouseholdSize =
     Number.isInteger(householdSize) && householdSize > 0
       ? householdSize
-      : req.user.household_size;
+      : req.kitchen.household_size;
   const nextDiets =
     dietRestrictions !== undefined
       ? sanitizeDiets(dietRestrictions)
-      : JSON.parse(req.user.diet_restrictions);
+      : JSON.parse(req.kitchen.diet_restrictions);
 
-  db.prepare(
-    'UPDATE users SET name = ?, household_size = ?, diet_restrictions = ? WHERE id = ?'
-  ).run(nextName, nextHouseholdSize, JSON.stringify(nextDiets), req.user.id);
+  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(nextName, req.user.id);
+  db.prepare('UPDATE users SET household_size = ?, diet_restrictions = ? WHERE id = ?').run(
+    nextHouseholdSize,
+    JSON.stringify(nextDiets),
+    req.kitchen.id
+  );
 
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   res.json({ user: publicUser(updated) });

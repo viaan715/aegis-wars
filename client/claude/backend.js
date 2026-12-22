@@ -20,7 +20,7 @@ const ROUTES = { email, favorites, grocery, mealplans, pantry, profile, ratings,
 /** Last known saved state: document id -> { at, json }. `at` rises with every save of that document. */
 const saved = new Map();
 let store;
-// shortcut: a change from another device shows on the next page or tap, not live. Re-render on it if two people shop at once.
+// A change from another device shows on the next page, tap or refresh (src/hooks/useLive.js).
 let changedElsewhere = false;
 let lastSaveFailed = false;
 

@@ -23,7 +23,7 @@ export default function AuthLayout({ title, children }) {
           className="!absolute -right-16 top-1/2 w-48 -translate-y-1/2 lg:-bottom-40 lg:-right-24 lg:top-auto lg:w-[34rem] lg:translate-y-0"
         />
       </div>
-      <main className="relative flex items-center justify-center px-6 py-10">
+      <main id="main" tabIndex={-1} className="relative flex items-center justify-center px-6 py-10 outline-none">
         <ThemeButton className="!absolute right-3 top-3 hover:!bg-tint" />
         <div className="w-full max-w-sm">
           <h1 className="page-title mb-6">{title}</h1>

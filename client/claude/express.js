@@ -1,4 +1,5 @@
-// The few parts of Express that server/src/routes uses, for running those routes inside the page.
+// The few parts of Express that server/src/routes uses, for running those routes where Express can't:
+// inside the page (backend.js) and on Cloudflare (server/worker/index.js).
 const pattern = (path) => new RegExp(`^${path.replace(/\/$/, '').replace(/:(\w+)/g, '(?<$1>[^/]+)')}/?$`);
 
 function Router() {
@@ -28,7 +29,10 @@ function Router() {
         req.params = Object.fromEntries(Object.entries(match.groups ?? {}).map(([k, v]) => [k, decodeURIComponent(v)]));
         for (const handler of layer.handlers) {
           let goOn = false;
-          await handler(req, res, () => (goOn = true));
+          await handler(req, res, (err) => {
+            if (err) throw err;
+            goOn = true;
+          });
           if (res.done) return res;
           if (!goOn) throw new Error(`${req.method} ${req.path} never answered`);
         }

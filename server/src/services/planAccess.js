@@ -1,4 +1,4 @@
-import db from '../db/index.js';
+import db from '#db';
 import { getRecipeByIdWithExtra } from '../data/recipeStore.js';
 
 export function getCurrentPlan(userId) {

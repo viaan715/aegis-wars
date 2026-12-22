@@ -1,4 +1,4 @@
-import db from '../db/index.js';
+import db from '#db';
 import { MEAL_TYPES } from './mealPlanGenerator.js';
 import { sanitizeDiets } from '../utils/dietRestrictions.js';
 

@@ -1,4 +1,4 @@
-import db from '../db/index.js';
+import db from '#db';
 import { buildGroceryList, key } from './groceryListBuilder.js';
 import { getCurrentPlan } from './planAccess.js';
 import { getCustomRecipesForUser } from './customRecipes.js';
@@ -34,7 +34,7 @@ function syncGroceryList(planId, userId) {
     for (const c of computed) {
       const existing = existingByKey.get(key(c.name, c.unit));
       if (existing) {
-        update.run(c.quantity, c.category, existing.id);
+        if (existing.quantity !== c.quantity || existing.category !== c.category) update.run(c.quantity, c.category, existing.id);
       } else {
         insert.run(planId, c.name, c.quantity, c.unit, c.category);
       }

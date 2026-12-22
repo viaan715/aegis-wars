@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
-import { IN_CLAUDE } from '../claudePage.js';
 import NextTrip from '../components/NextTrip.jsx';
 import useShoppingList from '../hooks/useShoppingList.js';
-import { formatAmount, groupByCategory } from '../utils/grocery.js';
+import { formatAmount, groupByCategory, listText } from '../utils/grocery.js';
 import { categoryDot } from '../theme/colors.js';
 
 function Row({ name, amount, checked, notes, onToggle, onRemove }) {
@@ -33,7 +32,7 @@ function boughtNote(last) {
 }
 
 export default function GroceryListPage() {
-  const { hasPlan, items, extras, estimatedCost, trip, setList, loading, error, setError, toggle } = useShoppingList();
+  const { hasPlan, items, extras, estimatedCost, trip, instacartAvailable, setList, loading, error, change, toggle } = useShoppingList();
   const [newItem, setNewItem] = useState('');
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -42,18 +41,9 @@ export default function GroceryListPage() {
   const all = [...items, ...extras];
   const left = all.filter((i) => !i.checked).length;
 
-  async function attempt(action) {
-    setError('');
-    try {
-      await action();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   function handleAdd(e) {
     e.preventDefault();
-    attempt(async () => {
+    change(async () => {
       const data = await api.addExtra(newItem);
       setList((prev) => ({ ...prev, ...data }));
       setNewItem('');
@@ -61,19 +51,15 @@ export default function GroceryListPage() {
   }
 
   const handleRemove = (extra) =>
-    attempt(async () => {
+    change(async () => {
       await api.deleteExtra(extra.id);
       setList((prev) => ({ ...prev, extras: prev.extras.filter((e) => e.id !== extra.id) }));
     });
 
   const handleCopy = () =>
-    attempt(async () => {
-      const lines = [
-        ...items.filter((i) => !i.checked).map((i) => `${i.name}: ${formatAmount(i.quantity, i.unit)}`),
-        ...extras.filter((e) => !e.checked).map((e) => e.name),
-      ];
+    change(async () => {
       try {
-        await navigator.clipboard.writeText(lines.join('\n'));
+        await navigator.clipboard.writeText(listText(items, extras));
       } catch {
         throw new Error("Your browser didn't allow copying. Allow clipboard access and try again.");
       }
@@ -84,7 +70,7 @@ export default function GroceryListPage() {
   async function handleInstacart() {
     setSending(true);
     setInstacartUrl('');
-    await attempt(async () => setInstacartUrl((await api.sendToInstacart()).url));
+    await change(async () => setInstacartUrl((await api.sendToInstacart()).url));
     setSending(false);
   }
 
@@ -108,7 +94,7 @@ export default function GroceryListPage() {
             <button type="button" onClick={handleCopy} className="btn-secondary">
               {copied ? 'Copied' : 'Copy list'}
             </button>
-            {!IN_CLAUDE && (
+            {instacartAvailable && (
               <button type="button" onClick={handleInstacart} disabled={sending} className="btn-secondary">
                 {sending ? 'Sending…' : 'Send to Instacart'}
               </button>
@@ -127,7 +113,7 @@ export default function GroceryListPage() {
         </p>
       )}
 
-      {trip && <NextTrip trip={trip} count={left} onChange={(next) => setList((prev) => ({ ...prev, trip: next }))} />}
+      {trip && <NextTrip trip={trip} count={left} text={listText(items, extras)} onChange={(next) => setList((prev) => ({ ...prev, trip: next }))} />}
 
       <div className="gap-5 sm:columns-2 lg:columns-3">
         <section className="panel mb-5 break-inside-avoid p-5">

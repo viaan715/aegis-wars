@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 
 process.env.DB_PATH = ':memory:';
-const { default: db } = await import('../db/index.js');
+const { default: db } = await import('#db');
 const { saveStock, addExtra } = await import('./stock.js');
 const { getShoppingList } = await import('./shoppingList.js');
 const { sendDueShoppingEmails, shoppingEmailHtml } = await import('./shoppingEmails.js');

@@ -9,6 +9,7 @@ import SignupPage from './pages/SignupPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
+import JoinPage from './pages/JoinPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import MealPlanPage from './pages/MealPlanPage.jsx';
 import MealPlanHistoryPage from './pages/MealPlanHistoryPage.jsx';
@@ -34,13 +35,14 @@ const TITLES = {
   profile: 'Profile',
   login: 'Log in',
   signup: 'Create account',
+  join: 'Join a kitchen',
 };
 
 /** Signed-out pages bring their own full-width layout and <main>. */
 function Shell({ children }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
-  if (!user || /^\/(login|signup|forgot-password|reset-password|verify-email)/.test(pathname)) return children;
+  if (!user || /^\/(login|signup|forgot-password|reset-password|verify-email|join)/.test(pathname)) return children;
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:pt-9 lg:pb-16">
       {children}
@@ -74,6 +76,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/join/:code" element={<JoinPage />} />
           <Route
             path="/plan"
             element={
