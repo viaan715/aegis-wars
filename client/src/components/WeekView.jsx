@@ -81,7 +81,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
 
         <div />
         {DAYS.map((label, i) => (
-          <div key={label} className="px-2.5 pb-4 pt-3">
+          <div key={label} data-tone={i} className="px-2.5 pb-4 pt-3">
             <h2 className="text-[15px] font-bold leading-tight">{label}</h2>
             <span className="sr-only">{nutrition.perDay[i].calories} kcal</span>
             <span className={`text-sm ${isToday(i) ? 'font-bold text-mark' : 'text-muted'}`}>
@@ -95,7 +95,8 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           return (
             <Fragment key={mealType}>
               <div
-                className="flex items-start gap-2 border-t border-line pl-1 pt-3 text-[15px] font-bold capitalize">
+                data-meal={mealType}
+                className="toned flex items-start gap-2 border-t border-line pl-1 pt-3 text-[15px] font-bold capitalize">
                 <span className="swatch" style={{ backgroundColor: c.dot }} />
                 {mealType}
               </div>
@@ -106,6 +107,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                   <div
                     key={label}
                     {...dragProps(item)}
+                    data-meal={mealType}
                     className={`flex min-h-[112px] flex-col justify-between gap-1 border-t border-line px-2.5 pb-1.5 pt-3 ${
                       onMove && item.recipe ? 'cursor-grab active:cursor-grabbing' : ''
                     }`}
@@ -115,7 +117,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="-my-[3px] py-[3px] text-left text-[14px] font-medium leading-snug hover:underline"
+                        className="toned -my-[3px] py-[3px] text-left text-[14px] font-medium leading-snug hover:underline"
                       >
                         <span className="sr-only">{label} {mealType}: </span>
                         {item.recipe.name}
@@ -145,8 +147,9 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
               type="button"
               onClick={() => setDay(i)}
               aria-pressed={day === i}
-              className={`flex flex-col items-center gap-1.5 border-b-4 px-0.5 pb-1.5 text-sm font-semibold ${
-                day === i ? 'border-mark text-ink' : 'border-transparent text-muted'
+              data-tone={i}
+              className={`toned flex flex-col items-center gap-1.5 border-b-4 px-0.5 pb-1.5 text-sm font-semibold ${
+                day === i ? 'border-mark' : 'border-transparent'
               }`}
             >
               <Vessel meals={mealsOn(i)} max={max} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
@@ -156,7 +159,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
         </div>
 
         <div className="mb-3 mt-5 flex items-baseline justify-between gap-3">
-          <h2 className="text-2xl font-bold">
+          <h2 data-tone={day} className="text-2xl font-bold">
             {DAYS[day]}, {shortDate(dayDate(weekStartDate, day))}
           </h2>
           <span className="flex-none font-display text-xl font-extrabold">{nutrition.perDay[day].calories.toLocaleString()} kcal</span>
@@ -167,7 +170,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
             const c = mealTypeColor(mealType);
             if (!item) return null;
             return (
-              <li key={mealType} className="pb-2 pt-4">
+              <li key={mealType} data-meal={mealType} className="pb-2 pt-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="flex items-center gap-2 text-sm font-semibold capitalize text-muted">
@@ -178,7 +181,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="mt-1 text-left text-lg font-bold leading-snug hover:underline"
+                        className="toned mt-1 text-left text-lg font-bold leading-snug hover:underline"
                       >
                         {item.recipe.name}
                       </button>

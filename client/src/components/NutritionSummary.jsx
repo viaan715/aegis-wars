@@ -22,8 +22,8 @@ export default function NutritionSummary({ nutrition }) {
               <th scope="col" className="py-2 text-left font-semibold">
                 Day
               </th>
-              {NUTRIENTS.map(([key, label]) => (
-                <th key={key} scope="col" className="py-2 pl-2 font-semibold">
+              {NUTRIENTS.map(([key, label], i) => (
+                <th key={key} scope="col" data-tone={i} className="toned py-2 pl-2 font-semibold">
                   {label}
                 </th>
               ))}
@@ -50,8 +50,8 @@ export default function NutritionSummary({ nutrition }) {
               <th scope="row" className="py-3 text-left">
                 Average
               </th>
-              {NUTRIENTS.map(([key, , unit]) => (
-                <td key={key} className="py-3 pl-2">
+              {NUTRIENTS.map(([key, , unit], i) => (
+                <td key={key} data-tone={i} className="toned py-3 pl-2">
                   {Math.round(nutrition.week[key] / 7).toLocaleString()}
                   {unit}
                 </td>

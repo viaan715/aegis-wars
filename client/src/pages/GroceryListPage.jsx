@@ -4,13 +4,14 @@ import { api } from '../api/client.js';
 import NextTrip from '../components/NextTrip.jsx';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory, listText } from '../utils/grocery.js';
+import { tone } from '../theme/colors.js';
 
 function Row({ name, amount, checked, notes, onToggle, onRemove }) {
   return (
     <li className="flex items-start border-t border-line first:border-0">
       <label className="flex min-h-[44px] flex-1 cursor-pointer items-start gap-3 py-2.5">
         <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-link" />
-        {amount && <span className={`w-[5.25rem] flex-none ${checked ? 'text-muted line-through' : 'font-bold'}`}>{amount}</span>}
+        {amount && <span className={`w-[5.25rem] flex-none ${checked ? 'text-muted line-through' : 'toned font-bold'}`}>{amount}</span>}
         <span className="flex-1">
           <span className={`block first-letter:uppercase ${checked ? 'text-muted line-through' : ''}`}>{name}</span>
           {!checked && notes.map((note) => <span key={note} className="block text-sm text-muted">{note}</span>)}
@@ -115,7 +116,7 @@ export default function GroceryListPage() {
       {trip && <NextTrip trip={trip} count={left} text={listText(items, extras)} onChange={(next) => setList((prev) => ({ ...prev, trip: next }))} />}
 
       <div className="gap-5 sm:columns-2 lg:columns-3">
-        <section className="panel mb-5 break-inside-avoid p-5">
+        <section data-tone="1" className="panel mb-5 break-inside-avoid p-5">
           <h2 className="text-xl font-bold">Also buy</h2>
           <p className="text-sm text-muted">Things you add or use up at home.</p>
           <form onSubmit={handleAdd} className="mb-1 mt-3 flex gap-2">
@@ -146,8 +147,8 @@ export default function GroceryListPage() {
           </ul>
         </section>
 
-        {groupByCategory(items).map(([category, categoryItems]) => (
-          <section key={category} className="panel mb-5 break-inside-avoid p-5">
+        {groupByCategory(items).map(([category, categoryItems], i) => (
+          <section key={category} data-tone={tone(i + 2)} className="panel mb-5 break-inside-avoid p-5">
             <h2 className="mb-1 text-xl font-bold capitalize">{category}</h2>
             <ul>
               {categoryItems.map((item) => (

@@ -6,3 +6,6 @@ export const mealTypeColor = (mealType) => ({
   text: `var(--${mealType}-text)`,
   dot: `var(--${mealType}-dot)`,
 });
+
+/** For data-tone: the nth thing in a row gets its own colour in dark mode (see index.css). */
+export const tone = (index) => index % 8;

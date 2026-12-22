@@ -22,6 +22,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
   return (
     <dialog
       ref={dialogRef}
+      data-meal={recipe.mealType}
       aria-labelledby="recipe-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -67,7 +68,7 @@ export default function RecipeDetailModal({ recipe, servings = recipe.baseServin
           <ul className="mt-2">
             {recipe.ingredients.map((ing, i) => (
               <li key={i} className="flex gap-4 border-b border-line py-2">
-                <span className="w-20 flex-none font-bold">{formatAmount(ing.quantity * scale, ing.unit)}</span>
+                <span className="w-20 toned flex-none font-bold">{formatAmount(ing.quantity * scale, ing.unit)}</span>
                 <span className="first-letter:uppercase">{ing.name}</span>
               </li>
             ))}

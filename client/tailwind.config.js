@@ -7,7 +7,7 @@ export default {
       // Light and dark values are in src/index.css.
       colors: Object.fromEntries(
         [
-          'ground', 'panel', 'field', 'bar', 'on-bar', 'mark', 'glass', 'banner', 'line', 'control', 'ink', 'muted', 'link', 'tint',
+          'ground', 'panel', 'field', 'bar', 'on-bar', 'mark', 'glass', 'banner', 'flood', 'on-flood', 'line', 'control', 'ink', 'muted', 'link', 'tint',
           'primary', 'primary-hover', 'on-primary', 'yolk', 'yolk-hover', 'on-yolk', 'tomato', 'error', 'on-error',
         ].map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`])
       ),

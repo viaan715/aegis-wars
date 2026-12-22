@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import useShoppingList from '../hooks/useShoppingList.js';
 import { formatAmount, groupByCategory } from '../utils/grocery.js';
+import { tone } from '../theme/colors.js';
 
 export default function ShoppingModePage() {
   const { items, extras, loading, error, toggle } = useShoppingList();
@@ -11,7 +12,7 @@ export default function ShoppingModePage() {
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-panel">
-      <header className="on-banner flex-none bg-primary px-5 py-3 text-on-primary">
+      <header className="on-banner flex-none flood px-5 py-3">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <h1 className="text-2xl font-bold" role="status">
             {got} of {all.length} in the cart
@@ -21,7 +22,7 @@ export default function ShoppingModePage() {
           </Link>
         </div>
         <div className="mx-auto mt-1 h-2.5 max-w-2xl overflow-hidden rounded-full bg-black/25">
-          <div className="h-full rounded-full bg-on-primary transition-[width]" style={{ width: `${all.length ? (got / all.length) * 100 : 0}%` }} />
+          <div className="h-full flood-fill rounded-full transition-[width]" style={{ width: `${all.length ? (got / all.length) * 100 : 0}%` }} />
         </div>
       </header>
 
@@ -30,8 +31,8 @@ export default function ShoppingModePage() {
           {loading && <p className="text-muted">Loading your list…</p>}
           {error && <p role="alert" className="error">{error}</p>}
           {!loading && all.length === 0 && <p>Nothing to buy yet.</p>}
-          {groups.map(([name, list, kind]) => (
-            <section key={name}>
+          {groups.map(([name, list, kind], i) => (
+            <section key={name} data-tone={tone(i)}>
               <h2 className="text-2xl font-bold first-letter:uppercase">{name}</h2>
               <ul className="mt-1 divide-y divide-line">
                 {list.map((item) => (
@@ -39,7 +40,7 @@ export default function ShoppingModePage() {
                     <label className="flex min-h-[60px] cursor-pointer items-center gap-4 text-lg">
                       <input type="checkbox" checked={item.checked} onChange={() => toggle(kind, item)} className="h-7 w-7 flex-none accent-link" />
                       {item.unit && (
-                        <span className={`w-28 flex-none ${item.checked ? 'text-muted line-through' : 'font-bold'}`}>{formatAmount(item.quantity, item.unit)}</span>
+                        <span className={`w-28 flex-none ${item.checked ? 'text-muted line-through' : 'toned font-bold'}`}>{formatAmount(item.quantity, item.unit)}</span>
                       )}
                       <span className={`flex-1 ${item.checked ? 'text-muted line-through' : ''}`}>
                         <span className="block first-letter:uppercase">{item.name}</span>

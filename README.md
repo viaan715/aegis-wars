@@ -77,6 +77,11 @@ name through Tailwind, never as raw hex values.
 - **`panel`**: an open-topped container for a group of things.
 - **`swatch`**: a small jug in a meal's colour. Always next to the meal's name.
 - **Amounts come first** in lists of food, in bold, as they do in a recipe.
+- **Words come in many colours**, as in Promptly. `data-tone="0"` to `"7"` or `data-meal` on a
+  container picks the colour; headings use it, and so does anything with `toned`. The colour
+  belongs to the place or meal, so it never shuffles. Light mode has deep versions of each.
+- **Dark mode** is Promptly's charcoal, with gold for the main button.
+- **`flood`**: a full-colour band (red in light, steel in dark) with a many-coloured edge.
 - **Type**: Mona Sans, set wide for headings and `font-display`.
 - Meal colours were checked for colour-blind readers in both modes. Check again if you change one.
 

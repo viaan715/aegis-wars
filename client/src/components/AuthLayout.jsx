@@ -11,9 +11,9 @@ const SAMPLE = [
 export default function AuthLayout({ title, children }) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2">
-      <aside aria-label="About NutriMetric" className="relative flex items-center overflow-hidden bg-primary px-6 text-on-primary py-8 lg:items-start lg:p-14">
+      <aside aria-label="About NutriMetric" className="relative flex items-center overflow-hidden flood px-6 py-8 lg:items-start lg:p-14">
         <div className="relative z-10 max-w-[13rem] sm:max-w-sm lg:max-w-md">
-          <p className="font-display text-2xl font-extrabold tracking-tight">NutriMetric</p>
+          <p className="font-display text-2xl font-extrabold tracking-tight dark:text-[#7fd4c8]">NutriMetric</p>
           <p className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight lg:mt-6 lg:text-5xl">
             A week of meals, and the grocery list to match.
           </p>

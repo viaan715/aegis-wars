@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import ThemeButton from './ThemeButton.jsx';
+import { tone } from '../theme/colors.js';
 
 const MAIN = [
   { to: '/plan', label: 'Plan', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5' },
@@ -28,7 +29,7 @@ export default function Navbar() {
   if (!user) return null;
 
   const topLink = ({ isActive }) =>
-    `flex min-h-[60px] items-center border-b-4 px-2.5 pt-1 font-semibold ${
+    `toned flex min-h-[60px] items-center border-b-4 px-2.5 pt-1 font-semibold ${
       isActive ? 'border-mark' : 'border-transparent hover:border-glass'
     }`;
 
@@ -36,18 +37,18 @@ export default function Navbar() {
     <>
       <header className="border-b border-line bg-bar text-on-bar">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4">
-          <Link to="/plan" className="flex items-center gap-2 font-display text-[1.35rem] font-extrabold tracking-tight text-mark max-[359px]:text-lg">
+          <Link to="/plan" className="flex items-center gap-2 font-display text-[1.35rem] font-extrabold tracking-tight text-mark dark:text-[#7fd4c8] max-[359px]:text-lg">
             <img src={`${import.meta.env.BASE_URL}jug.svg`} alt="" className="h-8 w-8 max-[359px]:hidden" />
             NutriMetric
           </Link>
           <nav aria-label="Main" className="flex items-center gap-1">
-            {MAIN.map((link) => (
-              <NavLink key={link.to} to={link.to} className={(s) => `${topLink(s)} max-lg:hidden`}>
+            {MAIN.map((link, i) => (
+              <NavLink key={link.to} to={link.to} data-tone={tone(i)} className={(s) => `${topLink(s)} max-lg:hidden`}>
                 {link.label}
               </NavLink>
             ))}
-            {MORE.map((link) => (
-              <NavLink key={link.to} to={link.to} className={topLink}>
+            {MORE.map((link, i) => (
+              <NavLink key={link.to} to={link.to} data-tone={tone(MAIN.length + i)} className={topLink}>
                 <Icon path={link.icon} className="lg:hidden" />
                 <span className="max-lg:sr-only">{link.label}</span>
               </NavLink>
@@ -61,12 +62,13 @@ export default function Navbar() {
         aria-label="Sections"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {MAIN.map((link) => (
+        {MAIN.map((link, i) => (
           <NavLink
             key={link.to}
             to={link.to}
+            data-tone={tone(i)}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-1 border-t-4 pb-2 pt-1.5 text-[13px] font-semibold ${isActive ? 'border-mark text-ink' : 'border-transparent text-muted'}`
+              `toned flex flex-col items-center gap-1 border-t-4 pb-2 pt-1.5 text-[13px] font-semibold ${isActive ? 'border-mark' : 'border-transparent'}`
             }
           >
             <Icon path={link.icon} />

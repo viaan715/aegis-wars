@@ -125,10 +125,10 @@ export default function PantryPage() {
         <p className="text-muted">Loading…</p>
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-3">
-          {PLACES.map((place) => {
+          {PLACES.map((place, i) => {
             const here = items.filter((i) => i.location === place);
             return (
-              <section key={place} className="panel p-5">
+              <section key={place} data-tone={i + 1} className="panel p-5">
                 <h2 className="flex items-baseline justify-between text-2xl font-bold">
                   <span className="capitalize">{place}</span>
                   <span className="font-sans text-base font-normal text-muted">{here.length}</span>
