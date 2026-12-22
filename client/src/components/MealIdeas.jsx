@@ -34,9 +34,10 @@ export default function MealIdeas({ ideas }) {
           <button
             key={m}
             type="button"
+            data-meal={m}
             aria-pressed={m === meal}
             onClick={() => setMeal(m)}
-            className={`-mb-px min-h-[44px] border-b-4 font-semibold capitalize ${m === meal ? 'border-mark' : 'border-transparent text-muted'}`}
+            className={`toned -mb-px min-h-[44px] border-b-4 font-semibold capitalize ${m === meal ? 'border-mark' : 'border-transparent text-muted'}`}
           >
             {m}
           </button>
@@ -47,7 +48,7 @@ export default function MealIdeas({ ideas }) {
         {MEALS.map((m) => {
           const c = mealTypeColor(m);
           return (
-            <div key={m} className={m === meal ? '' : 'max-lg:hidden'}>
+            <div key={m} data-meal={m} className={m === meal ? '' : 'max-lg:hidden'}>
               <h3 className="flex items-center gap-2 border-b border-line pb-2 text-xl font-bold capitalize max-lg:sr-only">
                 <span className="swatch" style={{ backgroundColor: c.dot }} />
                 {m}
@@ -63,7 +64,7 @@ export default function MealIdeas({ ideas }) {
                         </span>
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-semibold leading-snug group-hover:underline">{r.name}</span>
+                        <span className="toned block font-semibold leading-snug group-hover:underline">{r.name}</span>
                         <span className="block text-sm font-semibold">
                           {have} of {r.ingredients.length} ingredients
                         </span>

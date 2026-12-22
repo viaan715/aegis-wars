@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import KitchenSection from '../components/KitchenSection.jsx';
+import { tone } from '../theme/colors.js';
 
 export default function ProfilePage() {
   const { user, refreshUser, logout } = useAuth();
@@ -55,7 +56,7 @@ export default function ProfilePage() {
 
       <form onSubmit={handleSave} className="panel space-y-7 p-5 sm:p-7">
         <div>
-          <label htmlFor="household" className="font-display text-xl font-bold">
+          <label htmlFor="household" className="toned font-display text-xl font-bold">
             How many people are you cooking for?
           </label>
           <input
@@ -79,17 +80,18 @@ export default function ProfilePage() {
             Every meal will match everything you pick. For allergies, always check the labels too.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {diets.map((diet) => {
+            {diets.map((diet, i) => {
               const active = selectedDiets.includes(diet);
               return (
                 <label
                   key={diet}
+                  data-tone={tone(i)}
                   className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-b-xl rounded-t-md border px-3 font-semibold ${
                     active ? 'border-link bg-tint' : 'border-control'
                   }`}
                 >
                   <input type="checkbox" checked={active} onChange={() => toggleDiet(diet)} className="h-5 w-5 flex-none accent-link" />
-                  <span className="first-letter:uppercase">{diet}</span>
+                  <span className="toned first-letter:uppercase">{diet}</span>
                 </label>
               );
             })}

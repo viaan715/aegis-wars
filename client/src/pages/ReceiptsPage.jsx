@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { formatAmount } from '../utils/grocery.js';
+import { tone } from '../theme/colors.js';
 
 const money = (n) => `$${n.toFixed(2)}`;
 const receiptTotal = (r) => r.total ?? r.items.reduce((sum, i) => sum + (i.price ?? 0), 0);
@@ -58,12 +59,12 @@ export default function ReceiptsPage() {
       {receipts?.length > 0 && (
         <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
           <ul className="space-y-3">
-            {receipts.map((r) => (
-              <li key={r.id}>
+            {receipts.map((r, n) => (
+              <li key={r.id} data-tone={tone(n)}>
                 <details className="panel group">
                   <summary className="flex min-h-[64px] cursor-pointer items-center justify-between gap-3 px-5 py-3">
                     <span>
-                      <span className="block font-display text-xl font-bold">{r.store}</span>
+                      <span className="toned block font-display text-xl font-bold">{r.store}</span>
                       <span className="text-sm text-muted">
                         {new Date(`${r.purchasedOn}T00:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })},{' '}
                         {r.items.length} {r.items.length === 1 ? 'item' : 'items'}

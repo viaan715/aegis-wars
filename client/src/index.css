@@ -12,6 +12,8 @@
     --bar: 255 255 255; /* #ffffff */
     --on-bar: 20 39 45; /* #14272d */
     --banner: 23 52 60; /* #17343c */
+    --flood: 196 22 28; /* #c4161c */
+    --on-flood: 255 255 255; /* #ffffff */
     --mark: 196 22 28; /* #c4161c */
     --glass: 157 187 193; /* #9dbbc1 */
     --line: 207 220 222; /* #cfdcde */
@@ -34,7 +36,10 @@
     --dinner-bg: #eae2f2; --dinner-text: #4b2b70; --dinner-dot: #5f3c88;
     --snack-bg: #dceef7; --snack-text: #17506b; --snack-dot: #3b9bcc;
   }
-  /* Promptly's colours: forge charcoal, steel panels, temper gold and chalk. */
+  /*
+   * Promptly's colours: charcoal, steel panels, one gold button, and words in many colours.
+   * Promptly picks each word's colour at random; here it goes by place or meal, so it stays put.
+   */
   :root.dark {
     color-scheme: dark;
     --ground: 27 30 36; /* #1b1e24 */
@@ -42,6 +47,8 @@
     --field: 27 30 36; /* #1b1e24 */
     --bar: 27 30 36; /* #1b1e24 */
     --on-bar: 243 238 228; /* #f3eee4 */
+    --flood: 47 51 60; /* #2f333c */
+    --on-flood: 243 238 228; /* #f3eee4 */
     --mark: 224 184 102; /* #e0b866 */
     --glass: 110 117 131; /* #6e7583 */
     --banner: 47 51 60; /* #2f333c */
@@ -49,8 +56,8 @@
     --control: 138 143 155; /* #8a8f9b */
     --ink: 243 238 228; /* #f3eee4 */
     --muted: 207 201 188; /* #cfc9bc */
-    --link: 224 184 102; /* #e0b866 */
-    --tint: 64 60 53; /* #403c35 */
+    --link: 143 180 209; /* #8fb4d1 */
+    --tint: 49 59 72; /* #313b48 */
     --primary: 201 154 70; /* #c99a46 */
     --primary-hover: 224 184 102; /* #e0b866 */
     --on-primary: 27 30 36; /* #1b1e24 */
@@ -60,10 +67,30 @@
     --tomato: 242 139 116; /* #f28b74 */
     --error: 74 42 36; /* #4a2a24 */
     --on-error: 255 201 187; /* #ffc9bb */
-    --breakfast-bg: #3b362d; --breakfast-text: #e0b866; --breakfast-dot: #bd8b33;
-    --lunch-bg: #25403b; --lunch-text: #9fdccb; --lunch-dot: #2f9e80;
-    --dinner-bg: #3a313d; --dinner-text: #d9b3ce; --dinner-dot: #9a4f94;
-    --snack-bg: #2a394a; --snack-text: #a9cdf0; --snack-dot: #4b98dc;
+    --breakfast-bg: #3b362d; --breakfast-text: #e8c86b; --breakfast-dot: #bd8b33;
+    --lunch-bg: #25403b; --lunch-text: #7fd4c8; --lunch-dot: #2f9e80;
+    --dinner-bg: #3a313d; --dinner-text: #e2a9e0; --dinner-dot: #9a4f94;
+    --snack-bg: #2a394a; --snack-text: #a8b8e8; --snack-dot: #4b98dc;
+    --temper: linear-gradient(90deg, #d9b36c, #c99a46 30%, #a8703e 55%, #7a5570 78%, #4a6c8c);
+    --tone: #8fb4d1;
+  }
+  /* A place's colour for .toned words and headings. Only dark mode has them; light mode inherits. */
+  .dark [data-tone='0'] { --tone: #e8c86b; }
+  .dark [data-tone='1'] { --tone: #8fb4d1; }
+  .dark [data-tone='2'] { --tone: #f0a898; }
+  .dark [data-tone='3'] { --tone: #8ed6a8; }
+  .dark [data-tone='4'] { --tone: #e2a9e0; }
+  .dark [data-tone='5'] { --tone: #a8b8e8; }
+  .dark [data-tone='6'] { --tone: #7fd4c8; }
+  .dark [data-tone='7'] { --tone: #c9c9e8; }
+  .dark [data-meal='breakfast'] { --tone: var(--breakfast-text); }
+  .dark [data-meal='lunch'] { --tone: var(--lunch-text); }
+  .dark [data-meal='dinner'] { --tone: var(--dinner-text); }
+  .dark [data-meal='snack'] { --tone: var(--snack-text); }
+  h2,
+  h3,
+  legend {
+    color: var(--tone, inherit);
   }
   body {
     @apply bg-ground font-sans text-ink;
@@ -99,8 +126,31 @@
   .btn-secondary {
     @apply btn border-2 border-link bg-panel text-link hover:bg-tint;
   }
+  .dark .btn-secondary {
+    @apply border-control text-ink hover:border-yolk hover:bg-panel hover:text-mark;
+  }
   .btn-yolk {
     @apply btn bg-yolk text-on-yolk hover:bg-yolk-hover;
+  }
+  .dark .toned {
+    color: var(--tone);
+  }
+  /* The marker under the current page or day. */
+  .dark .border-mark {
+    border-image: var(--temper) 1;
+  }
+  .flood {
+    @apply bg-flood text-on-flood;
+  }
+  .dark .flood {
+    border-bottom: 4px solid;
+    border-image: var(--temper) 1;
+  }
+  .flood-fill {
+    @apply bg-on-flood;
+  }
+  .dark .flood-fill {
+    background: var(--temper);
   }
   .link {
     @apply font-semibold text-link underline decoration-1 underline-offset-2 hover:decoration-2;

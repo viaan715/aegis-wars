@@ -8,7 +8,7 @@ export default function RecipeSections({ recipes, prefs, onOpen }) {
     if (group.length === 0) return null;
     const c = mealTypeColor(mealType);
     return (
-      <section key={mealType} className="panel p-5 sm:p-7">
+      <section key={mealType} data-meal={mealType} className="panel p-5 sm:p-7">
         <h2 className="mb-3 flex items-center gap-2.5 text-2xl font-bold capitalize">
           <span className="swatch" style={{ backgroundColor: c.dot }} />
           {mealType}

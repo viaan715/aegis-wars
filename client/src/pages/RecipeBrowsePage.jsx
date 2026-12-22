@@ -5,15 +5,17 @@ import RecipeSections from '../components/RecipeSections.jsx';
 import RecipeDetailModal from '../components/RecipeDetailModal.jsx';
 import useRecipePrefs from '../hooks/useRecipePrefs.js';
 import { MEAL_TYPES } from '../utils/week.js';
+import { tone } from '../theme/colors.js';
 
-function FilterButton({ active, onClick, children }) {
+function FilterButton({ active, onClick, children, ...colour }) {
   return (
     <button
+      {...colour}
       type="button"
       aria-pressed={active}
       onClick={onClick}
       className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold first-letter:uppercase ${
-        active ? 'border-primary bg-primary text-on-primary' : 'border-control bg-panel hover:bg-tint'
+        active ? 'border-primary bg-primary text-on-primary' : 'toned border-control bg-panel hover:bg-tint'
       }`}
     >
       {children}
@@ -88,14 +90,14 @@ export default function RecipeBrowsePage() {
         />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Meal">
           {MEAL_TYPES.map((mt) => (
-            <FilterButton key={mt} active={mealType === mt} onClick={() => setMealType(mealType === mt ? '' : mt)}>
+            <FilterButton key={mt} data-meal={mt} active={mealType === mt} onClick={() => setMealType(mealType === mt ? '' : mt)}>
               {mt}
             </FilterButton>
           ))}
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Diet">
-          {allDiets.map((diet) => (
-            <FilterButton key={diet} active={diets.includes(diet)} onClick={() => toggleDiet(diet)}>
+          {allDiets.map((diet, i) => (
+            <FilterButton key={diet} data-tone={tone(i)} active={diets.includes(diet)} onClick={() => toggleDiet(diet)}>
               {diet}
             </FilterButton>
           ))}
