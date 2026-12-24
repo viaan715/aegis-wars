@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IN_CLAUDE } from '../claudePage.js';
 
 /** Live camera view plus a photo upload. Calls onPhoto with a canvas or file. */
-export default function ReceiptCamera({ onPhoto, onSkip }) {
+export default function PhotoCamera({ hint, note, onPhoto, onSkip }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [live, setLive] = useState(false);
@@ -56,7 +56,7 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
         <video ref={videoRef} playsInline muted aria-label="Camera view" className={live ? 'max-h-[65dvh] w-full object-contain' : 'hidden'} />
         {!live && (
           <div className="max-w-sm p-6 text-center">
-            <p className="mb-4 text-lg">Lay the receipt flat in good light and fill the frame with it.</p>
+            <p className="mb-4 text-lg">{hint}</p>
             <button type="button" onClick={start} className="btn-yolk">
               Open camera
             </button>
@@ -74,11 +74,13 @@ export default function ReceiptCamera({ onPhoto, onSkip }) {
           Choose a photo
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files[0] && onPhoto(e.target.files[0])} />
         </label>
-        <button type="button" onClick={onSkip} className="link min-h-[44px]">
-          Type it in instead
-        </button>
+        {onSkip && (
+          <button type="button" onClick={onSkip} className="link min-h-[44px]">
+            Type it in instead
+          </button>
+        )}
       </div>
-      <p className="text-sm text-muted">{IN_CLAUDE ? 'Claude reads the photo. NutriMetric doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}</p>
+      <p className="text-sm text-muted">{note}</p>
     </div>
   );
 }

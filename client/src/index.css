@@ -113,6 +113,10 @@
   .on-banner :focus-visible {
     outline-color: currentColor;
   }
+  /* Tailwind's border reset would turn the browser's own bar into a grey block. */
+  progress {
+    border: revert;
+  }
   html:has(dialog[open]) {
     overflow: hidden;
   }

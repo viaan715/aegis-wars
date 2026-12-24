@@ -25,6 +25,11 @@ for delivery.
 - **Fridge, freezer and pantry** — track what's at home and where it's kept. Matching
   amounts come off the grocery list; anything in a different unit is shown as a note.
   "Used up" puts an item on the next shopping list.
+- **Update with Gemini** — photograph the inside of the fridge, freezer or pantry, or write what you
+  bought and used up, and check the list Google's Gemini makes before it's saved. Each person
+  connects their own free key from Google AI Studio (18 or older). The key stays in their browser, which
+  calls Gemini directly (`client/src/utils/gemini.js`); nobody else can use it, and it never belongs
+  in this repository. On Google's free plan, photos and messages can be used to improve its products.
 - **What you can make** — a chart on the Fridge page with up to three breakfasts, lunches and
   dinners that use the most of what's at home, and what each one still needs. It follows
   your diets and household size.

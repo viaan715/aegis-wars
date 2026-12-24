@@ -31,6 +31,13 @@ export function addExtra(userId, name) {
   ).run(userId, clean(name));
 }
 
+/** Finished it: takes it out of the kitchen and puts it on the next shopping list. */
+export function useUp(userId, id) {
+  const row = db.prepare('DELETE FROM pantry_items WHERE id = ? AND user_id = ? RETURNING ingredient_name').get(id, userId);
+  if (row) addExtra(userId, row.ingredient_name);
+  return Boolean(row);
+}
+
 /** The latest store and price for everything on this person's receipts, by lower-case name. */
 export function getLastPurchases(userId) {
   const rows = db

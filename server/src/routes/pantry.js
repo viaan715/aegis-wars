@@ -2,7 +2,7 @@ import express from 'express';
 import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
 import { getMealIdeas } from '../services/mealIdeas.js';
-import { LOCATIONS, addExtra, getLastPurchases, saveStock } from '../services/stock.js';
+import { LOCATIONS, getLastPurchases, saveStock, useUp } from '../services/stock.js';
 
 const router = express.Router();
 
@@ -29,17 +29,37 @@ router.get('/', requireAuth, (req, res) => {
   res.json({ pantryItems: rows.map((r) => serialize(r, lastPurchases)), mealIdeas: getMealIdeas(req.kitchen) });
 });
 
+const isText = (v) => typeof v === 'string' && v.trim();
+
+function problemWith(item) {
+  if (!isText(item?.ingredientName) || !isText(item.unit) || !Number.isFinite(item.quantity) || item.quantity < 0) {
+    return 'Add a name, an amount and a unit.';
+  }
+  if (item.location != null && !LOCATIONS.includes(item.location)) return `location must be one of: ${LOCATIONS.join(', ')}`;
+  return null;
+}
+
+const save = (kitchenId, { ingredientName: name, quantity, unit, location }) => saveStock(kitchenId, { name, quantity, unit, location });
+
 router.post('/', requireAuth, (req, res) => {
-  const { ingredientName, quantity, unit, location } = req.body;
-  const isText = (v) => typeof v === 'string' && v.trim();
-  if (!isText(ingredientName) || !isText(unit) || !Number.isFinite(quantity) || quantity < 0) {
-    return res.status(400).json({ error: 'Add a name, an amount and a unit.' });
+  const problem = problemWith(req.body);
+  if (problem) return res.status(400).json({ error: problem });
+  res.status(201).json({ pantryItem: serialize(save(req.kitchen.id, req.body)) });
+});
+
+/** Sets many amounts at once and marks others as used up, or changes nothing if one of them isn't right. */
+router.put('/', requireAuth, (req, res) => {
+  const { items, usedUp } = req.body;
+  if (!Array.isArray(items) || !Array.isArray(usedUp) || !usedUp.every(Number.isInteger)) {
+    return res.status(400).json({ error: 'items and usedUp are required' });
   }
-  if (location != null && !LOCATIONS.includes(location)) {
-    return res.status(400).json({ error: `location must be one of: ${LOCATIONS.join(', ')}` });
-  }
-  const row = saveStock(req.kitchen.id, { name: ingredientName, quantity, unit, location });
-  res.status(201).json({ pantryItem: serialize(row) });
+  const problem = items.map(problemWith).find(Boolean);
+  if (problem) return res.status(400).json({ error: problem });
+  db.transaction(() => {
+    for (const id of usedUp) useUp(req.kitchen.id, id); // Someone else in the kitchen may have been faster, and that's fine.
+    for (const item of items) save(req.kitchen.id, item);
+  })();
+  res.status(204).end();
 });
 
 router.patch('/:id', requireAuth, (req, res) => {
@@ -54,14 +74,9 @@ router.patch('/:id', requireAuth, (req, res) => {
   res.json({ pantryItem: serialize({ ...row, quantity, location }) });
 });
 
-/** Finished it: take it out of the kitchen and put it on the next shopping list. */
 router.post('/:id/used-up', requireAuth, (req, res) => {
-  const row = findOwn(req);
-  if (!row) return res.status(404).json({ error: 'Pantry item not found' });
-  db.transaction(() => {
-    db.prepare('DELETE FROM pantry_items WHERE id = ?').run(row.id);
-    addExtra(req.kitchen.id, row.ingredient_name);
-  })();
+  const found = db.transaction(() => useUp(req.kitchen.id, Number(req.params.id)))();
+  if (!found) return res.status(404).json({ error: 'Pantry item not found' });
   res.status(204).end();
 });
 

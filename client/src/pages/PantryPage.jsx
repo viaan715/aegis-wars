@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 import MealIdeas from '../components/MealIdeas.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
 import useLive from '../hooks/useLive.js';
@@ -54,9 +55,16 @@ export default function PantryPage() {
           <h1 className="page-title">Fridge and pantry</h1>
           <p className="mt-1 max-w-prose text-muted">What you have at home comes off your grocery list.</p>
         </div>
-        <Link to="/receipts/new" className="btn-primary">
-          Scan a receipt
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/receipts/new" className="btn-primary">
+            Scan a receipt
+          </Link>
+          {!IN_CLAUDE && (
+            <Link to="/pantry/update" className="btn-secondary">
+              Update with Gemini
+            </Link>
+          )}
+        </div>
       </div>
 
       {items.length > 0 && <MealIdeas ideas={mealIdeas} />}

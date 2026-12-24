@@ -102,6 +102,7 @@ export const api = {
 
   getPantry: () => request('/pantry'),
   addPantryItem: (payload) => request('/pantry', { method: 'POST', body: payload }),
+  updatePantry: (items, usedUp) => request('/pantry', { method: 'PUT', body: { items, usedUp } }),
   updatePantryItem: (id, changes) => request(`/pantry/${id}`, { method: 'PATCH', body: changes }),
   usedUpPantryItem: (id) => request(`/pantry/${id}/used-up`, { method: 'POST' }),
   deletePantryItem: (id) => request(`/pantry/${id}`, { method: 'DELETE' }),
