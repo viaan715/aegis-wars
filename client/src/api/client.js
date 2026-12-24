@@ -7,7 +7,7 @@ export function setAuthToken(token) {
   authToken = token;
 }
 
-/** Removes what the last person's visit left on this device (public/sw.js, utils/waitingTicks.js). */
+/** Removes what the last person or the last kitchen left on this device (public/sw.js, utils/waitingTicks.js). */
 export function forgetSavedAnswers() {
   localStorage.removeItem('plately-ticks');
   return window.caches?.delete('nutrimetric-answers');

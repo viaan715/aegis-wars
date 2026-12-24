@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../api/client.js';
+import { api, forgetSavedAnswers } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import InstallApp from '../components/InstallApp.jsx';
 import KitchenSection from '../components/KitchenSection.jsx';
@@ -24,6 +24,7 @@ export default function ProfilePage() {
   }, []);
 
   async function handleLeave() {
+    await forgetSavedAnswers();
     const own = await refreshUser();
     setSelectedDiets(own.dietRestrictions);
     setHouseholdSize(own.householdSize);
