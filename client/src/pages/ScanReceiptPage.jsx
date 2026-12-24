@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
-import ReceiptCamera from '../components/ReceiptCamera.jsx';
+import FoodRow from '../components/FoodRow.jsx';
+import PhotoCamera from '../components/PhotoCamera.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
 import { readReceipt } from '../utils/readReceipt.js';
 
@@ -89,7 +90,12 @@ export default function ScanReceiptPage() {
         <h1 className="page-title">Scan a receipt</h1>
         {error && <p role="alert" className="error">{error}</p>}
         {progress === null ? (
-          <ReceiptCamera onPhoto={handlePhoto} onSkip={() => review({ store: '', items: [] })} />
+          <PhotoCamera
+            hint="Lay the receipt flat in good light and fill the frame with it."
+            note={IN_CLAUDE ? 'Claude reads the photo. NutriMetric doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}
+            onPhoto={handlePhoto}
+            onSkip={() => review({ store: '', items: [] })}
+          />
         ) : (
           <div role="status" className="panel p-6">
             <p className="font-display text-xl font-bold">Reading your receipt…</p>
@@ -123,7 +129,7 @@ export default function ScanReceiptPage() {
         </label>
       </div>
 
-      <datalist id="receipt-ingredients">
+      <datalist id="known-ingredients">
         {[...known.keys()].map((name) => (
           <option key={name} value={name} />
         ))}
@@ -131,51 +137,15 @@ export default function ScanReceiptPage() {
       <ul className="space-y-3">
         {draft.items.map((item, i) => (
           <li key={item.key} className="panel p-4">
-            <fieldset className="grid grid-cols-2 items-end gap-3 md:grid-cols-[2.4fr_.7fr_1fr_.9fr_1.2fr_auto]">
-              <legend className="sr-only">Item {i + 1}</legend>
-              <label className="label col-span-2 md:col-span-1">
-                Item
-                <input
-                  required
-                  list="receipt-ingredients"
-                  value={item.name}
-                  onChange={(e) => setItem(item.key, { name: e.target.value })}
-                  className="field mt-1 w-full font-normal"
-                />
-              </label>
-              <label className="label">
-                Amount
-                <input type="number" required min={0.01} step="any" value={item.quantity} onChange={(e) => setItem(item.key, { quantity: e.target.value })} className="field mt-1 w-full font-normal" />
-              </label>
-              <label className="label">
-                Unit
-                <input required value={item.unit} onChange={(e) => setItem(item.key, { unit: e.target.value })} className="field mt-1 w-full font-normal" />
-              </label>
-              <label className="label">
-                Price ($)
-                <input type="number" min={0} step="0.01" value={item.price ?? ''} onChange={(e) => setItem(item.key, { price: e.target.value })} className="field mt-1 w-full font-normal" />
-              </label>
-              <label className="label">
-                Goes in
-                <select value={item.location} onChange={(e) => setItem(item.key, { location: e.target.value })} className="field mt-1 w-full font-normal">
-                  {PLACES.map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                disabled={draft.items.length === 1}
-                onClick={() => setField('items', draft.items.filter((other) => other.key !== item.key))}
-                aria-label={`Remove item ${i + 1}`}
-                className="min-h-[44px] px-2 text-left text-sm font-semibold text-tomato underline disabled:opacity-40"
-              >
-                Remove
-              </button>
-            </fieldset>
-            {item.printedAs && item.printedAs !== item.name && <p className="mt-2 text-sm text-muted">Read as “{item.printedAs}”</p>}
+            <FoodRow
+              item={item}
+              number={i + 1}
+              places={PLACES}
+              hasPrice
+              note={item.printedAs && item.printedAs !== item.name && `Read as “${item.printedAs}”`}
+              onChange={(changes) => setItem(item.key, changes)}
+              onRemove={draft.items.length > 1 ? () => setField('items', draft.items.filter((other) => other.key !== item.key)) : null}
+            />
           </li>
         ))}
       </ul>

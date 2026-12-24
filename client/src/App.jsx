@@ -18,6 +18,7 @@ import MealPlanHistoryDetailPage from './pages/MealPlanHistoryDetailPage.jsx';
 import GroceryListPage from './pages/GroceryListPage.jsx';
 import ShoppingModePage from './pages/ShoppingModePage.jsx';
 import PantryPage from './pages/PantryPage.jsx';
+import UpdateKitchenPage from './pages/UpdateKitchenPage.jsx';
 import FavoritesPage from './pages/FavoritesPage.jsx';
 import RecipeBrowsePage from './pages/RecipeBrowsePage.jsx';
 import ReceiptsPage from './pages/ReceiptsPage.jsx';
@@ -142,6 +143,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <PantryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pantry/update"
+            element={
+              <ProtectedRoute>
+                <UpdateKitchenPage />
               </ProtectedRoute>
             }
           />

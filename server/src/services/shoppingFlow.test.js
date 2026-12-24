@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 
 process.env.DB_PATH = ':memory:';
 const { default: db } = await import('#db');
-const { saveStock, addExtra } = await import('./stock.js');
+const { saveStock, addExtra, useUp } = await import('./stock.js');
 const { getShoppingList } = await import('./shoppingList.js');
 const { sendDueShoppingEmails, shoppingEmailHtml } = await import('./shoppingEmails.js');
 
@@ -31,6 +31,16 @@ describe('shopping list', () => {
     addExtra(1, 'Dish soap');
     addExtra(1, 'dish soap');
     expect(getShoppingList(1).extras.map((e) => e.name)).toEqual(['dish soap']);
+  });
+});
+
+describe('used up', () => {
+  it('moves food from the kitchen to the list, once, and only in the own kitchen', () => {
+    const { id } = saveStock(1, { name: 'Oat milk', quantity: 1, unit: 'carton', location: 'fridge' });
+    expect(useUp(2, id)).toBe(false);
+    expect(useUp(1, id)).toBe(true);
+    expect(useUp(1, id)).toBe(false);
+    expect(getShoppingList(1).extras.map((e) => e.name)).toContain('oat milk');
   });
 });
 
