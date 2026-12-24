@@ -35,6 +35,12 @@ describe('sharing a kitchen', () => {
     expect(() => joinKitchen(user(1), createInvite(3))).toThrow('Other people share your kitchen');
   });
 
+  it('stops the links to the own kitchen of someone who joins another', () => {
+    const own = createInvite(2);
+    joinKitchen(user(2), createInvite(1));
+    expect(() => getInvite(own)).toThrow('already used');
+  });
+
   it('sends people back to their own kitchen, and stops links they may still have', () => {
     joinKitchen(user(2), createInvite(1));
     const left = createInvite(1);

@@ -45,7 +45,8 @@ export function joinKitchen(user, code) {
   db.transaction(() => {
     db.prepare('UPDATE users SET diet_restrictions = ? WHERE id = ?').run(JSON.stringify(diets), owner.id);
     db.prepare('UPDATE users SET kitchen_id = ? WHERE id = ?').run(owner.id, user.id);
-    db.prepare('DELETE FROM kitchen_invites WHERE code = ?').run(code);
+    // Also the links to their own kitchen: they would let someone in there unseen.
+    db.prepare('DELETE FROM kitchen_invites WHERE code = ? OR kitchen_id = ?').run(code, user.id);
   })();
 }
 
