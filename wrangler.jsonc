@@ -4,6 +4,8 @@
   "main": "server/worker/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true, // the address ending in .workers.dev
+  "preview_urls": false,
   "build": {
     "command": "(test -d server/node_modules || npm ci --prefix server --omit=dev --ignore-scripts) && (test -d client/node_modules || npm ci --prefix client) && npm run build --prefix client"
   },

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "build:claude": "vite build --config vite.claude.config.js && cd dist-claude && rm _headers manifest.webmanifest icon-*.png",
+    "build:claude": "vite build --config vite.claude.config.js && cd dist-claude && rm _headers manifest.webmanifest sw.js icon-*.png",
     "preview": "vite preview --host"
   },
   "dependencies": {

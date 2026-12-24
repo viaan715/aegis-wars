@@ -162,7 +162,7 @@
     @apply block text-sm font-semibold;
   }
   .field {
-    @apply min-h-[44px] rounded-md border border-control bg-field px-3 py-2 text-ink placeholder:text-muted;
+    @apply min-h-[44px] rounded-md border border-control bg-field px-3 py-2 text-base text-ink placeholder:text-muted; /* iPhones zoom in on anything smaller */
   }
   .panel {
     @apply rounded-b-3xl border-x-2 border-b-2 border-glass/60 bg-panel;

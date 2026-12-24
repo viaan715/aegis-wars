@@ -158,7 +158,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           ))}
         </div>
 
-        <div className="mb-3 mt-5 flex items-baseline justify-between gap-3">
+        <div className="mb-3 mt-5 flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 data-tone={day} className="text-2xl font-bold">
             {DAYS[day]}, {shortDate(dayDate(weekStartDate, day))}
           </h2>

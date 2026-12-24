@@ -36,7 +36,7 @@ export default function Navbar() {
   return (
     <>
       <header className="border-b border-line bg-bar text-on-bar">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 px-4">
           <Link to="/plan" className="flex items-center gap-2 font-display text-[1.35rem] font-extrabold tracking-tight text-mark dark:text-[#7fd4c8] max-[359px]:text-lg">
             <img src={`${import.meta.env.BASE_URL}jug.svg`} alt="" className="h-8 w-8 max-[359px]:hidden" />
             NutriMetric

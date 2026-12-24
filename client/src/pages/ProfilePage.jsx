@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
+import InstallApp from '../components/InstallApp.jsx';
 import KitchenSection from '../components/KitchenSection.jsx';
 import { tone } from '../theme/colors.js';
 
@@ -49,7 +50,7 @@ export default function ProfilePage() {
     <div className="max-w-2xl space-y-8">
       <div>
         <h1 className="page-title">{IN_CLAUDE ? 'Your household' : `Hi, ${user.name}`}</h1>
-        <p className="mt-1 text-muted">
+        <p className="mt-1 break-words text-muted">
           {IN_CLAUDE ? 'Your meals and grocery amounts are planned around this.' : `Signed in as ${user.email}`}
         </p>
       </div>
@@ -115,6 +116,8 @@ export default function ProfilePage() {
           </p>
         </div>
       </form>
+
+      <InstallApp />
 
       {!IN_CLAUDE && <KitchenSection onLeave={handleLeave} />}
 

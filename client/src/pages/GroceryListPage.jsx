@@ -9,10 +9,10 @@ import { tone } from '../theme/colors.js';
 function Row({ name, amount, checked, notes, onToggle, onRemove }) {
   return (
     <li className="flex items-start border-t border-line first:border-0">
-      <label className="flex min-h-[44px] flex-1 cursor-pointer items-start gap-3 py-2.5">
+      <label className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-start gap-3 py-2.5">
         <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5 h-5 w-5 flex-none accent-link" />
-        {amount && <span className={`w-[5.25rem] flex-none ${checked ? 'text-muted line-through' : 'toned font-bold'}`}>{amount}</span>}
-        <span className="flex-1">
+        {amount && <span className={`w-[5.25rem] max-w-[35%] flex-none ${checked ? 'text-muted line-through' : 'toned font-bold'}`}>{amount}</span>}
+        <span className="min-w-0 flex-1 break-words">
           <span className={`block first-letter:uppercase ${checked ? 'text-muted line-through' : ''}`}>{name}</span>
           {!checked && notes.map((note) => <span key={note} className="block text-sm text-muted">{note}</span>)}
         </span>

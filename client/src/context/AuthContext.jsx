@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api, setAuthToken } from '../api/client.js';
+import { api, forgetSavedAnswers, setAuthToken } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 
 const AuthContext = createContext(null);
@@ -23,13 +23,13 @@ export function AuthProvider({ children }) {
       .catch((err) => {
         // Only a rejected token should sign someone out, not a sleeping server.
         if (err.status !== 401) return;
-        localStorage.removeItem(STORAGE_KEY);
-        setAuthToken(null);
+        logout();
       })
       .finally(() => setLoading(false));
   }, []);
 
   function applySession(token, user) {
+    forgetSavedAnswers();
     localStorage.setItem(STORAGE_KEY, token);
     setAuthToken(token);
     setUser(user);
@@ -51,6 +51,7 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    forgetSavedAnswers();
     localStorage.removeItem(STORAGE_KEY);
     setAuthToken(null);
     setUser(null);
