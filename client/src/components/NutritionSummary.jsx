@@ -15,7 +15,7 @@ export default function NutritionSummary({ nutrition }) {
       <h2 className="text-2xl font-bold">Nutrition for one person</h2>
       <p className="mt-1 text-muted">Counts one serving of every meal in the plan.</p>
 
-      <div className="mt-5 overflow-x-auto">
+      <div role="region" aria-label="Nutrition by day" tabIndex={0} className="mt-5 overflow-x-auto">
         <table className="w-full whitespace-nowrap text-right text-[15px] sm:text-base">
           <thead>
             <tr className="text-sm text-muted">

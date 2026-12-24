@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ConnectionBar from './components/ConnectionBar.jsx';
 import Navbar from './components/Navbar.jsx';
 import VerifyEmailBanner from './components/VerifyEmailBanner.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -38,11 +39,13 @@ const TITLES = {
   join: 'Join a kitchen',
 };
 
-/** Signed-out pages bring their own full-width layout and <main>. */
+/** These pages bring their own full-width layout and <main>, and have no menu. */
+const STANDALONE = /^\/(login|signup|forgot-password|reset-password|verify-email|join)/;
+
 function Shell({ children }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
-  if (!user || /^\/(login|signup|forgot-password|reset-password|verify-email|join)/.test(pathname)) return children;
+  if (!user || STANDALONE.test(pathname)) return children;
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:pt-9 lg:pb-16">
       {children}
@@ -67,7 +70,8 @@ export default function App() {
           Skip to content
         </a>
       )}
-      <Navbar />
+      {!STANDALONE.test(pathname) && <Navbar />}
+      {user && <ConnectionBar />}
       <VerifyEmailBanner />
       <Shell>
         <Routes>

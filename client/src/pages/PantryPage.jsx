@@ -137,8 +137,8 @@ export default function PantryPage() {
                 <ul className="mt-2 divide-y divide-line">
                   {here.map((item) => (
                     <li key={item.id} className="py-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-semibold first-letter:uppercase">{item.ingredientName}</span>
+                      <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <span className="min-w-0 font-semibold first-letter:uppercase">{item.ingredientName}</span>
                         <label className="flex flex-none items-center gap-2 text-sm">
                           <input
                             type="number"

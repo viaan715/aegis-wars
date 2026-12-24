@@ -65,12 +65,11 @@ export default function NextTrip({ trip, count, text, onChange }) {
             className="field mt-1 block font-normal"
           />
         </label>
-        {!IN_CLAUDE && (
-          <label className={`flex min-h-[44px] items-center gap-2 ${trip.emailAvailable ? '' : 'opacity-80'}`}>
+        {trip.emailAvailable && (
+          <label className="flex min-h-[44px] items-center gap-2">
             <input
               type="checkbox"
-              checked={wantsEmail && trip.emailAvailable}
-              disabled={!trip.emailAvailable}
+              checked={wantsEmail}
               onChange={(e) => setWantsEmail(e.target.checked)}
               className="h-5 w-5 accent-link"
             />
@@ -86,7 +85,6 @@ export default function NextTrip({ trip, count, text, onChange }) {
           </button>
         )}
       </form>
-      {!IN_CLAUDE && !trip.emailAvailable && <p className="mt-3 text-sm">Emails aren&apos;t set up on this site yet, so only the date is saved.</p>}
       {error && <p role="alert" className="error mt-3">{error}</p>}
       {IN_CLAUDE && count > 0 && <EmailNow />}
       {!IN_CLAUDE && count > 0 && (

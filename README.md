@@ -11,7 +11,10 @@ for delivery.
 - **Shared kitchens** — invite someone from Profile, and you both see the same plan, fridge,
   grocery list, receipts and shopping date, kept up to date every 15 seconds. Favorites and
   ratings stay personal. An invite link works for one person, for 7 days.
-- **Home screen app** — on a phone, "Add to Home screen" gives it an icon and its own window.
+- **An app without an app store** — a button (or, on an iPhone, the steps) puts it on the home
+  screen, full screen and with its own icon.
+- **Works without internet** — the plan, fridge and lists open from the last copy, and what you
+  tick off in a store without signal is sent once there is a connection (`client/public/sw.js`).
 - **Dietary restrictions** — vegetarian, vegan, gluten-free, dairy-free, keto, low-carb,
   paleo, and nut-free, combinable per user.
 - **Weekly meal plans** — breakfast, lunch, dinner, and a snack for all 7 days,

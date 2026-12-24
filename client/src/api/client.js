@@ -1,9 +1,16 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 let authToken = null;
+let lastChange = 0;
 
 export function setAuthToken(token) {
   authToken = token;
+}
+
+/** Removes what the last person or the last kitchen left on this device (public/sw.js, utils/waitingTicks.js). */
+export function forgetSavedAnswers() {
+  localStorage.removeItem('plately-ticks');
+  return window.caches?.delete('nutrimetric-answers');
 }
 
 async function request(path, { method = 'GET', body } = {}) {
@@ -17,12 +24,14 @@ async function request(path, { method = 'GET', body } = {}) {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: Date.now() - lastChange < 15000 ? 'reload' : 'default', // see public/sw.js
     });
   } catch (err) {
     console.error(`Network error calling ${method} ${url}:`, err);
     throw new Error("Couldn't reach NutriMetric. Check your connection and try again.");
   }
 
+  if (res.ok && method !== 'GET') lastChange = Date.now();
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
@@ -31,6 +40,7 @@ async function request(path, { method = 'GET', body } = {}) {
     err.status = res.status;
     throw err;
   }
+  if (res.headers.get('X-Saved')) data.saved = true; // No connection: this is the copy from last time.
   return data;
 }
 

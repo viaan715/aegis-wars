@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../api/client.js';
+import { api, forgetSavedAnswers } from '../api/client.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -22,6 +22,7 @@ export default function JoinPage() {
     setError('');
     try {
       await api.joinKitchen(code);
+      await forgetSavedAnswers();
       await refreshUser();
       navigate('/plan');
     } catch (err) {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import InstallApp from '../components/InstallApp.jsx';
 import Vessel from '../components/Vessel.jsx';
 import WeekView from '../components/WeekView.jsx';
 import NutritionSummary from '../components/NutritionSummary.jsx';
@@ -51,7 +52,7 @@ export default function MealPlanPage() {
 
   const controls = (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="label min-w-0 flex-1 sm:flex-none">
+      <label className="label min-w-[9rem] flex-1 sm:flex-none">
         Focus on
         <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block w-full pr-8 font-normal">
           {TEMPLATES.map((t) => (
@@ -70,6 +71,7 @@ export default function MealPlanPage() {
   if (!mealPlan) {
     return (
       <div className="max-w-2xl space-y-5">
+        <InstallApp canDismiss />
         <h1 className="page-title">Plan your first week</h1>
         <p className="text-lg">
           You get breakfast, lunch, dinner and a snack for seven days, plus the grocery list. If you avoid any foods,{' '}
@@ -94,6 +96,7 @@ export default function MealPlanPage() {
 
   return (
     <div className="space-y-8">
+      <InstallApp canDismiss />
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="page-title">{weekRange(mealPlan.weekStartDate)}</h1>
