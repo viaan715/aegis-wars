@@ -5,9 +5,91 @@ import { IN_CLAUDE } from '../claudePage.js';
 import MealIdeas from '../components/MealIdeas.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
 import useLive from '../hooks/useLive.js';
+import { formatAmount } from '../utils/grocery.js';
 import { shortDate } from '../utils/week.js';
 
 const PLACES = ['fridge', 'freezer', 'pantry'];
+
+/** One line with the amount and the name. Tapping it opens what you can change. */
+function FoodAtHome({ item, onPatch, onDrop }) {
+  const { ingredientName: name, quantity, unit, location, lastPurchase } = item;
+
+  function handleAmount(e) {
+    const next = Number(e.target.value);
+    if (e.target.value === '' || next < 0) e.target.value = quantity;
+    else if (next !== quantity) onPatch(item, { quantity: next });
+  }
+
+  return (
+    <li>
+      <details name="food" className="group">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+          <span className="toned w-[6.5rem] max-w-[40%] flex-none font-bold">{formatAmount(quantity, unit)}</span>
+          <span className="min-w-0 flex-1 break-words first-letter:uppercase">{name}</span>
+          <svg viewBox="0 0 12 8" aria-hidden="true" className="h-2 w-3 flex-none fill-none stroke-current stroke-2 text-muted group-open:rotate-180">
+            <path d="M1 1.5 6 6.5 11 1.5" />
+          </svg>
+        </summary>
+        <div className="pb-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="label">
+              Amount
+              <span className="mt-1 flex items-center gap-2 font-normal">
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  key={quantity}
+                  defaultValue={quantity}
+                  aria-label={`Amount of ${name}`}
+                  onBlur={handleAmount}
+                  onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
+                  className="field w-24"
+                />
+                {unit !== 'each' && unit}
+              </span>
+            </label>
+            <label className="label">
+              Kept in
+              <select
+                value={location}
+                aria-label={`Kept in, for ${name}`}
+                onChange={(e) => onPatch(item, { location: e.target.value }, `${name} moved to the ${e.target.value}.`)}
+                className="field mt-1 block pr-8 font-normal capitalize"
+              >
+                {PLACES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {lastPurchase && (
+            <p className="mt-2 text-sm text-muted">
+              Last bought at {lastPurchase.store}, {shortDate(new Date(`${lastPurchase.purchasedOn}T00:00:00`))}
+            </p>
+          )}
+          <div className="mt-1 flex flex-wrap items-center gap-x-5">
+            <button
+              type="button"
+              onClick={() => onDrop(item, api.usedUpPantryItem, `${name} is on your next shopping list.`)}
+              className="link min-h-[44px]"
+            >
+              Used up, buy again
+            </button>
+            <button
+              type="button"
+              onClick={() => onDrop(item, api.deletePantryItem, `${name} removed.`)}
+              aria-label={`Remove ${name}`}
+              className="min-h-[44px] font-semibold text-tomato underline"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      </details>
+    </li>
+  );
+}
 
 export default function PantryPage() {
   const [{ pantryItems: items, mealIdeas }, setKitchen] = useState({ pantryItems: [] });
@@ -40,7 +122,11 @@ export default function PantryPage() {
     });
   }
 
-  const patch = (item, changes) => attempt(() => api.updatePantryItem(item.id, changes));
+  const patch = (item, changes, message = '') =>
+    attempt(async () => {
+      await api.updatePantryItem(item.id, changes);
+      setStatus(message);
+    });
 
   const drop = (item, call, message) =>
     attempt(async () => {
@@ -53,7 +139,7 @@ export default function PantryPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="page-title">Fridge and pantry</h1>
-          <p className="mt-1 max-w-prose text-muted">What you have at home comes off your grocery list.</p>
+          <p className="mt-1 max-w-prose text-muted">What you have at home comes off your grocery list.{items.length > 0 && ' Tap a food to change it.'}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/receipts/new" className="btn-primary">
@@ -132,7 +218,7 @@ export default function PantryPage() {
       {loading ? (
         <p className="text-muted">Loading…</p>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
           {PLACES.map((place, i) => {
             const here = items.filter((i) => i.location === place);
             return (
@@ -144,60 +230,7 @@ export default function PantryPage() {
                 {here.length === 0 && <p className="mt-2 text-muted">Nothing in the {place}.</p>}
                 <ul className="mt-2 divide-y divide-line">
                   {here.map((item) => (
-                    <li key={item.id} className="py-3">
-                      <div className="flex flex-wrap items-center justify-between gap-x-3">
-                        <span className="min-w-0 font-semibold first-letter:uppercase">{item.ingredientName}</span>
-                        <label className="flex flex-none items-center gap-2 text-sm">
-                          <input
-                            type="number"
-                            min={0}
-                            step="any"
-                            key={item.quantity}
-                            defaultValue={item.quantity}
-                            aria-label={`Amount of ${item.ingredientName}`}
-                            onBlur={(e) => {
-                              const quantity = Number(e.target.value);
-                              if (e.target.value === '' || quantity < 0) e.target.value = item.quantity;
-                              else if (quantity !== item.quantity) patch(item, { quantity });
-                            }}
-                            className="field w-20 text-right"
-                          />
-                          {item.unit !== 'each' && item.unit}
-                        </label>
-                      </div>
-                      {item.lastPurchase && (
-                        <p className="text-sm text-muted">
-                          {item.lastPurchase.store}, {shortDate(new Date(`${item.lastPurchase.purchasedOn}T00:00:00`))}
-                        </p>
-                      )}
-                      <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
-                        <button
-                          type="button"
-                          onClick={() => drop(item, api.usedUpPantryItem, `${item.ingredientName} is on your next shopping list.`)}
-                          className="link min-h-[36px]"
-                        >
-                          Used up, buy again
-                        </button>
-                        <select
-                          value={place}
-                          aria-label={`Where ${item.ingredientName} is kept`}
-                          onChange={(e) => patch(item, { location: e.target.value })}
-                          className="min-h-[36px] rounded-lg border border-control bg-panel px-2 capitalize"
-                        >
-                          {PLACES.map((p) => (
-                            <option key={p}>{p}</option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => drop(item, api.deletePantryItem, `${item.ingredientName} removed.`)}
-                          aria-label={`Remove ${item.ingredientName}`}
-                          className="min-h-[36px] font-semibold text-tomato underline"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </li>
+                    <FoodAtHome key={item.id} item={item} onPatch={patch} onDrop={drop} />
                   ))}
                 </ul>
               </section>

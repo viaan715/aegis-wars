@@ -7,13 +7,18 @@ const NUTRIENTS = [
   ['fat', 'Fat', ' g'],
 ];
 
+const LEAST = 1600;
+
 export default function NutritionSummary({ nutrition }) {
   if (!nutrition) return null;
 
   return (
     <section className="panel p-5 sm:p-7">
       <h2 className="text-2xl font-bold">Nutrition for one person</h2>
-      <p className="mt-1 text-muted">Counts one serving of every meal in the plan.</p>
+      <p className="mt-1 max-w-prose text-muted">
+        Counts one serving of every meal in the plan.
+        {nutrition.week.calories / 7 < LEAST && ' Most adults need between 1,600 and 3,000 calories a day, so have more if this is less than you need.'}
+      </p>
 
       <div role="region" aria-label="Nutrition by day" tabIndex={0} className="mt-5 overflow-x-auto">
         <table className="w-full whitespace-nowrap text-right text-[15px] sm:text-base">

@@ -6,6 +6,9 @@ export function migrate(db, schema) {
     if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   };
   add('users', 'email_verified', 'INTEGER NOT NULL DEFAULT 0');
+  add('users', 'session_version', 'INTEGER NOT NULL DEFAULT 0');
   add('users', 'kitchen_id', 'INTEGER REFERENCES users(id) ON DELETE SET NULL');
   add('pantry_items', 'location', "TEXT NOT NULL DEFAULT 'pantry'");
+  add('shopping_trips', 'remind_at', 'TEXT');
+  add('shopping_trips', 'remind_tries', 'INTEGER NOT NULL DEFAULT 0');
 }

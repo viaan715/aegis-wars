@@ -1,4 +1,5 @@
 import db from '#db';
+import { foodKey } from './foods.js';
 
 export const LOCATIONS = ['fridge', 'freezer', 'pantry'];
 const clean = (text) => text.trim().toLowerCase();
@@ -22,6 +23,16 @@ export function saveStock(userId, { name, quantity, unit, location }, { add = fa
     ).run(userId, clean(name), quantity, clean(unit), location ?? 'pantry');
   }
   return find.get(userId, clean(name), clean(unit));
+}
+
+/** What is at home, by foodKey. */
+export function getFoodAtHome(userId) {
+  const byFood = new Map();
+  for (const item of db.prepare('SELECT * FROM pantry_items WHERE user_id = ? AND quantity > 0').all(userId)) {
+    const key = foodKey(item.ingredient_name);
+    byFood.set(key, [...(byFood.get(key) ?? []), item]);
+  }
+  return byFood;
 }
 
 export function addExtra(userId, name) {

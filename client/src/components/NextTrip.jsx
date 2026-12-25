@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import EmailNow from './EmailNow.jsx';
+import RemindMe from './RemindMe.jsx';
 
 const EMAIL_HOUR = 8;
 const pad = (n) => String(n).padStart(2, '0');
+const morningOf = (date) => new Date(`${date}T${pad(EMAIL_HOUR)}:00:00`);
+/** When to remind people, or null if that morning has passed. */
+const reminderFor = (date) => (date && morningOf(date) > new Date() ? morningOf(date).toISOString() : null);
 const isoToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -23,9 +27,8 @@ export default function NextTrip({ trip, count, text, onChange }) {
   async function handleSave(e) {
     e.preventDefault();
     setError('');
-    const morning = new Date(`${date}T${pad(EMAIL_HOUR)}:00:00`);
     try {
-      const data = await api.setTrip(date, wantsEmail && trip.emailAvailable ? morning.toISOString() : null);
+      const data = await api.setTrip(date, wantsEmail && trip.emailAvailable ? morningOf(date).toISOString() : null, reminderFor(date));
       onChange(data.trip);
     } catch (err) {
       setError(err.message);
@@ -86,6 +89,7 @@ export default function NextTrip({ trip, count, text, onChange }) {
         )}
       </form>
       {error && <p role="alert" className="error mt-3">{error}</p>}
+      <RemindMe remindAt={reminderFor(upcoming)} />
       {IN_CLAUDE && count > 0 && <EmailNow />}
       {!IN_CLAUDE && count > 0 && (
         <a

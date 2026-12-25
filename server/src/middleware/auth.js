@@ -20,6 +20,10 @@ export function requireAuth(req, res, next) {
   if (!user) {
     return res.status(401).json({ error: 'User no longer exists' });
   }
+  // Sign-ins from before session_version existed have no number.
+  if ((payload.v ?? 0) !== user.session_version) {
+    return res.status(401).json({ error: 'You were logged out on this device. Log in again.' });
+  }
 
   req.user = user;
   req.kitchen = kitchenOf(user);

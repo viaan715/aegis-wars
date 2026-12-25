@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { estimateGroceryListCost } from '../services/costEstimate.js';
 import { getShoppingList, serializeGroceryItem } from '../services/shoppingList.js';
 import { addExtra } from '../services/stock.js';
+import { getPublicKey, isPushAddress, saveDevice } from '../services/push.js';
 import { isEmailConfigured } from '../services/emailService.js';
 
 const router = express.Router();
@@ -69,25 +70,50 @@ function getTrip(userId) {
   };
 }
 
-/** The browser works out emailAt, because only it knows the person's time zone. */
+const isTime = (v) => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+const toIso = (time) => (time == null ? null : new Date(time).toISOString());
+
+/** The browser works out emailAt and remindAt, because only it knows the person's time zone. */
 router.put('/trip', requireAuth, (req, res) => {
-  const { shopOn, emailAt } = req.body;
+  const { shopOn, emailAt, remindAt } = req.body;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(shopOn) || Number.isNaN(Date.parse(shopOn))) {
     return res.status(400).json({ error: 'Pick a shopping date.' });
   }
-  if (emailAt != null && Number.isNaN(Date.parse(emailAt))) {
-    return res.status(400).json({ error: 'emailAt must be a date and time' });
+  if ([emailAt, remindAt].some((v) => v != null && !isTime(v))) {
+    return res.status(400).json({ error: 'emailAt and remindAt must be dates and times' });
   }
-  db.prepare('INSERT OR REPLACE INTO shopping_trips (user_id, shop_on, email_at) VALUES (?, ?, ?)').run(
+  db.prepare('INSERT OR REPLACE INTO shopping_trips (user_id, shop_on, email_at, remind_at) VALUES (?, ?, ?, ?)').run(
     req.kitchen.id,
     shopOn,
-    emailAt ? new Date(emailAt).toISOString() : null
+    toIso(emailAt),
+    toIso(remindAt)
   );
   res.json({ trip: getTrip(req.kitchen.id) });
 });
 
 router.delete('/trip', requireAuth, (req, res) => {
   db.prepare('DELETE FROM shopping_trips WHERE user_id = ?').run(req.kitchen.id);
+  res.status(204).end();
+});
+
+router.get('/reminders', requireAuth, async (_req, res, next) => {
+  try {
+    res.json({ key: await getPublicKey() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Signs this device up. remindAt is for a trip that was planned before trips had reminders. */
+router.put('/reminders', requireAuth, (req, res) => {
+  const { endpoint, remindAt } = req.body;
+  if (typeof endpoint !== 'string' || !isPushAddress(endpoint) || (remindAt != null && !isTime(remindAt))) {
+    return res.status(400).json({ error: "Reminders don't work in this browser." });
+  }
+  saveDevice(req.user.id, endpoint);
+  if (remindAt) {
+    db.prepare('UPDATE shopping_trips SET remind_at = ? WHERE user_id = ? AND remind_at IS NULL AND remind_tries = 0').run(toIso(remindAt), req.kitchen.id);
+  }
   res.status(204).end();
 });
 

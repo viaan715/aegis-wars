@@ -26,6 +26,18 @@ describe('shopping list', () => {
     });
   });
 
+  it('keeps ticks when a line gets another unit, and joins the two lines an older version made', () => {
+    // b02 for 2 people: 2 cups of greek yogurt, and more.
+    db.prepare("INSERT INTO meal_plan_items (meal_plan_id, day_index, meal_type, recipe_id) VALUES (1, 1, 'breakfast', 'b02')").run();
+    const rows = () => getShoppingList(1).items.filter((i) => i.name === 'olive oil' || i.name === 'greek yogurt');
+    rows();
+    db.prepare("UPDATE grocery_list_items SET checked = 1, unit = 'tsp', quantity = 3 WHERE ingredient_name = 'olive oil'").run();
+    db.prepare("UPDATE grocery_list_items SET checked = 1 WHERE ingredient_name = 'greek yogurt'").run();
+    db.prepare("INSERT INTO grocery_list_items (meal_plan_id, ingredient_name, quantity, unit, category) VALUES (1, 'greek yogurt', 2, 'tbsp', 'dairy')").run();
+    expect(rows().map((r) => [r.name, r.unit, r.checked])).toEqual([['greek yogurt', 'cup', false], ['olive oil', 'tbsp', true]]);
+    db.prepare("DELETE FROM meal_plan_items WHERE recipe_id = 'b02'").run();
+  });
+
   it('lists extras once, skipping ones the plan already needs', () => {
     addExtra(1, 'Eggs');
     addExtra(1, 'Dish soap');

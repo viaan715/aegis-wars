@@ -1,12 +1,13 @@
 import db from '#db';
-import { buildGroceryList, key } from './groceryListBuilder.js';
+import { convert, covers } from './foods.js';
+import { buildGroceryList, isSameRow } from './groceryListBuilder.js';
 import { getCurrentPlan } from './planAccess.js';
 import { getCustomRecipesForUser } from './customRecipes.js';
 import { getLastPurchases } from './stock.js';
 
 /** Recomputes the grocery list for the user's current plan and syncs it into
  * grocery_list_items, preserving each item's checked state where the item
- * (by name+unit) still appears in the recomputed list. */
+ * still appears in the recomputed list. */
 function syncGroceryList(planId, userId) {
   const items = db.prepare('SELECT * FROM meal_plan_items WHERE meal_plan_id = ?').all(planId);
   const pantry = db.prepare('SELECT * FROM pantry_items WHERE user_id = ?').all(userId);
@@ -18,32 +19,28 @@ function syncGroceryList(planId, userId) {
     customRecipes
   );
 
-  const existingRows = db.prepare('SELECT * FROM grocery_list_items WHERE meal_plan_id = ?').all(planId);
-  const existingByKey = new Map(existingRows.map((r) => [key(r.ingredient_name, r.unit), r]));
-  const computedKeys = new Set(computed.map((c) => key(c.name, c.unit)));
+  // Unticked first, so a food that used to have two lines only stays ticked if both were.
+  const rows = db.prepare('SELECT * FROM grocery_list_items WHERE meal_plan_id = ? ORDER BY checked, id').all(planId);
 
   const insert = db.prepare(
     'INSERT INTO grocery_list_items (meal_plan_id, ingredient_name, quantity, unit, category, checked) VALUES (?, ?, ?, ?, ?, 0)'
   );
-  const update = db.prepare(
-    'UPDATE grocery_list_items SET quantity = ?, category = ? WHERE id = ?'
-  );
+  const update = db.prepare('UPDATE grocery_list_items SET quantity = ?, unit = ?, category = ? WHERE id = ?');
   const remove = db.prepare('DELETE FROM grocery_list_items WHERE id = ?');
 
   db.transaction(() => {
     for (const c of computed) {
-      const existing = existingByKey.get(key(c.name, c.unit));
-      if (existing) {
-        if (existing.quantity !== c.quantity || existing.category !== c.category) update.run(c.quantity, c.category, existing.id);
-      } else {
+      const at = rows.findIndex((r) => isSameRow({ name: r.ingredient_name, unit: r.unit }, c));
+      if (at === -1) {
         insert.run(planId, c.name, c.quantity, c.unit, c.category);
+        continue;
+      }
+      const [row] = rows.splice(at, 1);
+      if (row.quantity !== c.quantity || row.unit !== c.unit || row.category !== c.category) {
+        update.run(c.quantity, c.unit, c.category, row.id);
       }
     }
-    for (const row of existingRows) {
-      if (!computedKeys.has(key(row.ingredient_name, row.unit))) {
-        remove.run(row.id);
-      }
-    }
+    for (const row of rows) remove.run(row.id);
   })();
 
   return db
@@ -71,9 +68,7 @@ export function getShoppingList(userId) {
   const items = (current ? syncGroceryList(current.plan.id, userId) : []).map((row) => {
     const name = row.ingredient_name.toLowerCase();
     // Same thing in a unit we can't subtract (a package vs. 2 cups): say so and let the person decide.
-    const atHome = stock.filter(
-      (s) => s.ingredient_name.toLowerCase() === name && s.unit.toLowerCase() !== row.unit.toLowerCase()
-    );
+    const atHome = stock.filter((s) => covers(s.ingredient_name, name) && convert(1, s.unit, row.unit) === null);
     return {
       ...serializeGroceryItem(row),
       atHome: atHome.map((s) => ({ quantity: s.quantity, unit: s.unit, location: s.location })),

@@ -3,6 +3,8 @@ import { getAllRecipes } from '../data/recipeStore.js';
 const NOT_AN_ITEM =
   /\b(sub\s?total|total|tax|cash|change|visa|master\s?card|debit|credit|amex|balance|savings?|saved|discount|coupon|tender|payment|amount|loyalty|points|deposit|approved|auth|refund)\b/i;
 const PRICE_AT_END = /^(.*?[a-z].*?)[\s.]+\$?\s?(\d{1,4}[.,]\d{2})(?!\s*-)\s*[a-z*]{0,2}$/i;
+const SIZE = /\b(\d+(?:\.\d+)?)\s?(gal|qt|pt|fl oz|oz|lbs?|kg|g|ml|l)\b/;
+const UNITS = { gal: 'gallon', qt: 'quart', pt: 'pint', lbs: 'lb' };
 const LOCATIONS = { dairy: 'fridge', meat: 'fridge', seafood: 'fridge', produce: 'fridge', frozen: 'freezer' };
 
 export const words = (text) =>
@@ -64,8 +66,9 @@ export function parseReceipt(text) {
     if (NOT_AN_ITEM.test(line) || line.includes('@')) continue;
 
     let name = match[1].replace(/\b\d{4,}\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const size = name.toLowerCase().match(SIZE);
     let quantity = 1;
-    const count = name.match(/^(\d{1,2})\s*x?\s+(?=[a-z])/i);
+    const count = size?.index !== 0 && name.match(/^(\d{1,2})\s*x?\s+(?=[a-z])/i);
     if (count && Number(count[1]) > 0) {
       quantity = Number(count[1]);
       name = name.slice(count[0].length);
@@ -77,12 +80,14 @@ export function parseReceipt(text) {
     const countable = known?.unit === 'each';
     const packOf = countable && name.match(/\b(\d{1,2})\s?(ct|count|pk|pack)\b/);
     if (packOf) quantity *= Number(packOf[1]);
+    const sized = size && known && !countable;
+    if (sized) quantity *= Number(size[1]);
     items.push({
       name: known ? known.name : name,
       printedAs: name,
       quantity,
-      // A receipt shows packages, not cups, so only countable things keep the recipe's unit.
-      unit: countable ? 'each' : 'package',
+      // Without a size, a receipt shows packages, so only countable things keep the recipe's unit.
+      unit: countable ? 'each' : sized ? (UNITS[size[2]] ?? size[2]) : 'package',
       price,
       location: /\bfrozen\b|ice cream/.test(name) ? 'freezer' : LOCATIONS[known?.category] || 'pantry',
     });

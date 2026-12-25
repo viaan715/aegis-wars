@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
   diet_restrictions TEXT NOT NULL DEFAULT '[]',
   email_verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Goes up to log out every device: a sign-in only counts while it has the same number (utils/jwt.js).
+  session_version INTEGER NOT NULL DEFAULT 0,
   -- Whose kitchen this person shares, or NULL for their own. In every table below except favorites and
   -- recipe_ratings, user_id is that kitchen's owner.
   kitchen_id INTEGER REFERENCES users(id) ON DELETE SET NULL
@@ -137,7 +139,22 @@ CREATE TABLE IF NOT EXISTS shopping_trips (
   shop_on TEXT NOT NULL,
   email_at TEXT, -- UTC ISO time to send the list, or NULL for no email
   emailed INTEGER NOT NULL DEFAULT 0,
-  attempts INTEGER NOT NULL DEFAULT 0
+  attempts INTEGER NOT NULL DEFAULT 0,
+  remind_at TEXT, -- UTC ISO time to remind everyone's devices, or NULL once that is done
+  remind_tries INTEGER NOT NULL DEFAULT 0
+);
+
+-- Phones and computers that asked for a reminder on shopping day. endpoint is their address at Google, Apple or Mozilla.
+CREATE TABLE IF NOT EXISTS push_devices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE
+);
+
+-- The site's own secrets and choices, not a person's.
+CREATE TABLE IF NOT EXISTS settings (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_receipts_user ON receipts(user_id);

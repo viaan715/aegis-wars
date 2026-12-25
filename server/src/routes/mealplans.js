@@ -6,6 +6,7 @@ import { summarizeNutrition } from '../services/groceryListBuilder.js';
 import { getCurrentPlan, getPlanById, getPlanHistory, serializeItems } from '../services/planAccess.js';
 import { getCustomRecipesForUser } from '../services/customRecipes.js';
 import { getRatingsMapForUser } from '../services/ratings.js';
+import { getFoodAtHome } from '../services/stock.js';
 
 const router = express.Router();
 
@@ -47,7 +48,9 @@ router.post('/generate', requireAuth, (req, res) => {
   const customRecipes = getCustomRecipesForUser(req.kitchen.id);
   const ratings = getRatingsMapForUser(req.user.id);
 
-  const items = generatePlan({ diets, favoriteRecipeIds, householdSize, customRecipes, ratings, template });
+  const atHome = getFoodAtHome(req.kitchen.id).keys();
+
+  const items = generatePlan({ diets, favoriteRecipeIds, householdSize, customRecipes, ratings, template, atHome });
 
   const insertPlan = db.prepare(
     'INSERT INTO meal_plans (user_id, week_start_date, household_size) VALUES (?, ?, ?)'
@@ -133,8 +136,10 @@ router.patch('/current/items/:dayIndex/:mealType', requireAuth, (req, res) => {
     householdSize: req.kitchen.household_size,
     mealType,
     excludeRecipeId: existing.recipe_id,
+    plannedRecipeIds: current.items.filter((i) => i !== existing).map((i) => i.recipe_id),
     customRecipes,
     ratings,
+    atHome: getFoodAtHome(req.kitchen.id).keys(),
   });
 
   db.prepare('UPDATE meal_plan_items SET recipe_id = ?, servings_multiplier = ? WHERE id = ?').run(

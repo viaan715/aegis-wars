@@ -11,7 +11,8 @@ import useRecipePrefs from '../hooks/useRecipePrefs.js';
 import { DAYS, weekRange } from '../utils/week.js';
 
 const TEMPLATES = [
-  { value: '', label: 'Variety' },
+  { value: '', label: 'Short grocery list' },
+  { value: 'variety', label: 'Something new each day' },
   { value: 'high-protein', label: 'High protein' },
   { value: 'lower-calorie', label: 'Lower calorie' },
   { value: 'budget-friendly', label: 'Budget-friendly' },

@@ -63,3 +63,13 @@ self.addEventListener('fetch', (event) => {
   } else if (origin === location.origin && pathname.startsWith('/api/')) event.respondWith(freshOrSaved(event, ANSWERS, request.url));
   else if (origin === location.origin || hostname === 'fonts.googleapis.com') event.respondWith(freshOrSaved(event, APP, request.url));
 });
+
+// Sent on the morning of a shopping day, without any text (server/src/services/push.js).
+self.addEventListener('push', (event) =>
+  event.waitUntil(self.registration.showNotification('Shopping day', { body: 'Tap to see what to buy.', icon: '/icon-192.png', tag: 'shopping' }))
+);
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow('/grocery'));
+});

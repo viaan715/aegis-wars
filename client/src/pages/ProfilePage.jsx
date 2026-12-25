@@ -5,6 +5,7 @@ import { api, forgetSavedAnswers } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import InstallApp from '../components/InstallApp.jsx';
 import KitchenSection from '../components/KitchenSection.jsx';
+import SecuritySection from '../components/SecuritySection.jsx';
 import { tone } from '../theme/colors.js';
 
 export default function ProfilePage() {
@@ -121,6 +122,7 @@ export default function ProfilePage() {
       <InstallApp />
 
       {!IN_CLAUDE && <KitchenSection onLeave={handleLeave} />}
+      {!IN_CLAUDE && <SecuritySection />}
 
       {!IN_CLAUDE && (
         <button

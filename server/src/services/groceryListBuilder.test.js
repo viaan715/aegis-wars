@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildGroceryList, summarizeNutrition, key } from './groceryListBuilder.js';
+import { buildGroceryList, summarizeNutrition } from './groceryListBuilder.js';
 import { getRecipeById } from '../data/recipeStore.js';
 
 const B01 = getRecipeById('b01'); // Veggie Scramble with Avocado, baseServings 2
@@ -11,11 +11,11 @@ describe('buildGroceryList', () => {
     const list = buildGroceryList(items, []);
 
     const eggs = B01.ingredients.find((i) => i.name === 'eggs');
-    const row = list.find((r) => key(r.name, r.unit) === key('eggs', eggs.unit));
+    const row = list.find((r) => r.name === 'eggs');
     expect(row.quantity).toBeCloseTo(eggs.quantity * 2, 5);
   });
 
-  it('aggregates the same ingredient (by name+unit) across multiple meals', () => {
+  it('aggregates the same ingredient across multiple meals', () => {
     const items = [
       { recipeId: 'b01', servingsMultiplier: 1, dayIndex: 0, mealType: 'breakfast' },
       { recipeId: 'b01', servingsMultiplier: 1, dayIndex: 1, mealType: 'breakfast' },
@@ -23,7 +23,7 @@ describe('buildGroceryList', () => {
     const list = buildGroceryList(items, []);
 
     const eggs = B01.ingredients.find((i) => i.name === 'eggs');
-    const row = list.find((r) => key(r.name, r.unit) === key('eggs', eggs.unit));
+    const row = list.find((r) => r.name === 'eggs');
     expect(row.quantity).toBeCloseTo(eggs.quantity * 2, 5);
   });
 
@@ -33,22 +33,32 @@ describe('buildGroceryList', () => {
 
     const pantryPartial = [{ ingredient_name: 'eggs', unit: eggs.unit, quantity: eggs.quantity - 1 }];
     const listPartial = buildGroceryList(items, pantryPartial);
-    const rowPartial = listPartial.find((r) => key(r.name, r.unit) === key('eggs', eggs.unit));
+    const rowPartial = listPartial.find((r) => r.name === 'eggs');
     expect(rowPartial.quantity).toBeCloseTo(1, 5);
 
     const pantryExcess = [{ ingredient_name: 'eggs', unit: eggs.unit, quantity: eggs.quantity + 10 }];
     const listExcess = buildGroceryList(items, pantryExcess);
-    const rowExcess = listExcess.find((r) => key(r.name, r.unit) === key('eggs', eggs.unit));
+    const rowExcess = listExcess.find((r) => r.name === 'eggs');
     expect(rowExcess).toBeUndefined(); // fully covered by pantry, dropped from the list entirely
   });
 
-  it('does not aggregate the same ingredient name across different units', () => {
-    const items = [
-      { recipeId: 'b01', servingsMultiplier: 1, dayIndex: 0, mealType: 'breakfast' }, // eggs: each
+  it('adds up units that convert, keeps the others apart, and subtracts what is at home in any of them', () => {
+    const recipe = (id, ...ingredients) => ({ id, baseServings: 2, ingredients: ingredients.map(([name, quantity, unit]) => ({ name, quantity, unit, category: 'pantry' })) });
+    const recipes = [
+      recipe('custom:1', ['milk', 3.5, 'cup'], ['sunflower seeds', 2, 'tbsp'], ['romaine lettuce', 1, 'head'], ['yellow onion', 1, 'each'], ['chicken breast', 12, 'oz']),
+      recipe('custom:2', ['banana', 4, 'each'], ['sunflower seeds', 0.25, 'cup'], ['romaine lettuce', 3, 'leaves'], ['red onion', 1, 'each'], ['butter', 14, 'tbsp']),
     ];
-    // b06 also uses "eggs" but as "each" too, so use a contrived case instead:
-    // confirm the key() helper itself distinguishes units.
-    expect(key('eggs', 'each')).not.toBe(key('eggs', 'cup'));
+    const at = (ingredient_name, quantity, unit) => ({ ingredient_name, quantity, unit });
+    const list = (pantry) => buildGroceryList(recipes.map((r) => ({ recipeId: r.id, servingsMultiplier: 1 })), pantry, recipes).map((r) => [r.name, r.quantity, r.unit]);
+    expect(list([])).toEqual([
+      ['banana', 4, 'each'], ['butter', 1, 'cup'], ['chicken breast', 12, 'oz'], ['milk', 3.5, 'cup'], ['red onion', 1, 'each'],
+      ['romaine lettuce', 1, 'head'], ['romaine lettuce', 3, 'leaves'], ['sunflower seeds', 0.5, 'cup'], ['yellow onion', 1, 'each'],
+    ]);
+    // One onion can't stand in for two, and thighs aren't breast.
+    expect(list([at('whole milk', 1, 'gallon'), at('bananas', 3, 'each'), at('onion', 1, 'each'), at('butter', 1, 'stick'), at('chicken thighs', 2, 'lb'), at('romaine lettuce', 1, 'package')])).toEqual([
+      ['banana', 1, 'each'], ['butter', 0.5, 'cup'], ['chicken breast', 12, 'oz'], ['red onion', 1, 'each'],
+      ['romaine lettuce', 1, 'head'], ['romaine lettuce', 3, 'leaves'], ['sunflower seeds', 0.5, 'cup'],
+    ]);
   });
 
   it('ignores unfulfilled slots (recipeId: null)', () => {
