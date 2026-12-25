@@ -198,6 +198,9 @@
   .vessel-mark {
     @apply absolute left-0 h-0.5 bg-mark ring-1 ring-panel;
   }
+  .vessel-goal {
+    @apply absolute -inset-x-1 border-t-2 border-dashed border-ink;
+  }
   .error {
     @apply rounded-lg bg-error px-3 py-2 text-sm font-semibold text-on-error;
   }

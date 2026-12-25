@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import InstallApp from '../components/InstallApp.jsx';
 import Vessel from '../components/Vessel.jsx';
 import WeekView from '../components/WeekView.jsx';
@@ -19,6 +20,7 @@ const TEMPLATES = [
 ];
 
 export default function MealPlanPage() {
+  const goal = useAuth().user.calorieGoal;
   const [plan, setPlan] = useState({ mealPlan: null, items: [], nutrition: null });
   const [generating, setGenerating] = useState(false);
   const [swappingKey, setSwappingKey] = useState(null);
@@ -103,8 +105,18 @@ export default function MealPlanPage() {
           <h1 className="page-title">{weekRange(mealPlan.weekStartDate)}</h1>
           <p className="mt-1 text-muted">
             Meals for {mealPlan.householdSize} {mealPlan.householdSize === 1 ? 'person' : 'people'}.{' '}
+            {goal ? (
+              `The dashed line is your ${goal.toLocaleString()} kcal goal. `
+            ) : (
+              <>
+                <Link to="/profile" className="link">
+                  Set a daily calorie goal
+                </Link>
+                {' or '}
+              </>
+            )}
             <Link to="/history" className="link">
-              See past weeks
+              {goal ? 'See' : 'see'} past weeks
             </Link>
           </p>
         </div>

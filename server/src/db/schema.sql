@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
   google_id TEXT UNIQUE,
   name TEXT NOT NULL,
   household_size INTEGER NOT NULL DEFAULT 2,
+  -- Calories a day this person aims for, or NULL. Each person in a kitchen has their own.
+  calorie_goal INTEGER,
   diet_restrictions TEXT NOT NULL DEFAULT '[]',
   email_verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

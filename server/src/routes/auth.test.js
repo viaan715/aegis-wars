@@ -16,9 +16,9 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-async function call(path, token, body) {
+async function call(path, token, body, method = body ? 'POST' : 'GET') {
   const res = await fetch(`http://localhost:${server.address().port}${path}`, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
     body: body && JSON.stringify(body),
   });
@@ -52,4 +52,15 @@ it('logs out lost devices, only of that person, and keeps sign-ins from before t
 
   const { token: fresh } = await call('/auth/sign-out-others', token, {});
   expect([await works(fresh), await works(token), await works(old), await works(other)]).toEqual([true, false, false, true]);
+});
+
+it('keeps a calorie goal per person, and leaves it alone when other settings are saved', async () => {
+  const { token, user } = await call('/auth/signup', null, { email: 'di@example.com', name: 'Di', password: 'long-enough' });
+  expect(user.calorieGoal).toBe(null);
+  const save = (body) => call('/profile/me', token, body, 'PATCH');
+
+  expect((await save({ calorieGoal: 2000 })).user.calorieGoal).toBe(2000);
+  expect((await save({ householdSize: 3 })).user).toMatchObject({ calorieGoal: 2000, householdSize: 3 });
+  for (const calorieGoal of [799, 6001, 1800.5, '2000', {}]) expect((await save({ calorieGoal })).status).toBe(400);
+  expect((await save({ calorieGoal: null })).user.calorieGoal).toBe(null);
 });

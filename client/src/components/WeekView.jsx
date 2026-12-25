@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import Vessel, { scaleFor } from './Vessel.jsx';
 import StarButton from './StarButton.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { mealTypeColor } from '../theme/colors.js';
 import { DAYS, MEAL_TYPES, dayDate, shortDate, todayIndex } from '../utils/week.js';
 
@@ -9,12 +10,13 @@ import { DAYS, MEAL_TYPES, dayDate, shortDate, todayIndex } from '../utils/week.
  * a time, picked from the row of jugs. Without onSwap/onMove it is read-only.
  */
 export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpen, onSwap, onMove, swappingKey }) {
+  const goal = useAuth().user.calorieGoal;
   const [day, setDay] = useState(() => todayIndex(weekStartDate));
   const [drag, setDrag] = useState(null);
   const [overKey, setOverKey] = useState(null);
 
   const mealsOn = (dayIndex) => items.filter((i) => i.dayIndex === dayIndex);
-  const max = scaleFor(nutrition.perDay.map((d) => d.calories));
+  const max = scaleFor([...nutrition.perDay.map((d) => d.calories), goal ?? 0]);
   const scale = Array.from({ length: Math.ceil(max / 500) - 1 }, (_, i) => (i + 1) * 500);
   const isToday = (dayIndex) => dayDate(weekStartDate, dayIndex).toDateString() === new Date().toDateString();
   const mealAt = (dayIndex, mealType) => items.find((i) => i.dayIndex === dayIndex && i.mealType === mealType);
@@ -73,8 +75,14 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
         </div>
         {DAYS.map((label, i) => (
           <div key={label} className="px-2.5">
-            <Vessel meals={mealsOn(i)} max={max} delay={i * 70} className="h-60">
-              <span className="font-display text-2xl font-extrabold leading-none tracking-tight">{nutrition.perDay[i].calories.toLocaleString()}</span>
+            <Vessel meals={mealsOn(i)} max={max} goal={goal} delay={i * 70} className="h-60">
+              <span
+                className={`bg-ground px-1 font-display text-2xl font-extrabold leading-none tracking-tight ${
+                  goal && nutrition.perDay[i].calories > goal * 1.1 ? 'text-tomato' : ''
+                }`}
+              >
+                {nutrition.perDay[i].calories.toLocaleString()}
+              </span>
             </Vessel>
           </div>
         ))}
@@ -152,7 +160,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                 day === i ? 'border-mark' : 'border-transparent'
               }`}
             >
-              <Vessel meals={mealsOn(i)} max={max} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
+              <Vessel meals={mealsOn(i)} max={max} goal={goal} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
               {label.slice(0, 3)}
             </button>
           ))}
@@ -162,7 +170,10 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           <h2 data-tone={day} className="text-2xl font-bold">
             {DAYS[day]}, {shortDate(dayDate(weekStartDate, day))}
           </h2>
-          <span className="flex-none font-display text-xl font-extrabold">{nutrition.perDay[day].calories.toLocaleString()} kcal</span>
+          <span className="flex-none font-display text-xl font-extrabold">
+            {nutrition.perDay[day].calories.toLocaleString()}
+            {goal && ` of ${goal.toLocaleString()}`} kcal
+          </span>
         </div>
         <ul className="panel divide-y divide-line px-4">
           {MEAL_TYPES.map((mealType) => {

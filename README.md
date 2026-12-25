@@ -23,7 +23,8 @@ for delivery.
   meals that share ingredients and use what's at home, which halves the grocery list.
 - **Swap meals** — regenerate a single meal slot without redoing the whole week.
 - **Favorites** — star recipes so they're prioritized in future plans.
-- **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals.
+- **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals, and an optional
+  daily calorie goal per person.
 - **Fridge, freezer and pantry** — track what's at home and where it's kept. It comes off the
   grocery list, also under a similar name or in another unit (a gallon of milk covers 3½ cups);
   what can't be compared, such as a package, is shown as a note (`server/src/services/foods.js`).
@@ -84,7 +85,8 @@ the colour. Colours live in `client/src/index.css` (light, then `.dark`) and are
 name through Tailwind, never as raw hex values.
 
 - **Vessel** (`components/Vessel.jsx`): a day as a jug, filled to its calories. Give days
-  shown together the same `max`. It is hidden from screen readers, so pair it with text.
+  shown together the same `max`; `goal` draws a dashed line. It is hidden from screen
+  readers, so pair it with text.
 - **`mark`**: the printed measuring colour. Use it for scales, the current page and "Today".
 - **`primary`**: one main button per screen. Everything else is `btn-secondary` or `link`.
 - **`panel`**: an open-topped container for a group of things.

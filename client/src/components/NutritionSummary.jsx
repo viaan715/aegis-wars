@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext.jsx';
 import { DAYS } from '../utils/week.js';
 
 const NUTRIENTS = [
@@ -9,7 +10,11 @@ const NUTRIENTS = [
 
 const LEAST = 1600;
 
+/** How far a day is from the goal, as "+120" or "−340". */
+const fromGoal = (calories, goal) => `${calories > goal ? '+' : '−'}${Math.abs(calories - goal).toLocaleString()}`;
+
 export default function NutritionSummary({ nutrition }) {
+  const goal = useAuth().user.calorieGoal;
   if (!nutrition) return null;
 
   return (
@@ -17,6 +22,7 @@ export default function NutritionSummary({ nutrition }) {
       <h2 className="text-2xl font-bold">Nutrition for one person</h2>
       <p className="mt-1 max-w-prose text-muted">
         Counts one serving of every meal in the plan.
+        {goal && ` The number beside calories is how far each day is from your goal of ${goal.toLocaleString()}.`}
         {nutrition.week.calories / 7 < LEAST && ' Most adults need between 1,600 and 3,000 calories a day, so have more if this is less than you need.'}
       </p>
 
@@ -45,6 +51,11 @@ export default function NutritionSummary({ nutrition }) {
                   <td key={key} className="py-2 pl-2">
                     {day[key].toLocaleString()}
                     {unit}
+                    {goal && key === 'calories' && day[key] !== goal && (
+                      <span className={`ml-1.5 text-sm ${Math.abs(day[key] - goal) > goal * 0.1 ? 'text-tomato' : 'text-muted'}`}>
+                        {fromGoal(day[key], goal)}
+                      </span>
+                    )}
                   </td>
                 ))}
               </tr>
