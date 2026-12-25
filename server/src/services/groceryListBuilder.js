@@ -1,57 +1,42 @@
 import { getRecipeByIdWithExtra } from '../data/recipeStore.js';
+import { convert, covers, toShop } from './foods.js';
 
-export function key(name, unit) {
-  return `${name.trim().toLowerCase()}|${unit.trim().toLowerCase()}`;
+/** Whether two { name, unit } belong on one line of the list. */
+export function isSameRow(a, b) {
+  return a.name.trim().toLowerCase() === b.name.trim().toLowerCase() && convert(1, a.unit, b.unit) !== null;
 }
 
-/**
- * Aggregates ingredients across all meal plan items, scales by each meal's
- * servings multiplier, and subtracts matching pantry stock (same name+unit).
- */
+/** Adds up what the planned meals need, minus what is at home, written the way you'd shop for it. */
 export function buildGroceryList(mealPlanItems, pantryItems = [], customRecipes = []) {
-  const totals = new Map();
+  const needed = [];
 
   for (const item of mealPlanItems) {
     if (!item.recipeId) continue;
     const recipe = getRecipeByIdWithExtra(item.recipeId, customRecipes);
     if (!recipe) continue;
 
-    for (const ingredient of recipe.ingredients) {
-      const scaledQty = ingredient.quantity * item.servingsMultiplier;
-      const k = key(ingredient.name, ingredient.unit);
-      const existing = totals.get(k);
-      if (existing) {
-        existing.quantity += scaledQty;
-      } else {
-        totals.set(k, {
-          name: ingredient.name,
-          unit: ingredient.unit,
-          category: ingredient.category,
-          quantity: scaledQty,
-        });
-      }
+    for (const { name, quantity, unit, category } of recipe.ingredients) {
+      const sum = needed.find((n) => isSameRow(n, { name, unit }));
+      const amount = quantity * item.servingsMultiplier;
+      if (sum) sum.quantity += convert(amount, unit, sum.unit);
+      else needed.push({ name, unit, category, quantity: amount });
     }
   }
 
-  const pantryByKey = new Map(
-    pantryItems.map((p) => [key(p.ingredient_name, p.unit), p.quantity])
-  );
-
-  const result = [];
-  for (const [k, entry] of totals) {
-    const haveInPantry = pantryByKey.get(k) || 0;
-    const needed = Math.max(0, entry.quantity - haveInPantry);
-    result.push({
-      name: entry.name,
-      unit: entry.unit,
-      category: entry.category,
-      quantity: Math.round(needed * 100) / 100,
-      quantityBeforePantry: Math.round(entry.quantity * 100) / 100,
-    });
+  const atHome = pantryItems.map((p) => ({ ...p })); // what's taken for one food can't be used for another
+  for (const food of needed) {
+    for (const stock of atHome.filter((s) => covers(s.ingredient_name, food.name))) {
+      const have = convert(stock.quantity, stock.unit, food.unit);
+      if (!have) continue; // a unit we can't compare, or nothing left
+      const used = Math.min(have, food.quantity);
+      food.quantity -= used;
+      stock.quantity *= 1 - used / have;
+    }
   }
 
-  return result
-    .filter((r) => r.quantity > 0)
+  return needed
+    .filter((n) => n.quantity > 0.01)
+    .map((n) => ({ ...n, ...toShop(n.quantity, n.unit) }))
     .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 }
 

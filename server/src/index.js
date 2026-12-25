@@ -14,6 +14,7 @@ import ratingRoutes from './routes/ratings.js';
 import receiptRoutes from './routes/receipts.js';
 import kitchenRoutes from './routes/kitchen.js';
 import { startShoppingEmails } from './services/shoppingEmails.js';
+import { startReminders } from './services/shoppingReminders.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is not set. Copy server/.env.example to server/.env and set it.');
@@ -48,4 +49,5 @@ const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`NutriMetric API listening on port ${PORT}`);
   startShoppingEmails();
+  startReminders();
 });

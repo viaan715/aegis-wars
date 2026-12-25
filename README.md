@@ -7,7 +7,8 @@ for delivery.
 
 ## Features
 
-- **Accounts** — email/password signup & login, plus "Sign in with Google".
+- **Accounts** — email/password signup & login, plus "Sign in with Google". Profile changes the
+  password and logs out other devices, such as a lost phone.
 - **Shared kitchens** — invite someone from Profile, and you both see the same plan, fridge,
   grocery list, receipts and shopping date, kept up to date every 15 seconds. Favorites and
   ratings stay personal. An invite link works for one person, for 7 days.
@@ -18,12 +19,16 @@ for delivery.
 - **Dietary restrictions** — vegetarian, vegan, gluten-free, dairy-free, keto, low-carb,
   paleo, and nut-free, combinable per user.
 - **Weekly meal plans** — breakfast, lunch, dinner, and a snack for all 7 days,
-  generated from a curated recipe dataset, scaled to your household size.
+  generated from a curated recipe dataset, scaled to your household size. A week repeats a few
+  meals that share ingredients and use what's at home, which halves the grocery list.
 - **Swap meals** — regenerate a single meal slot without redoing the whole week.
 - **Favorites** — star recipes so they're prioritized in future plans.
-- **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals.
-- **Fridge, freezer and pantry** — track what's at home and where it's kept. Matching
-  amounts come off the grocery list; anything in a different unit is shown as a note.
+- **Printing** — the week and the grocery list print without menus and buttons, in light colours.
+- **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals, and an optional
+  daily calorie goal per person.
+- **Fridge, freezer and pantry** — track what's at home and where it's kept. It comes off the
+  grocery list, also under a similar name or in another unit (a gallon of milk covers 3½ cups);
+  what can't be compared, such as a package, is shown as a note (`server/src/services/foods.js`).
   "Used up" puts an item on the next shopping list.
 - **Update with Gemini** — photograph the inside of the fridge, freezer or pantry, or write what you
   bought and used up, and check the list Google's Gemini makes before it's saved. Each person
@@ -36,8 +41,10 @@ for delivery.
 - **Receipts** — photograph a receipt (or upload a photo) and check what was read. It
   records the store, date and prices, and puts the items in your fridge or pantry. The
   text is read in the browser with [Tesseract.js](https://tesseract.projectnaptha.com),
-  which downloads from a CDN on first use; photos aren't uploaded or stored.
-- **Next shopping trip** — pick a date and get the list by email at 8 AM that day
+  which downloads from a CDN on first use; photos aren't uploaded or stored. Someone who has
+  connected Gemini can let it read their receipts instead, which sends the photo to Google.
+- **Next shopping trip** — pick a date and get a notification at 8 AM that day on every device that
+  asked for one (Web Push, `server/src/services/push.js`; no setup needed), and the list by email
   (needs email set up, see below).
 - **Grocery list** — ingredients aggregated across the week, grouped by aisle
   category, with a checklist for shopping.
@@ -59,7 +66,7 @@ for delivery.
 - **Grocery cost estimate** — a rough per-category dollar ballpark for the
   week's list (not real store pricing — there's no pricing feed wired up).
 - **Themed generation** — bias a generated week toward high-protein,
-  lower-calorie, or budget-friendly recipes.
+  lower-calorie, or budget-friendly recipes, or ask for a different meal every time.
 - **Drag-and-drop swapping** — drag a meal onto another day (same meal type)
   to swap their positions.
 - **Email verification & password reset** — via [Resend](https://resend.com);
@@ -79,7 +86,8 @@ the colour. Colours live in `client/src/index.css` (light, then `.dark`) and are
 name through Tailwind, never as raw hex values.
 
 - **Vessel** (`components/Vessel.jsx`): a day as a jug, filled to its calories. Give days
-  shown together the same `max`. It is hidden from screen readers, so pair it with text.
+  shown together the same `max`; `goal` draws a dashed line. It is hidden from screen
+  readers, so pair it with text.
 - **`mark`**: the printed measuring colour. Use it for scales, the current page and "Today".
 - **`primary`**: one main button per screen. Everything else is `btn-secondary` or `link`.
 - **`panel`**: an open-topped container for a group of things.
@@ -149,7 +157,7 @@ To email anyone else, verify a domain with Resend and set `RESEND_FROM_EMAIL` to
 address on it. Without a key, signup and login still work; "forgot password" and the
 shopping email say that emails aren't set up.
 
-Shopping emails are sent by a once-a-minute check inside the server. A server that
+Shopping emails and reminders are sent by a once-a-minute check inside the server. A server that
 sleeps when idle (Render's free plan) sends them late, when it next wakes up.
 
 ## Running tests
@@ -164,7 +172,8 @@ scaling, unfulfillable-slot handling, ratings/template weighting, custom-recipe
 inclusion), the grocery-list/nutrition math (ingredient aggregation, pantry
 deduction, per-person nutrition — including that nutrition must *not* scale
 with household size the way grocery quantities do), the cost estimator, receipt
-parsing, and the shopping list and its emails.
+parsing, unit conversion, passwords and signing out devices, and the shopping list with its
+emails and reminders.
 
 ## Running it as a page inside Claude
 

@@ -25,6 +25,7 @@ export function publicUser(user) {
     name: user.name,
     householdSize: kitchen.household_size,
     dietRestrictions: JSON.parse(kitchen.diet_restrictions),
+    calorieGoal: user.calorie_goal,
     authProvider: user.google_id ? 'google' : 'password',
     emailVerified: Boolean(user.email_verified),
     needsEmailVerification: !user.email_verified && isEmailConfigured(),

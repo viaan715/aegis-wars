@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { generatePlan, generateSingleMeal, MEAL_TYPES, DAYS_PER_WEEK } from './mealPlanGenerator.js';
 import { getRecipeById, findRecipes } from '../data/recipeStore.js';
+import { foodKey } from './foods.js';
+import { buildGroceryList } from './groceryListBuilder.js';
 
 describe('generatePlan', () => {
   it('produces exactly one item per day per meal type', () => {
@@ -38,9 +40,33 @@ describe('generatePlan', () => {
     }
   });
 
-  it('does not repeat a meal while there are enough recipes to fill the week', () => {
-    const items = generatePlan({ diets: [], householdSize: 2, favoriteRecipeIds: ['b01'] });
+  it('repeats a few meals to keep the shopping short, but never two days in a row', () => {
+    const items = generatePlan({ householdSize: 2 });
+    const toBuy = buildGroceryList(items);
+    expect(toBuy.length).toBeLessThan(60); // with 28 different meals it was about 75
+    for (const mealType of MEAL_TYPES) {
+      const ids = items.filter((i) => i.mealType === mealType).map((i) => i.recipeId);
+      ids.slice(1).forEach((id, i) => expect(id).not.toBe(ids[i]));
+    }
+  });
+
+  it('has a different meal every time when asked for variety', () => {
+    const items = generatePlan({ householdSize: 2, favoriteRecipeIds: ['b01'], template: 'variety' });
     expect(new Set(items.map((i) => i.recipeId)).size).toBe(items.length);
+  });
+
+  it('prefers meals that use what is at home', () => {
+    const scramble = getRecipeById('b01');
+    const plans = (atHome) =>
+      Array.from({ length: 100 }, () => generatePlan({ atHome })).filter((items) => items.some((i) => i.recipeId === 'b01')).length;
+    expect(plans(scramble.ingredients.map((i) => foodKey(i.name)))).toBeGreaterThan(plans([]));
+  });
+
+  it('repeats a liked meal rather than adding one with a thumbs-down', () => {
+    const breakfasts = findRecipes({ mealType: 'breakfast' });
+    const ratings = new Map(breakfasts.slice(1).map((r) => [r.id, -1]));
+    const items = generatePlan({ ratings }).filter((i) => i.mealType === 'breakfast');
+    expect(new Set(items.map((i) => i.recipeId))).toEqual(new Set([breakfasts[0].id]));
   });
 
   it('marks a slot as unfulfillable (recipeId: null) when no recipe satisfies every restriction', () => {
@@ -58,6 +84,13 @@ describe('generatePlan', () => {
 });
 
 describe('generateSingleMeal', () => {
+  it('avoids meals that are already in the week while there are others', () => {
+    const [excludeRecipeId, ...rest] = findRecipes({ mealType: 'breakfast' }).map((r) => r.id);
+    const free = rest.pop();
+    expect(generateSingleMeal({ mealType: 'breakfast', excludeRecipeId, plannedRecipeIds: ['', ...rest] }).recipeId).toBe(free);
+    expect(generateSingleMeal({ mealType: 'breakfast', excludeRecipeId, plannedRecipeIds: [...rest, free] }).recipeId).not.toBe(excludeRecipeId);
+  });
+
   it('avoids repeating the excluded recipe when an alternative exists', () => {
     const pool = findRecipes({ mealType: 'breakfast', diets: [] });
     expect(pool.length).toBeGreaterThan(1);

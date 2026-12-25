@@ -14,7 +14,10 @@ router.get('/me', requireAuth, (req, res) => {
 });
 
 router.patch('/me', requireAuth, (req, res) => {
-  const { name, householdSize, dietRestrictions } = req.body;
+  const { name, householdSize, dietRestrictions, calorieGoal = req.user.calorie_goal } = req.body;
+  if (calorieGoal !== null && !(Number.isInteger(calorieGoal) && calorieGoal >= 800 && calorieGoal <= 6000)) {
+    return res.status(400).json({ error: 'Pick a daily goal between 800 and 6,000 calories, or leave it empty.' });
+  }
 
   const nextName = typeof name === 'string' && name.trim() ? name.trim() : req.user.name;
   const nextHouseholdSize =
@@ -26,7 +29,7 @@ router.patch('/me', requireAuth, (req, res) => {
       ? sanitizeDiets(dietRestrictions)
       : JSON.parse(req.kitchen.diet_restrictions);
 
-  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(nextName, req.user.id);
+  db.prepare('UPDATE users SET name = ?, calorie_goal = ? WHERE id = ?').run(nextName, calorieGoal, req.user.id);
   db.prepare('UPDATE users SET household_size = ?, diet_restrictions = ? WHERE id = ?').run(
     nextHouseholdSize,
     JSON.stringify(nextDiets),

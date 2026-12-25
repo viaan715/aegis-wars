@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import Vessel, { scaleFor } from './Vessel.jsx';
 import StarButton from './StarButton.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { mealTypeColor } from '../theme/colors.js';
 import { DAYS, MEAL_TYPES, dayDate, shortDate, todayIndex } from '../utils/week.js';
 
@@ -9,12 +10,13 @@ import { DAYS, MEAL_TYPES, dayDate, shortDate, todayIndex } from '../utils/week.
  * a time, picked from the row of jugs. Without onSwap/onMove it is read-only.
  */
 export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpen, onSwap, onMove, swappingKey }) {
+  const goal = useAuth().user.calorieGoal;
   const [day, setDay] = useState(() => todayIndex(weekStartDate));
   const [drag, setDrag] = useState(null);
   const [overKey, setOverKey] = useState(null);
 
   const mealsOn = (dayIndex) => items.filter((i) => i.dayIndex === dayIndex);
-  const max = scaleFor(nutrition.perDay.map((d) => d.calories));
+  const max = scaleFor([...nutrition.perDay.map((d) => d.calories), goal ?? 0]);
   const scale = Array.from({ length: Math.ceil(max / 500) - 1 }, (_, i) => (i + 1) * 500);
   const isToday = (dayIndex) => dayDate(weekStartDate, dayIndex).toDateString() === new Date().toDateString();
   const mealAt = (dayIndex, mealType) => items.find((i) => i.dayIndex === dayIndex && i.mealType === mealType);
@@ -62,7 +64,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
 
   return (
     <>
-      <div className="hidden grid-cols-[104px_repeat(7,minmax(0,1fr))] lg:grid">
+      <div className="hidden grid-cols-[104px_repeat(7,minmax(0,1fr))] lg:grid print:grid print:grid-cols-[92px_repeat(7,minmax(0,1fr))]">
         <div className="relative h-60 text-right font-display text-sm font-bold text-mark" aria-hidden="true">
           {scale.map((kcal) => (
             <span key={kcal} className="absolute right-2 translate-y-1/2" style={{ bottom: `${(kcal / max) * 100}%` }}>
@@ -72,17 +74,23 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           <span className="absolute bottom-0 right-2 font-semibold">kcal</span>
         </div>
         {DAYS.map((label, i) => (
-          <div key={label} className="px-2.5">
-            <Vessel meals={mealsOn(i)} max={max} delay={i * 70} className="h-60">
-              <span className="font-display text-2xl font-extrabold leading-none tracking-tight">{nutrition.perDay[i].calories.toLocaleString()}</span>
+          <div key={label} className="px-2.5 print:px-1.5">
+            <Vessel meals={mealsOn(i)} max={max} goal={goal} delay={i * 70} className="h-60">
+              <span
+                className={`bg-ground px-1 font-display text-2xl font-extrabold leading-none tracking-tight ${
+                  goal && nutrition.perDay[i].calories > goal * 1.1 ? 'text-tomato' : ''
+                }`}
+              >
+                {nutrition.perDay[i].calories.toLocaleString()}
+              </span>
             </Vessel>
           </div>
         ))}
 
         <div />
         {DAYS.map((label, i) => (
-          <div key={label} data-tone={i} className="px-2.5 pb-4 pt-3">
-            <h2 className="text-[15px] font-bold leading-tight">{label}</h2>
+          <div key={label} data-tone={i} className="px-2.5 pb-4 pt-3 print:px-1.5">
+            <h2 className="text-[15px] font-bold leading-tight print:text-xs">{label}</h2>
             <span className="sr-only">{nutrition.perDay[i].calories} kcal</span>
             <span className={`text-sm ${isToday(i) ? 'font-bold text-mark' : 'text-muted'}`}>
               {isToday(i) ? 'Today' : shortDate(dayDate(weekStartDate, i))}
@@ -96,7 +104,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
             <Fragment key={mealType}>
               <div
                 data-meal={mealType}
-                className="toned flex items-start gap-2 border-t border-line pl-1 pt-3 text-[15px] font-bold capitalize">
+                className="toned flex items-start gap-2 border-t border-line pl-1 pt-3 text-[15px] font-bold capitalize print:text-[13px]">
                 <span className="swatch" style={{ backgroundColor: c.dot }} />
                 {mealType}
               </div>
@@ -108,7 +116,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                     key={label}
                     {...dragProps(item)}
                     data-meal={mealType}
-                    className={`flex min-h-[112px] flex-col justify-between gap-1 border-t border-line px-2.5 pb-1.5 pt-3 ${
+                    className={`flex min-h-[112px] flex-col justify-between gap-1 border-t border-line px-2.5 pb-1.5 pt-3 print:min-h-0 print:px-1.5 ${
                       onMove && item.recipe ? 'cursor-grab active:cursor-grabbing' : ''
                     }`}
                     style={overKey === `${i}-${mealType}` ? { backgroundColor: c.bg, boxShadow: `inset 0 0 0 3px ${c.dot}` } : undefined}
@@ -117,7 +125,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="toned -my-[3px] py-[3px] text-left text-[14px] font-medium leading-snug hover:underline"
+                        className="toned -my-[3px] py-[3px] text-left text-[14px] font-medium leading-snug print:text-[11px] hover:underline"
                       >
                         <span className="sr-only">{label} {mealType}: </span>
                         {item.recipe.name}
@@ -125,7 +133,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                     ) : (
                       <p className="text-sm">Nothing here</p>
                     )}
-                    <div className="-mr-1.5 flex items-center justify-between">
+                    <div className="-mr-1.5 flex items-center justify-between print:hidden">
                       {swapButton(item, 'min-h-[32px] text-[13px] text-link hover:underline')}
                       {item.recipe && (
                         <StarButton recipe={item.recipe} active={prefs.isFavorite(item.recipe.id)} onToggle={prefs.toggleFavorite} />
@@ -139,7 +147,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
         })}
       </div>
 
-      <div className="lg:hidden">
+      <div className="lg:hidden print:hidden">
         <div className="grid grid-cols-7 gap-1" role="group" aria-label="Choose a day">
           {DAYS.map((label, i) => (
             <button
@@ -152,7 +160,7 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
                 day === i ? 'border-mark' : 'border-transparent'
               }`}
             >
-              <Vessel meals={mealsOn(i)} max={max} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
+              <Vessel meals={mealsOn(i)} max={max} goal={goal} delay={i * 50} className="h-32 w-full max-w-[80px] bg-panel" />
               {label.slice(0, 3)}
             </button>
           ))}
@@ -162,7 +170,10 @@ export default function WeekView({ weekStartDate, items, nutrition, prefs, onOpe
           <h2 data-tone={day} className="text-2xl font-bold">
             {DAYS[day]}, {shortDate(dayDate(weekStartDate, day))}
           </h2>
-          <span className="flex-none font-display text-xl font-extrabold">{nutrition.perDay[day].calories.toLocaleString()} kcal</span>
+          <span className="flex-none font-display text-xl font-extrabold">
+            {nutrition.perDay[day].calories.toLocaleString()}
+            {goal && ` of ${goal.toLocaleString()}`} kcal
+          </span>
         </div>
         <ul className="panel divide-y divide-line px-4">
           {MEAL_TYPES.map((mealType) => {

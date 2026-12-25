@@ -15,6 +15,7 @@ import ratings from '../src/routes/ratings.js';
 import receipts from '../src/routes/receipts.js';
 import recipes from '../src/routes/recipes.js';
 import { nextShoppingEmailAt, sendDueShoppingEmails } from '../src/services/shoppingEmails.js';
+import { nextReminderAt, sendDueReminders } from '../src/services/shoppingReminders.js';
 
 const ROUTES = { auth, favorites, grocery, instacart, kitchen, mealplans, pantry, profile, ratings, receipts, recipes };
 const MAX_BODY = 100 * 1024; // Express's own limit
@@ -73,7 +74,7 @@ export class Kitchens extends DurableObject {
         headers: { authorization: request.headers.get('Authorization') },
         body,
       });
-      if (area === 'grocery' && request.method !== 'GET') await this.planEmails();
+      if (area === 'grocery' && request.method !== 'GET') await this.planAlarm();
       return res.code === 204 ? new Response(null, { status: 204 }) : Response.json(res.body, { status: res.code });
     } catch (err) {
       console.error(err);
@@ -81,14 +82,15 @@ export class Kitchens extends DurableObject {
     }
   }
 
-  async planEmails() {
-    const at = nextShoppingEmailAt();
-    if (at) await this.ctx.storage.setAlarm(Math.max(at.getTime(), Date.now() + 60 * 1000));
+  /** There is one alarm for the whole object, so set it for whatever comes first, but not before `earliest`. */
+  async planAlarm(earliest = Date.now()) {
+    const times = [nextShoppingEmailAt(), nextReminderAt()].filter(Boolean).map((at) => at.getTime());
+    if (times.length) await this.ctx.storage.setAlarm(Math.max(Math.min(...times), earliest));
   }
 
   async alarm() {
-    await sendDueShoppingEmails();
-    await this.planEmails();
+    await Promise.all([sendDueShoppingEmails(), sendDueReminders()]);
+    await this.planAlarm(Date.now() + 60 * 1000); // time to recover, for what couldn't be sent
   }
 }
 

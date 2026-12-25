@@ -5,6 +5,7 @@ import { IN_CLAUDE } from '../claudePage.js';
 import FoodRow from '../components/FoodRow.jsx';
 import PhotoCamera from '../components/PhotoCamera.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
+import { geminiKey, geminiReadsReceipts, letGeminiReadReceipts } from '../utils/gemini.js';
 import { readReceipt } from '../utils/readReceipt.js';
 
 const PLACES = [
@@ -22,6 +23,7 @@ export default function ScanReceiptPage() {
   const navigate = useNavigate();
   const known = useKnownIngredients();
   const [progress, setProgress] = useState(null);
+  const [withGemini, setWithGemini] = useState(geminiReadsReceipts);
   const [draft, setDraft] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -40,12 +42,13 @@ export default function ScanReceiptPage() {
     setError('');
     setProgress(0);
     try {
-      const parsed = await readReceipt(photo, setProgress);
+      const parsed = await readReceipt(photo, { known, onProgress: setProgress });
       setNotice(
         parsed.items.length
           ? 'Photos can be misread, so check each line before you save.'
           : "No items could be read from that photo. Type them in, or start again with a sharper photo."
       );
+      if (parsed.problem) setNotice((notice) => `${parsed.problem} This was read on your device instead. ${notice}`);
       review(parsed);
     } catch (err) {
       console.error(err);
@@ -90,16 +93,38 @@ export default function ScanReceiptPage() {
         <h1 className="page-title">Scan a receipt</h1>
         {error && <p role="alert" className="error">{error}</p>}
         {progress === null ? (
-          <PhotoCamera
-            hint="Lay the receipt flat in good light and fill the frame with it."
-            note={IN_CLAUDE ? 'Claude reads the photo. NutriMetric doesn’t save it.' : 'The photo is read on your device and isn’t saved.'}
-            onPhoto={handlePhoto}
-            onSkip={() => review({ store: '', items: [] })}
-          />
+          <>
+            <PhotoCamera
+              hint="Lay the receipt flat in good light and fill the frame with it."
+              note={
+                IN_CLAUDE
+                  ? 'Claude reads the photo. NutriMetric doesn’t save it.'
+                  : withGemini
+                    ? 'The photo goes to Google, which can keep it to improve its products. Cover names and card numbers. NutriMetric doesn’t save it.'
+                    : 'The photo is read on your device and isn’t saved.'
+              }
+              onPhoto={handlePhoto}
+              onSkip={() => review({ store: '', items: [] })}
+            />
+            {!IN_CLAUDE && geminiKey() && (
+              <label className="flex min-h-[44px] items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={withGemini}
+                  onChange={(e) => {
+                    letGeminiReadReceipts(e.target.checked);
+                    setWithGemini(e.target.checked);
+                  }}
+                  className="h-5 w-5 flex-none accent-link"
+                />
+                Let Gemini read my receipts
+              </label>
+            )}
+          </>
         ) : (
           <div role="status" className="panel p-6">
             <p className="font-display text-xl font-bold">Reading your receipt…</p>
-            <p className="mt-1 text-muted">{IN_CLAUDE ? 'Claude is reading it. This can take up to a minute.' : 'The first time takes longer.'}</p>
+            <p className="mt-1 text-muted">{progress === undefined ? `${IN_CLAUDE ? 'Claude' : 'Gemini'} is reading it. This can take up to a minute.` : 'The first time takes longer.'}</p>
             <progress value={progress} max={1} className="mt-4 h-3 w-full accent-link" />
           </div>
         )}

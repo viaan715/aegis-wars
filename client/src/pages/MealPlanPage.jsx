@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import InstallApp from '../components/InstallApp.jsx';
 import Vessel from '../components/Vessel.jsx';
 import WeekView from '../components/WeekView.jsx';
@@ -11,13 +12,15 @@ import useRecipePrefs from '../hooks/useRecipePrefs.js';
 import { DAYS, weekRange } from '../utils/week.js';
 
 const TEMPLATES = [
-  { value: '', label: 'Variety' },
+  { value: '', label: 'Short grocery list' },
+  { value: 'variety', label: 'Something new each day' },
   { value: 'high-protein', label: 'High protein' },
   { value: 'lower-calorie', label: 'Lower calorie' },
   { value: 'budget-friendly', label: 'Budget-friendly' },
 ];
 
 export default function MealPlanPage() {
+  const goal = useAuth().user.calorieGoal;
   const [plan, setPlan] = useState({ mealPlan: null, items: [], nutrition: null });
   const [generating, setGenerating] = useState(false);
   const [swappingKey, setSwappingKey] = useState(null);
@@ -51,7 +54,7 @@ export default function MealPlanPage() {
   if (loading) return <p className="text-muted">Loading your plan…</p>;
 
   const controls = (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-end gap-3 print:hidden">
       <label className="label min-w-[9rem] flex-1 sm:flex-none">
         Focus on
         <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block w-full pr-8 font-normal">
@@ -102,8 +105,18 @@ export default function MealPlanPage() {
           <h1 className="page-title">{weekRange(mealPlan.weekStartDate)}</h1>
           <p className="mt-1 text-muted">
             Meals for {mealPlan.householdSize} {mealPlan.householdSize === 1 ? 'person' : 'people'}.{' '}
+            {goal ? (
+              `The dashed line is your ${goal.toLocaleString()} kcal goal. `
+            ) : (
+              <>
+                <Link to="/profile" className="link">
+                  Set a daily calorie goal
+                </Link>
+                {' or '}
+              </>
+            )}
             <Link to="/history" className="link">
-              See past weeks
+              {goal ? 'See' : 'see'} past weeks
             </Link>
           </p>
         </div>

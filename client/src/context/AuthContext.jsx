@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api, forgetSavedAnswers, setAuthToken } from '../api/client.js';
+import { api, forgetSavedAnswers, setAuthToken, whenLoggedOut } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import { forgetGeminiKey } from '../utils/gemini.js';
+import { stopReminding } from '../utils/reminders.js';
 
 const AuthContext = createContext(null);
 
@@ -12,6 +13,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    whenLoggedOut((token) => {
+      // Another tab may have saved a newer sign-in, after changing the password.
+      if (localStorage.getItem(STORAGE_KEY) === token) logout();
+      else window.location.reload();
+    });
     const stored = IN_CLAUDE ? 'signed in to Claude' : localStorage.getItem(STORAGE_KEY);
     if (!stored) {
       setLoading(false);
@@ -21,20 +27,24 @@ export function AuthProvider({ children }) {
     api
       .getMe()
       .then((data) => setUser(data.user))
-      .catch((err) => {
-        // Only a rejected token should sign someone out, not a sleeping server.
-        if (err.status !== 401) return;
-        logout();
-      })
+      .catch(() => {}) // A rejected sign-in is handled above, and a sleeping server shouldn't log anyone out.
       .finally(() => setLoading(false));
   }, []);
 
-  function applySession(token, user) {
-    forgetSavedAnswers();
+  function keepToken(token) {
     localStorage.setItem(STORAGE_KEY, token);
     setAuthToken(token);
+  }
+
+  function applySession(token, user) {
+    forgetSavedAnswers();
+    keepToken(token);
     setUser(user);
   }
+
+  /** Both log out every other device, so this one gets a new sign-in. */
+  const changePassword = async (current, next) => keepToken((await api.changePassword(current, next)).token);
+  const signOutOthers = async () => keepToken((await api.signOutOthers()).token);
 
   async function signup(payload) {
     const data = await api.signup(payload);
@@ -54,6 +64,7 @@ export function AuthProvider({ children }) {
   function logout() {
     forgetSavedAnswers();
     forgetGeminiKey();
+    stopReminding().catch(console.error);
     localStorage.removeItem(STORAGE_KEY);
     setAuthToken(null);
     setUser(null);
@@ -66,7 +77,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, loginWithGoogle, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, loginWithGoogle, logout, refreshUser, changePassword, signOutOthers }}>
       {children}
     </AuthContext.Provider>
   );

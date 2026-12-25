@@ -19,7 +19,7 @@ const router = express.Router();
 const wrap = (handler) => (req, res, next) => handler(req, res, next).catch(next);
 
 router.use((req, res, next) => {
-  for (const field of ['email', 'password', 'name', 'token', 'credential']) {
+  for (const field of ['email', 'password', 'currentPassword', 'name', 'token', 'credential']) {
     const value = req.body?.[field];
     if (value != null && typeof value !== 'string') {
       return res.status(400).json({ error: `${field} must be text` });
@@ -27,6 +27,12 @@ router.use((req, res, next) => {
   }
   next();
 });
+
+/** Logs out every device this person used, and returns a new sign-in for the one asking. */
+function signOutOthers(userId) {
+  const user = db.prepare('UPDATE users SET session_version = session_version + 1 WHERE id = ? RETURNING *').get(userId);
+  return { token: signToken(user) };
+}
 
 const googleClient = process.env.GOOGLE_CLIENT_ID
   ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
@@ -193,7 +199,32 @@ router.post('/reset-password', wrap(async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, 10);
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId);
+  signOutOthers(userId);
   res.json({ message: 'Password updated' });
 }));
+
+router.post('/change-password', requireAuth, wrap(async (req, res) => {
+  const { currentPassword, password } = req.body;
+  if (!currentPassword || !password) {
+    return res.status(400).json({ error: 'Fill in both passwords.' });
+  }
+  if (!req.user.password_hash) {
+    return res.status(400).json({ error: 'You log in with Google, so there is no password to change.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  }
+  if (!(await bcrypt.compare(currentPassword, req.user.password_hash))) {
+    return res.status(403).json({ error: "That isn't your current password." });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, req.user.id);
+  res.json(signOutOthers(req.user.id));
+}));
+
+router.post('/sign-out-others', requireAuth, (req, res) => {
+  res.json(signOutOthers(req.user.id));
+});
 
 export default router;

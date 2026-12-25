@@ -56,7 +56,7 @@ export default function InstallApp({ canDismiss = false }) {
   }
 
   return (
-    <section data-tone="3" className="panel p-5 sm:p-7">
+    <section data-tone="3" className="panel p-5 print:hidden sm:p-7">
       <h2 className="text-xl font-bold">{done ? 'NutriMetric is installed' : isPhone ? 'Get the app on this phone' : 'Get the app on this computer'}</h2>
       {done ? (
         <p className="mt-1">Open it from your {isPhone ? 'home screen' : 'apps'}, like any other app.</p>

@@ -24,7 +24,11 @@ const FRACTIONS = [
   [0.75, '¾'],
   [1, ''],
 ];
-const PLURALS = { cup: 'cups', can: 'cans', head: 'heads', bunch: 'bunches', scoop: 'scoops' };
+const PLURALS = {
+  cup: 'cups', can: 'cans', head: 'heads', bunch: 'bunches', scoop: 'scoops', package: 'packages', pack: 'packs', bag: 'bags', box: 'boxes',
+  bottle: 'bottles', carton: 'cartons', jar: 'jars', tub: 'tubs', container: 'containers', stick: 'sticks', loaf: 'loaves', slice: 'slices',
+  pint: 'pints', quart: 'quarts', gallon: 'gallons',
+};
 
 /** 1.5 + "cup" -> "1½ cups"; "each" is dropped because the count says it all. */
 export function formatAmount(quantity, unit) {

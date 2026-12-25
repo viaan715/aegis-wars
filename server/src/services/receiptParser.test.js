@@ -42,6 +42,17 @@ describe('parseReceipt', () => {
     expect(byName['frozen pizza'].location).toBe('freezer');
   });
 
+  it('keeps the size when the receipt shows one', () => {
+    const { items } = parseReceipt('MILK 1 GAL 3.49\n2 OAT MILK 64 FL OZ 7.00\n2.5 LB GROUND TURKEY 9.98\nAVOCADO 2 LB 5.00\nSODA 2 L 1.50');
+    expect(items.map((i) => [i.name, i.quantity, i.unit])).toEqual([
+      ['milk', 1, 'gallon'],
+      ['oat milk', 128, 'fl oz'],
+      ['ground turkey', 2.5, 'lb'],
+      ['avocado', 1, 'each'],
+      ['soda 2 l', 1, 'package'],
+    ]);
+  });
+
   it('returns an empty draft for unreadable text', () => {
     expect(parseReceipt('~~ ..\n99/99/2026')).toEqual({ store: '', purchasedOn: null, total: null, items: [] });
   });

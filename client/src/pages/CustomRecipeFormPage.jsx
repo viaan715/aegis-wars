@@ -92,7 +92,7 @@ export default function CustomRecipeFormPage() {
               id="r-meal"
               value={mealType}
               onChange={(e) => setMealType(e.target.value)}
-              className="mt-1 w-full field capitalize"
+              className="mt-1 w-full field pr-8 capitalize"
             >
               {MEAL_TYPES.map((mt) => (
                 <option key={mt} value={mt}>
@@ -118,7 +118,7 @@ export default function CustomRecipeFormPage() {
         <div>
           <h2 className="font-display text-xl font-bold">Dietary tags (optional)</h2>
           <p className="mt-1 text-sm text-muted">Only tick what's true. The recipe can show up in any plan with these diets.</p>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
             {allDiets.map((diet) => (
               <label key={diet} className="flex min-h-[40px] cursor-pointer items-center gap-2">
                 <input type="checkbox" checked={diets.includes(diet)} onChange={() => toggleDiet(diet)} className="h-5 w-5 accent-link" />
@@ -129,7 +129,7 @@ export default function CustomRecipeFormPage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
             <h2 className="font-display text-xl font-bold">Ingredients</h2>
             <button
               type="button"
@@ -197,7 +197,7 @@ export default function CustomRecipeFormPage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
             <h2 className="font-display text-xl font-bold">Instructions</h2>
             <button
               type="button"

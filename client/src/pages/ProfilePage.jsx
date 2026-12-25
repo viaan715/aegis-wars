@@ -5,6 +5,7 @@ import { api, forgetSavedAnswers } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import InstallApp from '../components/InstallApp.jsx';
 import KitchenSection from '../components/KitchenSection.jsx';
+import SecuritySection from '../components/SecuritySection.jsx';
 import { tone } from '../theme/colors.js';
 
 export default function ProfilePage() {
@@ -13,6 +14,7 @@ export default function ProfilePage() {
   const [diets, setDiets] = useState([]);
   const [selectedDiets, setSelectedDiets] = useState(user.dietRestrictions);
   const [householdSize, setHouseholdSize] = useState(user.householdSize);
+  const [calorieGoal, setCalorieGoal] = useState(user.calorieGoal ?? '');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
@@ -39,7 +41,11 @@ export default function ProfilePage() {
     e.preventDefault();
     setError('');
     try {
-      await api.updateMe({ householdSize: Number(householdSize), dietRestrictions: selectedDiets });
+      await api.updateMe({
+        householdSize: Number(householdSize),
+        dietRestrictions: selectedDiets,
+        calorieGoal: calorieGoal === '' ? null : Number(calorieGoal),
+      });
       await refreshUser();
       setSaved(true);
     } catch (err) {
@@ -73,6 +79,29 @@ export default function ProfilePage() {
               setHouseholdSize(e.target.value);
             }}
             className="field mt-2 block w-24 text-lg"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="calorie-goal" data-tone="4" className="toned font-display text-xl font-bold">
+            Your daily calorie goal
+          </label>
+          <p id="calorie-goal-help" className="mt-1 text-sm text-muted">
+            Leave it empty for no goal. Most adults need between 1,600 and 3,000 calories a day. It’s only for you, and
+            shows as a dashed line on each day’s jug.
+          </p>
+          <input
+            id="calorie-goal"
+            aria-describedby="calorie-goal-help"
+            type="number"
+            min={800}
+            max={6000}
+            value={calorieGoal}
+            onChange={(e) => {
+              setSaved(false);
+              setCalorieGoal(e.target.value);
+            }}
+            className="field mt-2 block w-28 text-lg"
           />
         </div>
 
@@ -121,6 +150,7 @@ export default function ProfilePage() {
       <InstallApp />
 
       {!IN_CLAUDE && <KitchenSection onLeave={handleLeave} />}
+      {!IN_CLAUDE && <SecuritySection />}
 
       {!IN_CLAUDE && (
         <button
