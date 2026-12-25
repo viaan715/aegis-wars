@@ -23,6 +23,7 @@ for delivery.
   meals that share ingredients and use what's at home, which halves the grocery list.
 - **Swap meals** — regenerate a single meal slot without redoing the whole week.
 - **Favorites** — star recipes so they're prioritized in future plans.
+- **Printing** — the week and the grocery list print without menus and buttons, in light colours.
 - **Nutrition dashboard** — daily and weekly calorie/protein/carb/fat totals, and an optional
   daily calorie goal per person.
 - **Fridge, freezer and pantry** — track what's at home and where it's kept. It comes off the

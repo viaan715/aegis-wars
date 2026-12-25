@@ -18,7 +18,7 @@ export default function NutritionSummary({ nutrition }) {
   if (!nutrition) return null;
 
   return (
-    <section className="panel p-5 sm:p-7">
+    <section className="panel break-inside-avoid p-5 sm:p-7">
       <h2 className="text-2xl font-bold">Nutrition for one person</h2>
       <p className="mt-1 max-w-prose text-muted">
         Counts one serving of every meal in the plan.

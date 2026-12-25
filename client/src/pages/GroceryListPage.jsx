@@ -18,7 +18,7 @@ function Row({ name, amount, checked, notes, onToggle, onRemove }) {
         </span>
       </label>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Remove ${name}`} className="ml-1 h-11 w-9 text-xl text-muted hover:text-ink">
+        <button type="button" onClick={onRemove} aria-label={`Remove ${name}`} className="ml-1 h-11 w-9 text-xl text-muted hover:text-ink print:hidden">
           &times;
         </button>
       )}

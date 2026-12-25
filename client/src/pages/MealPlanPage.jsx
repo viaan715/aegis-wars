@@ -54,7 +54,7 @@ export default function MealPlanPage() {
   if (loading) return <p className="text-muted">Loading your plan…</p>;
 
   const controls = (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-end gap-3 print:hidden">
       <label className="label min-w-[9rem] flex-1 sm:flex-none">
         Focus on
         <select value={template} onChange={(e) => setTemplate(e.target.value)} className="field mt-1 block w-full pr-8 font-normal">

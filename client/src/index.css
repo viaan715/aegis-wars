@@ -44,40 +44,42 @@
    * Promptly's colours: charcoal, steel panels, one gold button, and words in many colours.
    * Promptly picks each word's colour at random; here it goes by place or meal, so it stays put.
    */
-  :root.dark {
-    color-scheme: dark;
-    --ground: 27 30 36; /* #1b1e24 */
-    --panel: 38 42 50; /* #262a32 */
-    --field: 27 30 36; /* #1b1e24 */
-    --bar: 27 30 36; /* #1b1e24 */
-    --on-bar: 243 238 228; /* #f3eee4 */
-    --flood: 47 51 60; /* #2f333c */
-    --on-flood: 243 238 228; /* #f3eee4 */
-    --mark: 224 184 102; /* #e0b866 */
-    --glass: 110 117 131; /* #6e7583 */
-    --banner: 47 51 60; /* #2f333c */
-    --line: 58 63 74; /* #3a3f4a */
-    --control: 138 143 155; /* #8a8f9b */
-    --ink: 243 238 228; /* #f3eee4 */
-    --muted: 207 201 188; /* #cfc9bc */
-    --link: 143 180 209; /* #8fb4d1 */
-    --tint: 49 59 72; /* #313b48 */
-    --primary: 201 154 70; /* #c99a46 */
-    --primary-hover: 224 184 102; /* #e0b866 */
-    --on-primary: 27 30 36; /* #1b1e24 */
-    --yolk: 201 154 70; /* #c99a46 */
-    --yolk-hover: 224 184 102; /* #e0b866 */
-    --on-yolk: 27 30 36; /* #1b1e24 */
-    --tomato: 242 139 116; /* #f28b74 */
-    --error: 74 42 36; /* #4a2a24 */
-    --on-error: 255 201 187; /* #ffc9bb */
-    --breakfast-bg: #3b362d; --breakfast-text: #e8c86b; --breakfast-dot: #bd8b33;
-    --lunch-bg: #25403b; --lunch-text: #7fd4c8; --lunch-dot: #2f9e80;
-    --dinner-bg: #3a313d; --dinner-text: #e2a9e0; --dinner-dot: #9a4f94;
-    --snack-bg: #2a394a; --snack-text: #a8b8e8; --snack-dot: #4b98dc;
-    --temper: linear-gradient(90deg, #d9b36c, #c99a46 30%, #a8703e 55%, #7a5570 78%, #4a6c8c);
-    --tone-0: #e8c86b; --tone-1: #8fb4d1; --tone-2: #f0a898; --tone-3: #8ed6a8;
-    --tone-4: #e2a9e0; --tone-5: #a8b8e8; --tone-6: #7fd4c8; --tone-7: #c9c9e8;
+  @media screen {
+    :root.dark {
+      color-scheme: dark;
+      --ground: 27 30 36; /* #1b1e24 */
+      --panel: 38 42 50; /* #262a32 */
+      --field: 27 30 36; /* #1b1e24 */
+      --bar: 27 30 36; /* #1b1e24 */
+      --on-bar: 243 238 228; /* #f3eee4 */
+      --flood: 47 51 60; /* #2f333c */
+      --on-flood: 243 238 228; /* #f3eee4 */
+      --mark: 224 184 102; /* #e0b866 */
+      --glass: 110 117 131; /* #6e7583 */
+      --banner: 47 51 60; /* #2f333c */
+      --line: 58 63 74; /* #3a3f4a */
+      --control: 138 143 155; /* #8a8f9b */
+      --ink: 243 238 228; /* #f3eee4 */
+      --muted: 207 201 188; /* #cfc9bc */
+      --link: 143 180 209; /* #8fb4d1 */
+      --tint: 49 59 72; /* #313b48 */
+      --primary: 201 154 70; /* #c99a46 */
+      --primary-hover: 224 184 102; /* #e0b866 */
+      --on-primary: 27 30 36; /* #1b1e24 */
+      --yolk: 201 154 70; /* #c99a46 */
+      --yolk-hover: 224 184 102; /* #e0b866 */
+      --on-yolk: 27 30 36; /* #1b1e24 */
+      --tomato: 242 139 116; /* #f28b74 */
+      --error: 74 42 36; /* #4a2a24 */
+      --on-error: 255 201 187; /* #ffc9bb */
+      --breakfast-bg: #3b362d; --breakfast-text: #e8c86b; --breakfast-dot: #bd8b33;
+      --lunch-bg: #25403b; --lunch-text: #7fd4c8; --lunch-dot: #2f9e80;
+      --dinner-bg: #3a313d; --dinner-text: #e2a9e0; --dinner-dot: #9a4f94;
+      --snack-bg: #2a394a; --snack-text: #a8b8e8; --snack-dot: #4b98dc;
+      --temper: linear-gradient(90deg, #d9b36c, #c99a46 30%, #a8703e 55%, #7a5570 78%, #4a6c8c);
+      --tone-0: #e8c86b; --tone-1: #8fb4d1; --tone-2: #f0a898; --tone-3: #8ed6a8;
+      --tone-4: #e2a9e0; --tone-5: #a8b8e8; --tone-6: #7fd4c8; --tone-7: #c9c9e8;
+    }
   }
   /* A place's colour for .toned words and headings. */
   [data-tone='0'] { --tone: var(--tone-0); }
@@ -218,5 +220,23 @@
   *::after {
     transition-duration: 0.001ms !important;
     animation: none !important;
+  }
+}
+
+/* Paper gets the light colours, and only what is worth reading there. */
+@media print {
+  header,
+  nav,
+  form,
+  .btn-primary,
+  .btn-secondary {
+    display: none !important; /* their own classes say flex or grid */
+  }
+  .vessel,
+  .swatch {
+    print-color-adjust: exact;
+  }
+  .vessel-pour {
+    animation: none;
   }
 }

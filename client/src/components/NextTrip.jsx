@@ -50,7 +50,7 @@ export default function NextTrip({ trip, count, text, onChange }) {
     upcoming && new Date(`${upcoming}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <section className="panel p-5 sm:p-7">
+    <section className="panel p-5 print:hidden sm:p-7">
       <h2 className="text-2xl font-bold">{upcoming ? `Shopping on ${savedDay}` : 'When are you shopping next?'}</h2>
       <p role="status" className="mt-1">
         {upcoming && `${count} ${count === 1 ? 'thing' : 'things'} to buy. `}
