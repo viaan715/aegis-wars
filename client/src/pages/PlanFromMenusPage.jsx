@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import ConnectGemini from '../components/ConnectGemini.jsx';
@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import useKnownIngredients from '../hooks/useKnownIngredients.js';
 import { mealTypeColor } from '../theme/colors.js';
 import { geminiKey, planFromMenus, toJpeg, writeRecipes } from '../utils/gemini.js';
+import { savedMenus, saveMenus } from '../utils/menuPhotos.js';
 import { dishKey } from '../utils/menuPlan.js';
 import { DAYS } from '../utils/week.js';
 
@@ -67,12 +68,32 @@ export default function PlanFromMenusPage() {
   const navigate = useNavigate();
   const known = useKnownIngredients();
   const [connected, setConnected] = useState(() => Boolean(geminiKey()));
-  const [photos, setPhotos] = useState([]);
+  const [photos, setPhotos] = useState(null); // null until the ones from last time are read
+  const kept = useRef(null);
+  const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState('');
   const [week, setWeek] = useState(null);
   const written = useRef([]); // recipes from Gemini that aren't saved yet, so trying again only asks for the rest
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    savedMenus()
+      .catch(() => [])
+      .then((saved) => {
+        kept.current = saved;
+        setPhotos(saved);
+        setAdding(!saved.length);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (photos === kept.current) return; // nothing has changed, and if reading them failed they may still be there
+    saveMenus(photos).catch((err) => {
+      console.error('Menus:', err);
+      setError("Your photos can't be kept on this device, so you'll have to add them again next time.");
+    });
+  }, [photos]);
 
   async function attempt(what, action) {
     setError('');
@@ -90,6 +111,7 @@ export default function PlanFromMenusPage() {
     setError('');
     try {
       const jpeg = await toJpeg(photo);
+      setAdding(true);
       setPhotos((prev) => [...prev, jpeg].slice(0, MOST_PHOTOS));
     } catch (err) {
       setError(err.message);
@@ -98,7 +120,9 @@ export default function PlanFromMenusPage() {
 
   const readMenus = () =>
     attempt('Gemini is reading your menus…', async () => {
-      const meals = await planFromMenus(photos, { message: message.trim(), diets: user.dietRestrictions });
+      const { items } = await api.getCurrentMealPlan();
+      const had = [...new Set(items.flatMap((i) => i.recipe?.name ?? []))];
+      const meals = await planFromMenus(photos, { message: message.trim(), diets: user.dietRestrictions, had });
       if (!meals.some((m) => m.dish)) throw new Error("Gemini couldn't read any dishes in those photos. Try again from closer, with more light.");
       setWeek(meals);
     });
@@ -128,6 +152,7 @@ export default function PlanFromMenusPage() {
     });
 
   if (!connected) return <ConnectGemini onDone={() => setConnected(true)} />;
+  if (!photos) return null;
 
   if (busy) {
     return (
@@ -214,7 +239,17 @@ export default function PlanFromMenusPage() {
           ))}
         </ul>
       )}
-      {photos.length < MOST_PHOTOS && (
+      {photos.length > 0 && (
+        <p className="text-sm text-muted">
+          Your photos stay on this device for next time, until you remove them or log out. If a menu changes, remove its photo and add a new one.
+        </p>
+      )}
+      {!adding && photos.length > 0 && photos.length < MOST_PHOTOS && (
+        <button type="button" onClick={() => setAdding(true)} className="btn-secondary">
+          Add a photo
+        </button>
+      )}
+      {(adding || !photos.length) && photos.length < MOST_PHOTOS && (
         <PhotoCamera
           multiple
           hint={photos.length ? 'Add the next menu, or carry on below.' : 'Photograph one menu at a time, close enough to read it.'}
