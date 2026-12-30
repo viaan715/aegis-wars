@@ -1,8 +1,11 @@
-// Asks Google's Gemini what food is at home or on a receipt. It is called straight from this device with the
+// Asks Google's Gemini what food is at home, on a receipt or on a family's menus. It is called straight from this device with the
 // person's own key, so neither the key nor the photo goes through NutriMetric's server.
+import { MENU_SCHEMA, menuPrompt, RECIPES_SCHEMA, recipesPrompt, toRecipes, toWeek } from './menuPlan.js';
 import { RECEIPT_SCHEMA, receiptPrompt, toDraft } from './receiptDraft.js';
 
-const MODEL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest';
+const MODELS = 'https://generativelanguage.googleapis.com/v1beta/models';
+const MODEL = `${MODELS}/gemini-flash-latest`;
+const SPARE = `${MODELS}/gemini-flash-lite-latest`; // has free tries of its own, for when the first is used up or busy
 const KEY = 'plately-gemini-key';
 const RECEIPTS = 'plately-gemini-receipts';
 const PLACES = ['fridge', 'freezer', 'pantry'];
@@ -24,7 +27,7 @@ async function call(url, key, body) {
       method: body ? 'POST' : 'GET',
       headers: { 'x-goog-api-key': key, ...(body && { 'Content-Type': 'application/json' }) },
       body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(90 * 1000),
+      signal: AbortSignal.timeout(150 * 1000),
     });
   } catch (err) {
     console.error('Gemini:', err);
@@ -32,6 +35,7 @@ async function call(url, key, body) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
+  if (url.startsWith(MODEL) && body && (res.status === 429 || res.status >= 500)) return call(url.replace(MODEL, SPARE), key, body);
   console.error('Gemini:', res.status, data.error?.message);
   if ([401, 403].includes(res.status) || data.error?.details?.some((d) => d.reason === 'API_KEY_INVALID')) {
     throw new Error("Google doesn't accept this key. Copy it again, or make a new one.");
@@ -47,7 +51,7 @@ export async function saveGeminiKey(key) {
 }
 
 /** A smaller copy, which also leaves out where and when the photo was taken. */
-async function toJpeg(photo) {
+export async function toJpeg(photo) {
   let image;
   try {
     image = await createImageBitmap(photo);
@@ -133,10 +137,9 @@ export function toChanges(reply, stock) {
   };
 }
 
-/** Asks one question, with or without a photo (canvas or file), and gives the answer to `check`. */
-async function ask(question, schema, photo, check) {
-  const parts = [{ text: question }];
-  if (photo) parts.unshift({ inlineData: { mimeType: 'image/jpeg', data: await toJpeg(photo) } });
+/** Asks one question about some photos (from toJpeg), or none, and gives the answer to `check`. */
+async function ask(question, schema, photos, check) {
+  const parts = [...photos.map((data) => ({ inlineData: { mimeType: 'image/jpeg', data } })), { text: question }];
   const reply = await call(`${MODEL}:generateContent`, geminiKey(), {
     contents: [{ role: 'user', parts }],
     generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema },
@@ -151,7 +154,21 @@ async function ask(question, schema, photo, check) {
 }
 
 /** Pass a `photo` or a `message`. `known` has the ingredient names in recipes as its keys. */
-export const askGemini = ({ photo, message, stock, known }) =>
-  ask(prompt({ message, stock, known }), SCHEMA, photo, (answer) => toChanges(answer, stock));
+export const askGemini = async ({ photo, message, stock, known }) =>
+  ask(prompt({ message, stock, known }), SCHEMA, photo ? [await toJpeg(photo)] : [], (answer) => toChanges(answer, stock));
 
-export const readReceiptWithGemini = (photo, known) => ask(receiptPrompt(known), RECEIPT_SCHEMA, photo, toDraft);
+export const readReceiptWithGemini = async (photo, known) => ask(receiptPrompt(known), RECEIPT_SCHEMA, [await toJpeg(photo)], toDraft);
+
+export const planFromMenus = (photos, wishes) => ask(menuPrompt(wishes), MENU_SCHEMA, photos, toWeek);
+
+const AT_ONCE = 14; // few enough to answer within a minute, and many enough that a week takes two of the free tries
+
+/** Writes recipes for `dishes`. Gives those it got, even if some failed, and the first thing that went wrong. */
+export async function writeRecipes({ dishes, people, ...rest }) {
+  const parts = [];
+  for (let i = 0; i < dishes.length; i += AT_ONCE) parts.push(dishes.slice(i, i + AT_ONCE));
+  const answers = await Promise.allSettled(
+    parts.map((part) => ask(recipesPrompt({ dishes: part, people, ...rest }), RECIPES_SCHEMA, [], (answer) => toRecipes(answer, part, people)))
+  );
+  return { recipes: answers.flatMap((a) => a.value ?? []), error: answers.find((a) => a.reason)?.reason };
+}

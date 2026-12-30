@@ -35,6 +35,11 @@ for delivery.
   connects their own free key from Google AI Studio (18 or older). The key stays in their browser, which
   calls Gemini directly (`client/src/utils/gemini.js`); nobody else can use it, and it never belongs
   in this repository. On Google's free plan, photos and messages can be used to improve its products.
+- **Plan from your own menus** — photograph menus you have on paper, one per meal. Gemini reads them and
+  picks a week, you check it and swap dishes, and it writes a recipe for each dish the kitchen has none
+  for yet (`client/src/utils/menuPlan.js`). The recipes are kept with your own, so the grocery list and
+  the calories work, and the next week only asks for new dishes. The photos and menus aren't stored.
+  When the main model's free tries are used up, the smaller one answers instead.
 - **What you can make** — a chart on the Fridge page with up to three breakfasts, lunches and
   dinners that use the most of what's at home, and what each one still needs. It follows
   your diets and household size.

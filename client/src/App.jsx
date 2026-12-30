@@ -13,6 +13,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import JoinPage from './pages/JoinPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import MealPlanPage from './pages/MealPlanPage.jsx';
+import PlanFromMenusPage from './pages/PlanFromMenusPage.jsx';
 import MealPlanHistoryPage from './pages/MealPlanHistoryPage.jsx';
 import MealPlanHistoryDetailPage from './pages/MealPlanHistoryDetailPage.jsx';
 import GroceryListPage from './pages/GroceryListPage.jsx';
@@ -87,6 +88,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MealPlanPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/plan/menus"
+            element={
+              <ProtectedRoute>
+                <PlanFromMenusPage />
               </ProtectedRoute>
             }
           />

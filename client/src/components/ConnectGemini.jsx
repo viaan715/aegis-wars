@@ -25,7 +25,7 @@ export default function ConnectGemini({ onDone }) {
       <div>
         <h1 className="page-title">Connect Gemini</h1>
         <p className="mt-1 text-muted">
-          Gemini is Google’s AI. It can look at a photo of your fridge, or read a message from you, and update your kitchen. You only set it up once.
+          Gemini is Google’s AI. It can update your kitchen from a photo or a message, and plan a week from photos of your own menus. You only set it up once.
         </p>
       </div>
       <form onSubmit={handleSubmit} data-tone="3" className="panel space-y-4 p-5 sm:p-7">

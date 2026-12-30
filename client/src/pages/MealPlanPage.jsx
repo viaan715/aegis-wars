@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { IN_CLAUDE } from '../claudePage.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import InstallApp from '../components/InstallApp.jsx';
 import Vessel from '../components/Vessel.jsx';
@@ -68,6 +69,11 @@ export default function MealPlanPage() {
       <button type="button" onClick={handleGenerate} disabled={generating} className={mealPlan ? 'btn-secondary' : 'btn-primary'}>
         {generating ? 'Planning…' : mealPlan ? 'Plan a new week' : 'Plan my week'}
       </button>
+      {!IN_CLAUDE && (
+        <Link to="/plan/menus" className="link flex min-h-[44px] items-center">
+          Plan from your own menus
+        </Link>
+      )}
     </div>
   );
 
