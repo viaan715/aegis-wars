@@ -1,10 +1,10 @@
 import express from 'express';
 import db from '#db';
 import { requireAuth } from '../middleware/auth.js';
-import { generatePlan, generateSingleMeal, MEAL_TYPES, TEMPLATES } from '../services/mealPlanGenerator.js';
+import { DAYS_PER_WEEK, generatePlan, generateSingleMeal, MEAL_TYPES, TEMPLATES } from '../services/mealPlanGenerator.js';
 import { summarizeNutrition } from '../services/groceryListBuilder.js';
 import { getCurrentPlan, getPlanById, getPlanHistory, serializeItems } from '../services/planAccess.js';
-import { getCustomRecipesForUser } from '../services/customRecipes.js';
+import { createCustomRecipe, getCustomRecipesForUser, validateCustomRecipeInput } from '../services/customRecipes.js';
 import { getRatingsMapForUser } from '../services/ratings.js';
 import { getFoodAtHome } from '../services/stock.js';
 
@@ -36,6 +36,60 @@ function planSummary(plan) {
   return { id: plan.id, weekStartDate: plan.week_start_date, householdSize: plan.household_size };
 }
 
+/** Saves a week for a kitchen, and gives the reply that shows it. A meal without a recipeId is an empty one. */
+function savePlan(kitchen, today, items) {
+  const insertItem = db.prepare(
+    'INSERT INTO meal_plan_items (meal_plan_id, day_index, meal_type, recipe_id, servings_multiplier) VALUES (?, ?, ?, ?, ?)'
+  );
+  db.transaction(() => {
+    const result = db
+      .prepare('INSERT INTO meal_plans (user_id, week_start_date, household_size) VALUES (?, ?, ?)')
+      .run(kitchen.id, upcomingMonday(today), kitchen.household_size);
+    for (const item of items) {
+      insertItem.run(result.lastInsertRowid, item.dayIndex, item.mealType, item.recipeId ?? '', item.servingsMultiplier); // '' = empty slot; the column is NOT NULL
+    }
+  })();
+
+  const customRecipes = getCustomRecipesForUser(kitchen.id);
+  const { plan, items: dbItems } = getCurrentPlan(kitchen.id);
+  return {
+    mealPlan: planSummary(plan),
+    items: serializeItems(dbItems, customRecipes),
+    nutrition: summarizeNutrition(toGeneratorItems(dbItems), customRecipes),
+  };
+}
+
+const nameKey = (name) => String(name ?? '').trim().toLowerCase();
+
+/** Saves a week the person chose: `meals` names a dish for each slot, and `recipes` has those the kitchen has no recipe for yet. */
+router.post('/', requireAuth, (req, res) => {
+  const { meals, recipes, today } = req.body || {};
+  if (!Array.isArray(meals) || !Array.isArray(recipes)) return res.status(400).json({ error: 'meals and recipes must be lists' });
+
+  let added;
+  try {
+    added = recipes.map((recipe) => validateCustomRecipeInput(recipe ?? {}));
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  const recipeFor = new Map(getCustomRecipesForUser(req.kitchen.id).map((r) => [nameKey(r.name), r]));
+  const fresh = new Map(added.map((r) => [nameKey(r.name), r]).filter(([name]) => !recipeFor.has(name)));
+
+  const dishes = meals.filter((m) => nameKey(m?.dish));
+  if (dishes.length === 0) return res.status(400).json({ error: 'Pick at least one meal.' });
+  const missing = dishes.find((m) => !recipeFor.has(nameKey(m.dish)) && !fresh.has(nameKey(m.dish)));
+  if (missing) return res.status(400).json({ error: `There is no recipe for "${missing.dish}" yet.` });
+
+  for (const [name, recipe] of fresh) recipeFor.set(name, createCustomRecipe(req.kitchen.id, recipe));
+  const items = Array.from({ length: DAYS_PER_WEEK }, (_, dayIndex) =>
+    MEAL_TYPES.map((mealType) => {
+      const recipe = recipeFor.get(nameKey(dishes.find((m) => m.dayIndex === dayIndex && m.mealType === mealType)?.dish));
+      return { dayIndex, mealType, recipeId: recipe?.id, servingsMultiplier: recipe ? req.kitchen.household_size / recipe.baseServings : 1 };
+    })
+  ).flat();
+  res.status(201).json(savePlan(req.kitchen, today, items));
+});
+
 router.post('/generate', requireAuth, (req, res) => {
   const { template, today } = req.body || {};
   if (template && !TEMPLATES.includes(template)) {
@@ -51,27 +105,7 @@ router.post('/generate', requireAuth, (req, res) => {
   const atHome = getFoodAtHome(req.kitchen.id).keys();
 
   const items = generatePlan({ diets, favoriteRecipeIds, householdSize, customRecipes, ratings, template, atHome });
-
-  const insertPlan = db.prepare(
-    'INSERT INTO meal_plans (user_id, week_start_date, household_size) VALUES (?, ?, ?)'
-  );
-  const insertItem = db.prepare(
-    'INSERT INTO meal_plan_items (meal_plan_id, day_index, meal_type, recipe_id, servings_multiplier) VALUES (?, ?, ?, ?, ?)'
-  );
-
-  db.transaction(() => {
-    const result = insertPlan.run(req.kitchen.id, upcomingMonday(today), householdSize);
-    for (const item of items) {
-      insertItem.run(result.lastInsertRowid, item.dayIndex, item.mealType, item.recipeId ?? '', item.servingsMultiplier); // '' = empty slot; the column is NOT NULL
-    }
-  })();
-
-  const { plan, items: dbItems } = getCurrentPlan(req.kitchen.id);
-  res.status(201).json({
-    mealPlan: planSummary(plan),
-    items: serializeItems(dbItems, customRecipes),
-    nutrition: summarizeNutrition(toGeneratorItems(dbItems), customRecipes),
-  });
+  res.status(201).json(savePlan(req.kitchen, today, items));
 });
 
 router.get('/current', requireAuth, (req, res) => {

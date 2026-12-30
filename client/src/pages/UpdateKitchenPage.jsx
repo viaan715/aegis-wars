@@ -196,6 +196,12 @@ export default function UpdateKitchenPage() {
               Send to Gemini
             </button>
           </form>
+          <p>
+            Do you have menus on paper?{' '}
+            <Link to="/plan/menus" className="link">
+              Plan a week from them
+            </Link>
+          </p>
           <button
             type="button"
             onClick={() => {

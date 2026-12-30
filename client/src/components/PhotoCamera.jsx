@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { IN_CLAUDE } from '../claudePage.js';
 
-/** Live camera view plus a photo upload. Calls onPhoto with a canvas or file. */
-export default function PhotoCamera({ hint, note, onPhoto, onSkip }) {
+/** Live camera view plus a photo upload. Calls onPhoto with a canvas or file, once for each if `multiple`. */
+export default function PhotoCamera({ hint, note, onPhoto, onSkip, multiple = false }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [live, setLive] = useState(false);
@@ -47,6 +47,7 @@ export default function PhotoCamera({ hint, note, onPhoto, onSkip }) {
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     stop();
+    setLive(false);
     onPhoto(canvas);
   }
 
@@ -71,8 +72,18 @@ export default function PhotoCamera({ hint, note, onPhoto, onSkip }) {
           </button>
         )}
         <label className="btn-secondary cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-link">
-          Choose a photo
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files[0] && onPhoto(e.target.files[0])} />
+          {multiple ? 'Choose photos' : 'Choose a photo'}
+          <input
+            type="file"
+            accept="image/*"
+            multiple={multiple}
+            className="sr-only"
+            onChange={(e) => {
+              const files = [...e.target.files];
+              e.target.value = ''; // so the same photo can be chosen again
+              files.forEach(onPhoto);
+            }}
+          />
         </label>
         {onSkip && (
           <button type="button" onClick={onSkip} className="link min-h-[44px]">

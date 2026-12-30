@@ -84,6 +84,8 @@ export const api = {
   // The server can't know what day it is where the person is.
   generateMealPlan: (template) =>
     request('/mealplans/generate', { method: 'POST', body: { template, today: new Date().toLocaleDateString('en-CA') } }),
+  saveMealPlan: (meals, recipes) =>
+    request('/mealplans', { method: 'POST', body: { meals, recipes, today: new Date().toLocaleDateString('en-CA') } }),
   getCurrentMealPlan: () => request('/mealplans/current'),
   getMealPlanHistory: () => request('/mealplans/history'),
   getMealPlanById: (id) => request(`/mealplans/${id}`),
