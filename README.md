@@ -38,8 +38,9 @@ for delivery.
 - **Plan from your own menus** — photograph menus you have on paper, one per meal. Gemini reads them and
   picks a week, you check it and swap dishes, and it writes a recipe for each dish the kitchen has none
   for yet (`client/src/utils/menuPlan.js`). The recipes are kept with your own, so the grocery list and
-  the calories work, and the next week only asks for new dishes. The photos and menus aren't stored.
-  When the main model's free tries are used up, the smaller one answers instead.
+  the calories work, and the next week only asks for new dishes. The photos stay on the device for the
+  next week (`client/src/utils/menuPhotos.js`), until someone removes them or logs out, and never go
+  to NutriMetric's server. When the main model's free tries are used up, the smaller one answers instead.
 - **What you can make** — a chart on the Fridge page with up to three breakfasts, lunches and
   dinners that use the most of what's at home, and what each one still needs. It follows
   your diets and household size.

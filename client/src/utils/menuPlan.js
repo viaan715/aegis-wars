@@ -7,12 +7,13 @@ const UNITS = ['each', 'cup', 'tbsp', 'tsp', 'oz', 'lb', 'cloves', 'slices', 'st
 
 const dietRule = (diets) => (diets.length ? `- Everything they eat has to be ${diets.join(' and ')}. ` : '');
 
-export const menuPrompt = ({ message, diets }) => `The photos show a family's own menus: the dishes they like for each day of the week. Plan one week from them.
+/** `had` has the names of the dishes in their last plan. */
+export const menuPrompt = ({ message, diets, had }) => `The photos show a family's own menus: the dishes they like for each day of the week. Plan one week from them.
 
 Reply with 28 entries in meals: breakfast, lunch, dinner and snack for each of the seven days.
 - written has every dish on the menus for that day and that meal, from top to bottom. An evening snack is a snack.
 - dish is the one to cook. Take it from written. Over the week, pick different dishes, and don't always take the first one.
-- If written is empty, take a dish from the same meal on another day. If no menu is for that meal, dish is "".
+${had.length ? `- Their last week had these: ${JSON.stringify(had)}. Where written has another dish, take that one.\n` : ''}- If written is empty, take a dish from the same meal on another day. If no menu is for that meal, dish is "".
 - If a menu's title can't be seen, it is for the meal that the other menus leave out.
 - Leave out what is crossed out, and the names of restaurants.
 - Use the family's own names for dishes, in their language. Correct the spelling, and write out what they shortened.

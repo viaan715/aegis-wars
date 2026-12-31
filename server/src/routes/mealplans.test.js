@@ -54,8 +54,8 @@ describe("Gemini's replies", () => {
   });
 
   it('are asked to keep to the diets and wishes, only if there are any', () => {
-    expect(menuPrompt({ message: '', diets: [] })).not.toMatch(/has to be|also asks|undefined|false/);
-    expect(menuPrompt({ message: 'No eggs', diets: ['vegetarian'] })).toMatch(/has to be vegetarian[^]*"No eggs"/);
+    expect(menuPrompt({ message: '', diets: [], had: [] })).not.toMatch(/has to be|also asks|last week|undefined|false/);
+    expect(menuPrompt({ message: 'No eggs', diets: ['vegetarian'], had: ['Tacos'] })).toMatch(/last week had these: \["Tacos"\][^]*has to be vegetarian[^]*"No eggs"/);
   });
 });
 

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { api, forgetSavedAnswers, setAuthToken, whenLoggedOut } from '../api/client.js';
 import { IN_CLAUDE } from '../claudePage.js';
 import { forgetGeminiKey } from '../utils/gemini.js';
+import { forgetMenus } from '../utils/menuPhotos.js';
 import { stopReminding } from '../utils/reminders.js';
 
 const AuthContext = createContext(null);
@@ -64,6 +65,7 @@ export function AuthProvider({ children }) {
   function logout() {
     forgetSavedAnswers();
     forgetGeminiKey();
+    forgetMenus();
     stopReminding().catch(console.error);
     localStorage.removeItem(STORAGE_KEY);
     setAuthToken(null);
