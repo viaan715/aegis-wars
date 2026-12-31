@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import PasswordField from './PasswordField.jsx';
 
 /** Changing the password, and logging out a lost phone. */
 export default function SecuritySection() {
@@ -39,8 +40,6 @@ export default function SecuritySection() {
     attempt(signOutOthers, 'Every other device is logged out.');
   }
 
-  const field = 'field mt-1 block w-full max-w-sm font-normal';
-
   return (
     <section data-tone="5" className="panel space-y-4 p-5 sm:p-7">
       <div>
@@ -53,22 +52,27 @@ export default function SecuritySection() {
       {open && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <input type="email" hidden readOnly autoComplete="username" value={user.email} /> {/* so the browser saves it with the right account */}
-          <label className="label">
-            Current password
-            <input type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={field} />
-          </label>
-          <label className="label">
-            New password, at least 8 characters
-            <input
-              type="password"
-              required
-              minLength={8}
+          <div>
+            <label htmlFor="current-password" className="label">Current password</label>
+            <PasswordField
+              id="current-password"
+              autoComplete="current-password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              className="max-w-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="new-password" className="label">New password, at least 8 characters</label>
+            <PasswordField
+              id="new-password"
               autoComplete="new-password"
+              minLength={8}
               value={next}
               onChange={(e) => setNext(e.target.value)}
-              className={field}
+              className="max-w-sm"
             />
-          </label>
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" disabled={busy} className="btn-secondary">
               Save new password

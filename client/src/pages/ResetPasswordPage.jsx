@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -38,15 +39,12 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="auth-new-password" className="label">New password</label>
-              <input
-            id="auth-new-password"
-            autoComplete="new-password"
-                type="password"
-                required
+              <PasswordField
+                id="auth-new-password"
+                autoComplete="new-password"
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="field mt-1 w-full"
               />
               <p className="mt-1 text-sm text-muted">At least 8 characters.</p>
             </div>
