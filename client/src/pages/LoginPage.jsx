@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
@@ -60,14 +61,11 @@ export default function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <input
+          <PasswordField
             id="auth-password"
             autoComplete="current-password"
-            type="password"
-            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="field mt-1 w-full"
           />
         </div>
         {error && <p className="error" role="alert">{error}</p>}

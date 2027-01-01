@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function SignupPage() {
   const { signup, loginWithGoogle } = useAuth();
@@ -68,15 +69,12 @@ export default function SignupPage() {
         </div>
         <div>
           <label htmlFor="auth-password" className="label">Password</label>
-          <input
+          <PasswordField
             id="auth-password"
             autoComplete="new-password"
-            type="password"
-            required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="field mt-1 w-full"
           />
           <p className="mt-1 text-sm text-muted">At least 8 characters.</p>
         </div>
